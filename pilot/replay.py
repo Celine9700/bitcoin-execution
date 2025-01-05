@@ -29,3 +29,13 @@ def archive() -> Path:
     src = path if path.exists() else path.with_suffix(".part")
     if src != path:
         with urlopen(URL, timeout=120) as response, src.open("wb") as dst:
+            shutil.copyfileobj(response, dst, 1 << 20)
+    with src.open("rb") as f:
+        if hashlib.file_digest(f, "sha256").hexdigest() != SHA256:
+            raise ValueError(f"Unexpected archive content in {src}. Check source revision.")
+    if src != path:
+        src.replace(path)
+    return path
+
+
+class Side:
