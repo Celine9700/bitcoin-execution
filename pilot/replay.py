@@ -19,3 +19,13 @@ SHA256 = "9092fcede3f460eebc1070ae9f695e45214e00962d6c296529b6b458e227a369"
 DELAYS = (0, 50, 100, 250, 500, 1000)
 HOLD_MS = 1000
 STRIDE_MS = 2000
+MAX_AGE_MS = 1000
+OFFSETS = sorted(set(DELAYS) | {d + HOLD_MS for d in DELAYS})
+
+
+def archive() -> Path:
+    path = HERE / "cache" / URL.split("/")[-1]
+    path.parent.mkdir(exist_ok=True)
+    src = path if path.exists() else path.with_suffix(".part")
+    if src != path:
+        with urlopen(URL, timeout=120) as response, src.open("wb") as dst:
