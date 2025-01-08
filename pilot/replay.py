@@ -47,3 +47,11 @@ class Side:
     def update(self, levels):
         prices, qty = self.levels, self.qty
         for row in levels:
+            px, size = float(row[0]) * 10, float(row[1])
+            key = round(px)
+            if abs(px - key) > 1e-6 or key <= 0 or size < 0 or not math.isfinite(size):
+                raise ValueError(f"Unexpected tick or size {row}")
+            if size == 0:
+                if key in qty:
+                    del qty[key]
+                    prices.pop(bisect_left(prices, key))
