@@ -55,3 +55,13 @@ class Side:
                 if key in qty:
                     del qty[key]
                     prices.pop(bisect_left(prices, key))
+            else:
+                if key not in qty:
+                    insort(prices, key)
+                qty[key] = size
+
+
+class Quote(NamedTuple):
+    ts: int
+    bid: int
+    ask: int
