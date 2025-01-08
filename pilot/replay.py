@@ -39,3 +39,11 @@ def archive() -> Path:
 
 
 class Side:
+    """Sorted integer price levels and absolute displayed quantities."""
+    def __init__(self):
+        self.levels = []
+        self.qty = {}
+
+    def update(self, levels):
+        prices, qty = self.levels, self.qty
+        for row in levels:
