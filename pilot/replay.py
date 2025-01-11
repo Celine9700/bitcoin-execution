@@ -65,3 +65,14 @@ class Quote(NamedTuple):
     ts: int
     bid: int
     ask: int
+    bid_size: float
+    ask_size: float
+
+    @property
+    def mid(self):
+        return (self.bid + self.ask) / 2
+
+
+def quotes(lines, stats):
+    last = None
+    for line in lines:
