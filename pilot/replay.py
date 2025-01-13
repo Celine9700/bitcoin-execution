@@ -91,3 +91,13 @@ def quotes(lines, stats):
             stats["max_intermessage_ms"] = max(ts - last, stats["max_intermessage_ms"])
         last = stats["last_ms"] = ts
         stats["messages"] += 1
+        bids.update(obj["bids"])
+        asks.update(obj["asks"])
+        if not bids.levels or not asks.levels or bids.levels[-1] >= asks.levels[0]:
+            raise ValueError(f"Empty, locked or crossed book at {ts}")
+        bid, ask = bids.levels[-1], asks.levels[0]
+        yield Quote(ts, bid, ask, bids.qty[bid], asks.qty[ask])
+
+
+def windows(stream):
+    """Emit complete common windows only. A quote at a cutoff is observable."""
