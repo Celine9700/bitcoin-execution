@@ -84,3 +84,10 @@ def quotes(lines, stats):
             bids, asks = Side(), Side()
             stats["snapshots"] += 1
         elif obj["action"] != "update" or last is None:
+            raise ValueError("Expected a snapshot followed by updates")
+        if last is None:
+            stats["first_ms"] = ts
+        else:
+            stats["max_intermessage_ms"] = max(ts - last, stats["max_intermessage_ms"])
+        last = stats["last_ms"] = ts
+        stats["messages"] += 1
