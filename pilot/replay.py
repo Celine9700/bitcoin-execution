@@ -101,3 +101,11 @@ def quotes(lines, stats):
 
 def windows(stream):
     """Emit complete common windows only. A quote at a cutoff is observable."""
+    prev = next(stream, None)
+    if prev is None:
+        return
+    start = ((prev.ts + STRIDE_MS - 1) // STRIDE_MS) * STRIDE_MS
+    row = {}
+    idx = 0
+    for current in stream:
+        # Wait for a later timestamp in case another update shares the cutoff.
