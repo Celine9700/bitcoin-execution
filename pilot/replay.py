@@ -76,3 +76,11 @@ class Quote(NamedTuple):
 def quotes(lines, stats):
     last = None
     for line in lines:
+        obj = json.loads(line)
+        ts = int(obj["ts"])
+        if obj["instId"] != "BTC-USDT" or (last is not None and ts < last):
+            raise ValueError("Unexpected symbol or time reversal")
+        if obj["action"] == "snapshot":
+            bids, asks = Side(), Side()
+            stats["snapshots"] += 1
+        elif obj["action"] != "update" or last is None:
