@@ -129,3 +129,11 @@ def score(side, entry, exit_):
 
 
 def experiment(lines):
+    stats = dict(messages=0, snapshots=0, max_intermessage_ms=0, windows=0,
+                 stale=0, ties=0, positive_signal=0, negative_signal=0)
+    totals = {d: [0.0, 0.0, 0, 0] for d in DELAYS}
+    for t, row in windows(quotes(lines, stats)):
+        stats["windows"] += 1
+        # Drop the whole window so all six delays use the same sample.
+        if any(t + offset - q.ts > MAX_AGE_MS for offset, q in row.items()):
+            stats["stale"] += 1
