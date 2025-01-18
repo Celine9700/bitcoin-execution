@@ -109,3 +109,11 @@ def windows(stream):
     idx = 0
     for current in stream:
         # Wait for a later timestamp in case another update shares the cutoff.
+        while start + OFFSETS[idx] < current.ts:
+            row[OFFSETS[idx]] = prev
+            idx += 1
+            if idx == len(OFFSETS):
+                yield start, row
+                start += STRIDE_MS
+                row, idx = {}, 0
+        prev = current
