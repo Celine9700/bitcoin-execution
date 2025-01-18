@@ -117,3 +117,15 @@ def windows(stream):
                 start += STRIDE_MS
                 row, idx = {}, 0
         prev = current
+    # Omit the last incomplete window. Never extend beyond recorded data.
+
+
+def score(side, entry, exit_):
+    """Return signed mid change and two-sided crossing proxy in basis points."""
+    scale = 10_000 / entry.mid
+    mid = side * (exit_.mid - entry.mid) * scale
+    gross = (exit_.bid - entry.ask if side > 0 else entry.bid - exit_.ask) * scale
+    return mid, gross
+
+
+def experiment(lines):
