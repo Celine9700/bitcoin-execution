@@ -152,3 +152,11 @@ def experiment(lines):
             a[2] += mid > 0
             a[3] += mid == 0
     n = stats["positive_signal"] + stats["negative_signal"]
+    if not n:
+        raise ValueError("No eligible observations")
+    for k in ["first", "last"]:
+        stats[k + "_utc"] = datetime.fromtimestamp(stats.pop(k + "_ms")/1000, UTC).isoformat()
+    rows = []
+    for d, (mid, gross, right, flat) in totals.items():
+        rows.append(dict(delay_ms=d, observations=n, correct=right, unchanged=flat,
+                         wrong=n-right-flat, signed_mid_bp=round(mid/n, 8),
