@@ -160,3 +160,13 @@ def experiment(lines):
     for d, (mid, gross, right, flat) in totals.items():
         rows.append(dict(delay_ms=d, observations=n, correct=right, unchanged=flat,
                          wrong=n-right-flat, signed_mid_bp=round(mid/n, 8),
+                         crossed_bp=round(gross/n, 8), net_at_1bp_per_side=round(gross/n-2, 8)))
+    return dict(url=URL, sha256=SHA256, horizon_ms=HOLD_MS, stride_ms=STRIDE_MS,
+                max_quote_age_ms=MAX_AGE_MS, quality=stats, results=rows)
+
+
+if __name__ == "__main__":
+    with tarfile.open(archive(), "r:gz") as tar:
+        data = tar.next()
+        if not data or not data.isfile() or not data.name.endswith(".data"):
+            raise ValueError("Unexpected archive structure")
