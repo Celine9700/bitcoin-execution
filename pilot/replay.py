@@ -137,3 +137,10 @@ def experiment(lines):
         # Drop the whole window so all six delays use the same sample.
         if any(t + offset - q.ts > MAX_AGE_MS for offset, q in row.items()):
             stats["stale"] += 1
+            continue
+        q = row[0]
+        if q.bid_size == q.ask_size:
+            stats["ties"] += 1
+            continue
+        side = 1 if q.bid_size > q.ask_size else -1
+        stats["positive_signal" if side > 0 else "negative_signal"] += 1
