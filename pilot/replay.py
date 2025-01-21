@@ -144,3 +144,11 @@ def experiment(lines):
             continue
         side = 1 if q.bid_size > q.ask_size else -1
         stats["positive_signal" if side > 0 else "negative_signal"] += 1
+        for d in DELAYS:
+            mid, gross = score(side, row[d], row[d + HOLD_MS])
+            a = totals[d]
+            a[0] += mid
+            a[1] += gross
+            a[2] += mid > 0
+            a[3] += mid == 0
+    n = stats["positive_signal"] + stats["negative_signal"]
