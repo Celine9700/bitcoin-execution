@@ -170,3 +170,10 @@ if __name__ == "__main__":
         data = tar.next()
         if not data or not data.isfile() or not data.name.endswith(".data"):
             raise ValueError("Unexpected archive structure")
+        with tar.extractfile(data) as lines:
+            result = experiment(lines)
+        if tar.next() is not None:
+            raise ValueError("Expected a single data member")
+    report = json.dumps(result, indent=2)
+    (HERE / "results.json").write_text(report + "\n", encoding="utf-8")
+    print(report)
