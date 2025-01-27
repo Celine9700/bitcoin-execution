@@ -31,3 +31,12 @@ class ReplayTest(unittest.TestCase):
                 experiment(case)
 
     def test_as_of_matches_last_at_cutoff_and_excludes_future(self):
+        times = [0, 50, 50, 51, 2000, 2100]
+        stream = (Quote(t, 80 + i, 100, 1, 1) for i, t in enumerate(times))
+        [(t, row)] = list(windows(stream))
+        self.assertEqual((t, row[0].bid, row[50].bid, row[100].bid), (0, 80, 82, 83))
+        self.assertEqual(row[2000].ts, 2000)
+
+    def test_sign_and_spread(self):
+        before = Quote(0, 99, 101, 3, 1)
+        after = Quote(1000, 102, 104, 3, 1)
