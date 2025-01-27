@@ -21,3 +21,13 @@ class ReplayTest(unittest.TestCase):
         self.assertEqual(book.levels, [100, 101])
         self.assertEqual(book.qty[100], 8)
         book.update([["10", "0"], ["10", "0"]])
+        self.assertEqual(book.levels, [101])
+
+    def test_invalid_book(self):
+        for case in ([event(0)], [snapshot(20), event(19)], [snapshot(0, "11")],
+                     [snapshot(), event(20, bids=[["9.9", "0"]])],
+                     [snapshot(0, "9.95")]):
+            with self.subTest(case=case), self.assertRaises(ValueError):
+                experiment(case)
+
+    def test_as_of_matches_last_at_cutoff_and_excludes_future(self):
