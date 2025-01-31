@@ -49,3 +49,14 @@ class ReplayTest(unittest.TestCase):
         first, last = out["results"][0], out["results"][-1]
         self.assertEqual(first["crossed_bp"], 100)
         self.assertEqual(first["net_at_1bp_per_side"], 98)
+        self.assertEqual(last["unchanged"], 1)
+        self.assertEqual(out["quality"]["snapshots"], 2)
+
+    def test_stale_window_is_excluded_for_all_delays(self):
+        out = experiment([snapshot(), event(2000), event(3000), event(4001)])
+        self.assertEqual(out["quality"]["stale"], 1)
+        self.assertTrue(all(r["observations"] == 1 for r in out["results"]))
+
+
+if __name__ == "__main__":
+    unittest.main()
