@@ -40,3 +40,12 @@ class ReplayTest(unittest.TestCase):
     def test_sign_and_spread(self):
         before = Quote(0, 99, 101, 3, 1)
         after = Quote(1000, 102, 104, 3, 1)
+        self.assertEqual(score(1, before, after), (300, 100))
+        self.assertEqual(score(-1, before, after), (-300, -500))
+        self.assertEqual(score(-1, before, before), (0, -200))
+
+    def test_snapshot_reset_and_fee_arithmetic(self):
+        out = experiment([snapshot(), snapshot(1000, "10.2", "10.4"), event(2001)])
+        first, last = out["results"][0], out["results"][-1]
+        self.assertEqual(first["crossed_bp"], 100)
+        self.assertEqual(first["net_at_1bp_per_side"], 98)
