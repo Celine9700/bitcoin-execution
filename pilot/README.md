@@ -23,3 +23,17 @@ The input was the [OKX BTC-USDT spot 400-level archive for August 31, 2025 UTC](
 | 1,000 ms | +0.03824 | +0.02900 | −1.97100 |
 
 The 3,898,892 messages included 1,440 snapshots. The longest observed gap was 900 ms. No complete window failed the staleness or tie filters. The script emits [results rounded to eight decimal places](results.json).
+
+## Reproduce from the repository root
+
+Python 3.11 or newer uses only the standard library. The last command also requires a C++20-capable g++ on PATH. No trading account, exchange credentials or order routing are involved.
+
+~~~powershell
+python -m unittest discover -s pilot -v
+python pilot/replay.py
+python -B pilot/cpp/check.py
+~~~
+
+The first replay downloads the archive if absent, verifies the pinned digest, streams the contents and writes results.json. Allow several minutes per full pass. Six Python unit tests cover book replacement and deletion, bad data, cutoff ordering, side signs, the spread, fees and staleness. The [C++20 verifier](cpp/README.md) independently samples and scores the same Python-generated best quotes. On the full day, counts matched across all six delays. The maximum absolute difference from the rounded Python report was 4.53 × 10⁻⁹ bp.
+
+## Limits
