@@ -12,3 +12,14 @@ The input was the [OKX BTC-USDT spot 400-level archive for August 31, 2025 UTC](
 2. Every two seconds take the last quote at or before the grid point. A larger best bid size gives a positive signal, a larger ask gives a negative one. Drop equal sizes. Do not change the signal while waiting.
 3. At each simulated delay, compute the signed change from the entry midpoint to the midpoint one second later. To cross the spread, buy at the entry ask and sell at the exit bid for a positive signal. Reverse the sides for a negative signal. Divide by the entry midpoint and multiply by 10,000. One basis point is 0.01%.
 4. Compare the same windows at all delays. Exclude a window if any sampled quote is more than one second old. The implementation waits for a later message to confirm that each cutoff is complete. A flat charge of 1 bp of entry notional at each leg subtracts 2 bp in total. This is a hypothetical sensitivity assumption. Actual fees depend on the venue and account.
+
+| Delay | Signed midpoint change, bp | After crossing, bp | After 1 bp per side, bp |
+|---:|---:|---:|---:|
+| 0 ms | +0.05212 | +0.04288 | −1.95712 |
+| 50 ms | +0.05080 | +0.04152 | −1.95848 |
+| 100 ms | +0.04942 | +0.04015 | −1.95985 |
+| 250 ms | +0.04656 | +0.03731 | −1.96269 |
+| 500 ms | +0.04383 | +0.03460 | −1.96540 |
+| 1,000 ms | +0.03824 | +0.02900 | −1.97100 |
+
+The 3,898,892 messages included 1,440 snapshots. The longest observed gap was 900 ms. No complete window failed the staleness or tie filters. The script emits [results rounded to eight decimal places](results.json).
