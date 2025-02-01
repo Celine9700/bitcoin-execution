@@ -37,3 +37,7 @@ python -B pilot/cpp/check.py
 The first replay downloads the archive if absent, verifies the pinned digest, streams the contents and writes results.json. Allow several minutes per full pass. Six Python unit tests cover book replacement and deletion, bad data, cutoff ordering, side signs, the spread, fees and staleness. The [C++20 verifier](cpp/README.md) independently samples and scores the same Python-generated best quotes. On the full day, counts matched across all six delays. The maximum absolute difference from the rounded Python report was 4.53 × 10⁻⁹ bp.
 
 ## Limits
+
+This is a descriptive exercise with no training or held-out test. It assumes infinitesimal fills at displayed prices, enough inventory to sell and no market impact, borrowing, outages, partial executions or reaction to our own order. The archive does not establish local receive times, unique queue positions or sequence continuity. Execution delays are hypothetical. A single Sunday offers no reliable inference about another regime. No trade was placed.
+
+The proposed follow-up asks whether a required spot order can be timed better with information from perpetual futures. That is a separate question from whether an extra round trip is profitable.
