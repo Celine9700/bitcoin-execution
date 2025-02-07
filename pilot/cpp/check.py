@@ -33,3 +33,12 @@ def compare(output, expected):
     first, *rows = output
     if list(map(int, first.split())) != [expected["quality"][k] for k in QUALITY]:
         raise AssertionError(f"Window or signal counts disagree: {first}")
+    max_error = 0.0
+    for raw, ref in zip(rows, expected["results"], strict=True):
+        fields = raw.split()
+        if list(map(int, fields[:5])) != [ref[k] for k in COUNTS]:
+            raise AssertionError(f"Counts disagree at {ref['delay_ms']} ms: {raw}")
+        for k, value in zip(MEANS, map(float, fields[5:]), strict=True):
+            if not math.isclose(value, ref[k], rel_tol=0, abs_tol=1e-7):
+                raise AssertionError(f"{ref['delay_ms']} ms {k}: {value} vs {ref[k]}")
+            max_error = max(max_error, abs(value - ref[k]))
