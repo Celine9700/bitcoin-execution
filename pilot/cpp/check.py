@@ -22,3 +22,14 @@ def run(exe, lines):
                           text=True, encoding="ascii") as proc:
         with proc.stdin as pipe:
             for q in replay.quotes(lines, stats):
+                pipe.write(f"{q.ts} {q.bid} {q.ask} {q.bid_size} {q.ask_size}\n")
+        output = proc.stdout.read()
+        if proc.wait():
+            raise RuntimeError("C++ scorer rejected the quote stream")
+    return output.splitlines()
+
+
+def compare(output, expected):
+    first, *rows = output
+    if list(map(int, first.split())) != [expected["quality"][k] for k in QUALITY]:
+        raise AssertionError(f"Window or signal counts disagree: {first}")
