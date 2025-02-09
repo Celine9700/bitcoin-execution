@@ -42,3 +42,14 @@ def compare(output, expected):
             if not math.isclose(value, ref[k], rel_tol=0, abs_tol=1e-7):
                 raise AssertionError(f"{ref['delay_ms']} ms {k}: {value} vs {ref[k]}")
             max_error = max(max_error, abs(value - ref[k]))
+    return max_error
+
+
+def check_cutoffs(exe):
+    # Off-grid start, duplicate timestamps, tie, stale window, short signal,
+    # and a final window ending exactly at the last message.
+    points = [(5, 99, 2), (2000, 99, 2), (2050, 101, 2), (2050, 100, 2),
+              (3000, 101, 2), (4000, 101, 1), (5000, 101, 1), (6000, 101, 2),
+              (8000, 102, 0.5), (9000, 101, 2), (10000, 103, 2), (12000, 103, 2)]
+    lines = [json.dumps(dict(ts=t, instId="BTC-USDT", action="snapshot",
+                             bids=[[bid, size]], asks=[[bid + 1, 1]]))
