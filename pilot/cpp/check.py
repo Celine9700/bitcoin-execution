@@ -53,3 +53,14 @@ def check_cutoffs(exe):
               (8000, 102, 0.5), (9000, 101, 2), (10000, 103, 2), (12000, 103, 2)]
     lines = [json.dumps(dict(ts=t, instId="BTC-USDT", action="snapshot",
                              bids=[[bid, size]], asks=[[bid + 1, 1]]))
+             for t, bid, size in points]
+    compare(run(exe, lines), replay.experiment(lines))
+
+
+def main():
+    ref = json.loads((HERE.parent / "results.json").read_text(encoding="utf-8"))
+    if ref["sha256"] != replay.SHA256:
+        raise ValueError("Reference archive differs from the pilot")
+    with tempfile.TemporaryDirectory() as folder:
+        exe = Path(folder) / "score.exe"
+        subprocess.run(["g++", "-std=c++20", "-O2", "-Wall", "-Wextra",
