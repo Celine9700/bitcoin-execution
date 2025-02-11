@@ -64,3 +64,12 @@ def main():
     with tempfile.TemporaryDirectory() as folder:
         exe = Path(folder) / "score.exe"
         subprocess.run(["g++", "-std=c++20", "-O2", "-Wall", "-Wextra",
+                        HERE / "score.cpp", "-o", exe], check=True, cwd=folder)
+        check_cutoffs(exe)
+        with tarfile.open(replay.archive(), "r:gz") as tar:
+            with tar.extractfile(tar.next()) as lines:
+                output = run(exe, lines)
+        error = compare(output, ref)
+        print(f"PASS: {ref['quality']['messages']:,} quotes, "
+              f"{ref['results'][0]['observations']:,} samples at each of "
+              f"{len(ref['results'])} delays, max absolute error {error:.3g} bp.")
