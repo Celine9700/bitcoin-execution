@@ -5,3 +5,17 @@
 #include <deque>
 #include <iomanip>
 #include <iostream>
+#include <iterator>
+
+struct Quote {
+    std::int64_t ts;
+    int bid, ask;
+    double bid_size, ask_size;
+};
+
+struct Result {
+    double mid{}, crossed{};
+    int correct{}, flat{}, wrong{};
+
+    void add(int sign, const Quote& a, const Quote& b) {
+        const int move = sign * (b.ask + b.bid - a.ask - a.bid);
