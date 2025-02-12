@@ -73,3 +73,7 @@ def main():
         print(f"PASS: {ref['quality']['messages']:,} quotes, "
               f"{ref['results'][0]['observations']:,} samples at each of "
               f"{len(ref['results'])} delays, max absolute error {error:.3g} bp.")
+
+
+if __name__ == "__main__":
+    main()
