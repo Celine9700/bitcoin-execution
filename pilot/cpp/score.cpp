@@ -19,3 +19,15 @@ struct Result {
 
     void add(int sign, const Quote& a, const Quote& b) {
         const int move = sign * (b.ask + b.bid - a.ask - a.bid);
+        const int cross = sign > 0 ? b.bid - a.ask : a.bid - b.ask;
+        const double scale = 10000.0 / (a.ask + a.bid);
+        mid += move * scale;
+        crossed += 2 * cross * scale;
+        correct += move > 0;
+        flat += move == 0;
+        wrong += move < 0;
+    }
+};
+
+int main() {
+    std::ios::sync_with_stdio(false);
