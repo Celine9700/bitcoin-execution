@@ -31,3 +31,13 @@ struct Result {
 
 int main() {
     std::ios::sync_with_stdio(false);
+    std::cin.tie(nullptr);
+    constexpr std::array delays{0, 50, 100, 250, 500, 1000};
+    constexpr int stride = 2000, horizon = 1000, max_age = 1000;
+    std::array<Result, delays.size()> results{};
+    std::deque<Quote> history;
+    std::int64_t start = 0;
+    int messages = 0, windows = 0, stale = 0, ties = 0, buys = 0, sells = 0;
+
+    // Keep the last observation before each window plus its in-window updates.
+    // upper_bound selects the final update at a cutoff, including repeated times.
