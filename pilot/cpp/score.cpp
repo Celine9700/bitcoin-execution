@@ -41,3 +41,13 @@ int main() {
 
     // Keep the last observation before each window plus its in-window updates.
     // upper_bound selects the final update at a cutoff, including repeated times.
+    auto as_of = [&](std::int64_t cutoff) -> const Quote& {
+        return *std::prev(std::ranges::upper_bound(history, cutoff, {}, &Quote::ts));
+    };
+    Quote q;
+    while (std::cin >> q.ts >> q.bid >> q.ask >> q.bid_size >> q.ask_size) {
+        if (history.empty()) start = (q.ts + stride - 1) / stride * stride;
+        else if (q.ts < history.back().ts) return 1;
+        ++messages;
+        // Require a later message, even if the stream ends exactly on a cutoff.
+        while (q.ts > start + stride) {
