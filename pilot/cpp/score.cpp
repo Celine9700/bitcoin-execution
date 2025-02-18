@@ -51,3 +51,13 @@ int main() {
         ++messages;
         // Require a later message, even if the stream ends exactly on a cutoff.
         while (q.ts > start + stride) {
+            ++windows;
+            const auto& signal = as_of(start);
+            const bool expired = std::ranges::any_of(delays, [&](int d) {
+                const auto t = start + d;
+                return t - as_of(t).ts > max_age ||
+                       t + horizon - as_of(t + horizon).ts > max_age;
+            });
+            if (expired) ++stale;
+            else if (signal.bid_size == signal.ask_size) ++ties;
+            else {
