@@ -61,3 +61,15 @@ int main() {
             if (expired) ++stale;
             else if (signal.bid_size == signal.ask_size) ++ties;
             else {
+                const int sign = signal.bid_size > signal.ask_size ? 1 : -1;
+                if (sign > 0) ++buys;
+                else ++sells;
+                for (std::size_t i = 0; i < delays.size(); ++i) {
+                    const auto t = start + delays[i];
+                    results[i].add(sign, as_of(t), as_of(t + horizon));
+                }
+            }
+            start += stride;
+            while (history.size() > 1 && history[1].ts <= start) history.pop_front();
+        }
+        history.push_back(q);
