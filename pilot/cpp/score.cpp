@@ -73,3 +73,15 @@ int main() {
             while (history.size() > 1 && history[1].ts <= start) history.pop_front();
         }
         history.push_back(q);
+    }
+    const int n = buys + sells;
+    if (!std::cin.eof() || !n) return 1;
+    std::cout << messages << ' ' << windows << ' ' << stale << ' ' << ties << ' '
+              << buys << ' ' << sells << '\n' << std::setprecision(17);
+    for (std::size_t i = 0; i < delays.size(); ++i) {
+        const auto& r = results[i];
+        std::cout << delays[i] << ' ' << n << ' ' << r.correct << ' ' << r.flat
+                  << ' ' << r.wrong << ' ' << r.mid/n << ' ' << r.crossed/n
+                  << ' ' << r.crossed/n - 2 << '\n';
+    }
+}
