@@ -9,3 +9,14 @@
     "snapshots": 1440,
     "max_intermessage_ms": 900,
     "windows": 43198,
+    "stale": 0,
+    "ties": 0,
+    "positive_signal": 21311,
+    "negative_signal": 21887,
+    "first_utc": "2025-08-31T00:00:00.005000+00:00",
+    "last_utc": "2025-08-31T23:59:59.975000+00:00"
+  },
+  "results": [
+    {
+      "delay_ms": 0,
+      "observations": 43198,
