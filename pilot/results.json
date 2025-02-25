@@ -1,0 +1,11 @@
+{
+  "url": "https://static.okx.com/cdn/okx/match/orderbook/L2/400lv/daily/20250831/BTC-USDT-L2orderbook-400lv-2025-08-31.tar.gz",
+  "sha256": "9092fcede3f460eebc1070ae9f695e45214e00962d6c296529b6b458e227a369",
+  "horizon_ms": 1000,
+  "stride_ms": 2000,
+  "max_quote_age_ms": 1000,
+  "quality": {
+    "messages": 3898892,
+    "snapshots": 1440,
+    "max_intermessage_ms": 900,
+    "windows": 43198,
