@@ -53,3 +53,14 @@
       "correct": 5368,
       "unchanged": 36902,
       "wrong": 928,
+      "signed_mid_bp": 0.04656273,
+      "crossed_bp": 0.03730851,
+      "net_at_1bp_per_side": -1.96269149
+    },
+    {
+      "delay_ms": 500,
+      "observations": 43198,
+      "correct": 5216,
+      "unchanged": 36936,
+      "wrong": 1046,
+      "signed_mid_bp": 0.04383077,
