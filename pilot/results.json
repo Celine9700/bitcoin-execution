@@ -31,3 +31,14 @@
       "delay_ms": 50,
       "observations": 43198,
       "correct": 5577,
+      "unchanged": 36863,
+      "wrong": 758,
+      "signed_mid_bp": 0.0508006,
+      "crossed_bp": 0.04152069,
+      "net_at_1bp_per_side": -1.95847931
+    },
+    {
+      "delay_ms": 100,
+      "observations": 43198,
+      "correct": 5526,
+      "unchanged": 36878,
