@@ -64,3 +64,18 @@
       "unchanged": 36936,
       "wrong": 1046,
       "signed_mid_bp": 0.04383077,
+      "crossed_bp": 0.0346006,
+      "net_at_1bp_per_side": -1.9653994
+    },
+    {
+      "delay_ms": 1000,
+      "observations": 43198,
+      "correct": 5063,
+      "unchanged": 36906,
+      "wrong": 1229,
+      "signed_mid_bp": 0.03823879,
+      "crossed_bp": 0.028999,
+      "net_at_1bp_per_side": -1.971001
+    }
+  ]
+}
