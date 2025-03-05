@@ -47,3 +47,26 @@ inline i64 parse_decimal(std::string_view s, int digits) {
             continue;
         }
         if (s[i] < '0' || s[i] > '9') throw std::runtime_error("bad number");
+        if (value > (std::numeric_limits<i64>::max() - 9) / 10) throw std::runtime_error("number overflow");
+        value = value * 10 + (s[i] - '0');
+        exponent -= point;
+        any = true;
+    }
+    if (!any) throw std::runtime_error("empty number");
+    if (i < s.size()) {
+        int e = 0;
+        const char* first = s.data() + i + 1;
+        const char* last = s.data() + s.size();
+        if (first < last && *first == '+') ++first;
+        const auto [end, error] = std::from_chars(first, last, e);
+        if (error != std::errc{} || end != last || e < -100 || e > 100) throw std::runtime_error("bad exponent");
+        exponent += e;
+    }
+    if (value == 0) return 0;
+    for (; exponent > 0; --exponent) {
+        if (value > std::numeric_limits<i64>::max() / 10) throw std::runtime_error("number overflow");
+        value *= 10;
+    }
+    for (; exponent < 0; ++exponent) {
+        if (value % 10) throw std::runtime_error("number finer than its unit");
+        value /= 10;
