@@ -94,3 +94,28 @@ public:
         levels(out.asks);
         expect(",\"bids\":[");
         levels(out.bids);
+        expect("}");
+        if (!s_.empty()) throw std::runtime_error("trailing text");
+    }
+
+private:
+    void expect(std::string_view text) {
+        if (!s_.starts_with(text)) throw std::runtime_error("unexpected layout, wanted " + std::string(text));
+        s_.remove_prefix(text.size());
+    }
+    std::string_view quoted() {  // reads up to and including the closing quote
+        const auto end = s_.find('"');
+        if (end == std::string_view::npos) throw std::runtime_error("unterminated string");
+        const auto value = s_.substr(0, end);
+        s_.remove_prefix(end + 1);
+        return value;
+    }
+    void levels(std::vector<Level>& out) {
+        out.clear();
+        if (s_.starts_with("]")) return s_.remove_prefix(1);
+        while (true) {
+            expect("[\"");
+            Level level{};
+            level.px = parse_decimal(quoted(), kPriceDigits);
+            expect(",\"");
+            level.qty = parse_decimal(quoted(), kSizeDigits);
