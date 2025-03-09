@@ -70,3 +70,27 @@ inline i64 parse_decimal(std::string_view s, int digits) {
     for (; exponent < 0; ++exponent) {
         if (value % 10) throw std::runtime_error("number finer than its unit");
         value /= 10;
+    }
+    return value;
+}
+
+// Strict reader for the one line layout these files use. A changed layout must
+// stop the run, so there is no general JSON fallback.
+class LineParser {
+public:
+    explicit LineParser(std::string instrument) : instrument_(std::move(instrument)) {}
+
+    void parse(std::string_view line, Event& out) {
+        s_ = line;
+        expect("{\"instId\":\"");
+        if (quoted() != instrument_) throw std::runtime_error("unexpected instrument");
+        expect(",\"action\":\"");
+        const auto action = quoted();
+        if (action != "snapshot" && action != "update") throw std::runtime_error("unexpected action");
+        out.snapshot = action == "snapshot";
+        expect(",\"ts\":\"");
+        out.ts = parse_decimal(quoted(), 0);
+        expect(",\"asks\":[");
+        levels(out.asks);
+        expect(",\"bids\":[");
+        levels(out.bids);
