@@ -119,3 +119,27 @@ private:
             level.px = parse_decimal(quoted(), kPriceDigits);
             expect(",\"");
             level.qty = parse_decimal(quoted(), kSizeDigits);
+            expect(",\"");
+            quoted();  // order count, unused
+            expect("]");
+            if (level.px <= 0) throw std::runtime_error("price must be positive");
+            out.push_back(level);
+            if (s_.starts_with("]")) return s_.remove_prefix(1);
+            expect(",");
+        }
+    }
+    std::string instrument_;
+    std::string_view s_;
+};
+
+// Contiguous levels with the best price at the back. Most changes happen near
+// the best price, so few elements move.
+template <bool IsBid>
+class FlatSide {
+public:
+    void clear() { v_.clear(); }
+    bool empty() const { return v_.empty(); }
+    const Level& best() const { return v_.back(); }
+    void set(const Level& x) {
+        const auto it = std::ranges::lower_bound(v_, x.px, worse, &Level::px);
+        const bool found = it != v_.end() && it->px == x.px;
