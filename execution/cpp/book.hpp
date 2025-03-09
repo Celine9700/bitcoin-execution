@@ -143,3 +143,29 @@ public:
     void set(const Level& x) {
         const auto it = std::ranges::lower_bound(v_, x.px, worse, &Level::px);
         const bool found = it != v_.end() && it->px == x.px;
+        if (x.qty == 0) {
+            if (found) v_.erase(it);
+        } else if (found) {
+            it->qty = x.qty;
+        } else {
+            v_.insert(it, x);
+        }
+    }
+    template <class F>
+    void visit(F&& f) const {  // best first, stops when f returns false
+        for (auto it = v_.rbegin(); it != v_.rend() && f(*it); ++it) {}
+    }
+
+private:
+    static constexpr auto worse = [](i64 a, i64 b) { return IsBid ? a < b : a > b; };
+    std::vector<Level> v_;
+};
+
+// Textbook ordered map, kept as the reference the flat version is checked against.
+template <bool IsBid>
+class MapSide {
+public:
+    void clear() { m_.clear(); }
+    bool empty() const { return m_.empty(); }
+    Level best() const { return {m_.begin()->first, m_.begin()->second}; }
+    void set(const Level& x) {
