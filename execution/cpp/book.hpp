@@ -199,3 +199,30 @@ struct Book {
         }
         for (const auto& x : e.bids) bids.set(x);
         for (const auto& x : e.asks) asks.set(x);
+    }
+    bool valid() const { return !bids.empty() && !asks.empty() && bids.best().px < asks.best().px; }
+    i64 mid2() const { return bids.best().px + asks.best().px; }  // twice the midpoint, exact
+};
+
+// Take displayed liquidity, best price first. A shortfall stays visible in `filled`.
+template <class Side>
+Fill walk(const Side& side, i64 qty) {
+    Fill out;
+    side.visit([&](const Level& x) {
+        const i64 take = std::min(x.qty, qty - out.filled);
+        out.filled += take;
+        out.notional += take * x.px;
+        return out.filled < qty;
+    });
+    return out;
+}
+
+template <class Side>
+i64 depth(const Side& side) {
+    i64 total = 0;
+    std::size_t n = 0;
+    side.visit([&](const Level& x) {
+        total += x.qty;
+        return ++n < kDepth;
+    });
+    return total;
