@@ -169,3 +169,33 @@ public:
     bool empty() const { return m_.empty(); }
     Level best() const { return {m_.begin()->first, m_.begin()->second}; }
     void set(const Level& x) {
+        if (x.qty == 0) m_.erase(x.px);
+        else m_[x.px] = x.qty;
+    }
+    template <class F>
+    void visit(F&& f) const {
+        for (const auto& [px, qty] : m_)
+            if (!f(Level{px, qty})) break;
+    }
+
+private:
+    std::map<i64, i64, std::conditional_t<IsBid, std::greater<>, std::less<>>> m_;
+};
+
+struct Fill {
+    i64 filled{};
+    i64 notional{};  // price ticks times size units
+};
+
+template <template <bool> class Side>
+struct Book {
+    Side<true> bids;
+    Side<false> asks;
+
+    void apply(const Event& e) {
+        if (e.snapshot) {
+            bids.clear();
+            asks.clear();
+        }
+        for (const auto& x : e.bids) bids.set(x);
+        for (const auto& x : e.asks) asks.set(x);
