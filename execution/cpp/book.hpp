@@ -226,3 +226,34 @@ i64 depth(const Side& side) {
         return ++n < kDepth;
     });
     return total;
+}
+
+struct Signal {  // what a trader could see at `cutoff`
+    i64 t, delay, source_ts;
+    bool valid, warm;
+    i64 bid, ask, bid_qty, ask_qty, bid_depth, ask_depth, mid2, mid2_100ms, mid2_1s;
+    double vol_bp;
+};
+
+struct Execution {  // what an order arriving at t + wait would get
+    i64 t, wait, source_ts;
+    bool valid;
+    std::array<Fill, 2> buy, sell;  // full size, half size
+};
+
+struct Quality {
+    i64 messages{}, snapshots{}, first_ts{}, last_ts{}, max_gap{}, invalid_books{};
+};
+
+struct Config {
+    i64 stride = 5000;
+    i64 order = 0;  // size units, 0 disables executions
+    std::vector<i64> delays, waits;
+    bool strict = false;  // true: an event stamped exactly at the cutoff is not yet visible
+};
+
+template <template <bool> class Side, class OnSignal, class OnExecution>
+class Sampler {
+public:
+    Sampler(Config c, OnSignal s, OnExecution x) : config_(std::move(c)), on_signal_(s), on_execution_(x) {
+        for (const i64 d : config_.delays) points_.push_back({-d, true, d});
