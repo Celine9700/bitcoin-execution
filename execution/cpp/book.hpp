@@ -257,3 +257,25 @@ class Sampler {
 public:
     Sampler(Config c, OnSignal s, OnExecution x) : config_(std::move(c)), on_signal_(s), on_execution_(x) {
         for (const i64 d : config_.delays) points_.push_back({-d, true, d});
+        if (config_.order > 0)
+            for (const i64 w : config_.waits) points_.push_back({w, false, w});
+        if (points_.empty()) throw std::runtime_error("nothing to sample");
+        std::ranges::stable_sort(points_, {}, &Point::offset);
+        if (points_.back().offset - points_.front().offset >= config_.stride)
+            throw std::runtime_error("sample windows overlap");
+    }
+
+    void on_event(const Event& e) {
+        if (quality_.messages == 0) {
+            if (!e.snapshot) throw std::runtime_error("stream must start with a snapshot");
+            quality_.first_ts = e.ts;
+            const i64 earliest = e.ts - points_.front().offset;
+            grid_ = (earliest + config_.stride - 1) / config_.stride * config_.stride;
+        } else {
+            if (e.ts < quality_.last_ts) throw std::runtime_error("time went backwards");
+            // Only a later message proves that a cutoff is complete.
+            for (i64 cut; cut = grid_ + points_[next_].offset, config_.strict ? cut <= e.ts : cut < e.ts;) {
+                sample(points_[next_], cut);
+                if (++next_ == points_.size()) {
+                    next_ = 0;
+                    grid_ += config_.stride;
