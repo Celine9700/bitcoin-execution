@@ -279,3 +279,32 @@ public:
                 if (++next_ == points_.size()) {
                     next_ = 0;
                     grid_ += config_.stride;
+                }
+            }
+            quality_.max_gap = std::max(quality_.max_gap, e.ts - quality_.last_ts);
+        }
+        book_.apply(e);
+        quality_.last_ts = e.ts;
+        ++quality_.messages;
+        quality_.snapshots += e.snapshot;
+        if (!book_.valid()) {
+            ++quality_.invalid_books;
+        } else if (const i64 m = book_.mid2(); mids_.empty() || mids_.back().mid2 != m) {
+            mids_.push_back({e.ts, m});
+        }
+        const i64 oldest = grid_ + points_.front().offset - kVolWindow - 1;
+        while (mids_.size() > 1 && mids_[1].ts <= oldest) mids_.pop_front();
+    }
+
+    const Quality& quality() const { return quality_; }
+    const Book<Side>& book() const { return book_; }
+
+private:
+    struct Point { i64 offset; bool signal; i64 value; };
+    struct Mid { i64 ts, mid2; };
+    static constexpr i64 kVolWindow = 60'000;
+
+    bool visible(i64 ts, i64 cut) const { return config_.strict ? ts < cut : ts <= cut; }
+
+    i64 mid_at(i64 cut) const {
+        const auto it = std::ranges::partition_point(mids_, [&](const Mid& m) { return visible(m.ts, cut); });
