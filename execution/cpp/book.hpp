@@ -308,3 +308,28 @@ private:
 
     i64 mid_at(i64 cut) const {
         const auto it = std::ranges::partition_point(mids_, [&](const Mid& m) { return visible(m.ts, cut); });
+        return it == mids_.begin() ? 0 : std::prev(it)->mid2;
+    }
+
+    void sample(const Point& p, i64 cut) {
+        const bool valid = book_.valid();
+        if (!p.signal) {
+            Execution x{grid_, p.value, quality_.last_ts, valid, {}, {}};
+            if (valid)
+                for (int i = 0; i < 2; ++i) {
+                    x.buy[i] = walk(book_.asks, config_.order >> i);
+                    x.sell[i] = walk(book_.bids, config_.order >> i);
+                }
+            return on_execution_(x);
+        }
+        Signal s{};
+        s.t = grid_;
+        s.delay = p.value;
+        s.source_ts = quality_.last_ts;
+        s.valid = valid;
+        s.warm = !mids_.empty() && visible(mids_.front().ts, cut - kVolWindow);
+        if (valid) {
+            const Level b = book_.bids.best(), a = book_.asks.best();
+            s.bid = b.px, s.bid_qty = b.qty, s.ask = a.px, s.ask_qty = a.qty;
+            s.bid_depth = depth(book_.bids), s.ask_depth = depth(book_.asks);
+            s.mid2 = book_.mid2();
