@@ -358,3 +358,7 @@ private:
     i64 grid_ = 0;
     Book<Side> book_;
     std::deque<Mid> mids_;
+    Quality quality_;
+};
+
+}  // namespace replay
