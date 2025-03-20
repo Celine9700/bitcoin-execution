@@ -46,3 +46,27 @@ std::vector<i64> numbers(std::string_view s) {
         s.remove_prefix(std::min(comma + 1, s.size()));
     }
     return out;
+}
+
+template <template <bool> class Side>
+void sample(const std::string& instrument, const Config& config) {
+    using ll = long long;
+    auto on_signal = [](const Signal& s) {
+        std::printf("S,%lld,%lld,%lld,%d,%d,%lld,%lld,%lld,%lld,%lld,%lld,%lld,%lld,%lld,%.17g\n", ll(s.t), ll(s.delay),
+                    ll(s.source_ts), s.valid, s.warm, ll(s.bid), ll(s.ask), ll(s.bid_qty), ll(s.ask_qty),
+                    ll(s.bid_depth), ll(s.ask_depth), ll(s.mid2), ll(s.mid2_100ms), ll(s.mid2_1s), s.vol_bp);
+    };
+    auto on_execution = [](const Execution& x) {
+        std::printf("X,%lld,%lld,%lld,%d", ll(x.t), ll(x.wait), ll(x.source_ts), x.valid);
+        for (int i = 0; i < 2; ++i)
+            std::printf(",%lld,%lld,%lld,%lld", ll(x.buy[i].filled), ll(x.buy[i].notional), ll(x.sell[i].filled),
+                        ll(x.sell[i].notional));
+        std::printf("\n");
+    };
+    Sampler<Side, decltype(on_signal), decltype(on_execution)> sampler(config, on_signal, on_execution);
+    LineParser parser(instrument);
+    Event event;
+    for_each_line([&](std::string_view line) {
+        parser.parse(line, event);
+        sampler.on_event(event);
+        return true;
