@@ -333,3 +333,28 @@ private:
             s.bid = b.px, s.bid_qty = b.qty, s.ask = a.px, s.ask_qty = a.qty;
             s.bid_depth = depth(book_.bids), s.ask_depth = depth(book_.asks);
             s.mid2 = book_.mid2();
+        }
+        if (valid && s.warm) {
+            s.mid2_100ms = mid_at(cut - 100);
+            s.mid2_1s = mid_at(cut - 1000);
+            double sum = 0;
+            i64 later = s.mid2;
+            for (i64 k = 1; k <= 60; ++k) {
+                const i64 earlier = mid_at(cut - 1000 * k);
+                const double r = 1e4 * static_cast<double>(later - earlier) / static_cast<double>(earlier);
+                sum += r * r;
+                later = earlier;
+            }
+            s.vol_bp = std::sqrt(sum / 60);
+        }
+        on_signal_(s);
+    }
+
+    Config config_;
+    OnSignal on_signal_;
+    OnExecution on_execution_;
+    std::vector<Point> points_;
+    std::size_t next_ = 0;
+    i64 grid_ = 0;
+    Book<Side> book_;
+    std::deque<Mid> mids_;
