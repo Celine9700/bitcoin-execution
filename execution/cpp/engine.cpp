@@ -70,3 +70,29 @@ void sample(const std::string& instrument, const Config& config) {
         parser.parse(line, event);
         sampler.on_event(event);
         return true;
+    });
+    const auto& q = sampler.quality();
+    if (q.messages == 0) throw std::runtime_error("no messages");
+    std::printf("Q,%lld,%lld,%lld,%lld,%lld,%lld\n", ll(q.messages), ll(q.snapshots), ll(q.first_ts), ll(q.last_ts),
+                ll(q.max_gap), ll(q.invalid_books));
+}
+
+using Clock = std::chrono::steady_clock;
+double ns(Clock::duration d) { return std::chrono::duration<double, std::nano>(d).count(); }
+
+// Times batches, because one update is close to the clock's own resolution.
+template <class F>
+void timed(const char* name, std::size_t n, F&& run) {
+    constexpr std::size_t kBatch = 100;
+    constexpr int kRepeats = 5;
+    std::vector<double> batches, totals;
+    for (int r = -1; r < kRepeats; ++r) {  // pass -1 warms caches and is discarded
+        double total = 0;
+        for (std::size_t i = 0; i + kBatch <= n; i += kBatch) {
+            const auto begin = Clock::now();
+            for (std::size_t j = i; j < i + kBatch; ++j) run(j);
+            const double t = ns(Clock::now() - begin);
+            total += t;
+            if (r >= 0) batches.push_back(t / kBatch);
+        }
+        if (r >= 0) totals.push_back(total / static_cast<double>(n / kBatch * kBatch));
