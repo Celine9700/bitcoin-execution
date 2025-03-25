@@ -96,3 +96,28 @@ void timed(const char* name, std::size_t n, F&& run) {
             if (r >= 0) batches.push_back(t / kBatch);
         }
         if (r >= 0) totals.push_back(total / static_cast<double>(n / kBatch * kBatch));
+    }
+    std::ranges::sort(batches);
+    std::ranges::sort(totals);
+    std::printf("%-22s mean/message %8.1f ns (runs %.1f to %.1f)  batch p50 %8.1f  p99 %8.1f\n", name,
+                totals[kRepeats / 2], totals.front(), totals.back(), batches[batches.size() / 2],
+                batches[batches.size() * 99 / 100]);
+}
+
+void bench(const std::string& instrument, std::size_t limit) {
+    std::vector<std::string> lines;
+    for_each_line([&](std::string_view line) {
+        lines.emplace_back(line);
+        return lines.size() < limit;
+    });
+    if (lines.size() < 1000) throw std::runtime_error("need at least 1000 lines");
+    std::vector<Event> events(lines.size());
+    LineParser parser(instrument);
+    std::size_t bytes = 0, changes = 0;
+    for (std::size_t i = 0; i < lines.size(); ++i) {
+        parser.parse(lines[i], events[i]);
+        bytes += lines[i].size();
+        changes += events[i].asks.size() + events[i].bids.size();
+    }
+    std::printf("messages %zu  MB %.1f  level changes per message %.1f\n", lines.size(),
+                static_cast<double>(bytes) / 1e6, static_cast<double>(changes) / static_cast<double>(lines.size()));
