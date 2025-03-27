@@ -144,3 +144,20 @@ int main(int argc, char** argv) try {
         Config config;
         config.order = parse_decimal(args[2], 0);
         config.delays = numbers(args[3]);
+        config.waits = numbers(args[4]);
+        bool map = false;
+        for (std::size_t i = 5; i < args.size(); ++i) {
+            if (args[i] == "strict") config.strict = true;
+            else if (args[i] == "map") map = true;
+            else throw std::runtime_error("unknown option " + args[i]);
+        }
+        if (map) sample<MapSide>(args[1], config);
+        else sample<FlatSide>(args[1], config);
+    } else {
+        throw std::runtime_error("usage: engine sample|bench ...");
+    }
+    if (std::fflush(stdout) != 0) throw std::runtime_error("write error");
+} catch (const std::exception& e) {
+    std::cerr << "engine: " << e.what() << '\n';
+    return 1;
+}
