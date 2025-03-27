@@ -121,3 +121,26 @@ void bench(const std::string& instrument, std::size_t limit) {
     }
     std::printf("messages %zu  MB %.1f  level changes per message %.1f\n", lines.size(),
                 static_cast<double>(bytes) / 1e6, static_cast<double>(changes) / static_cast<double>(lines.size()));
+    Event scratch;
+    timed("parse", lines.size(), [&](std::size_t i) { parser.parse(lines[i], scratch); });
+    Book<FlatSide> flat;
+    timed("book update, flat", events.size(), [&](std::size_t i) { flat.apply(events[i]); });
+    Book<MapSide> map;
+    timed("book update, std::map", events.size(), [&](std::size_t i) { map.apply(events[i]); });
+    if (flat.mid2() != map.mid2()) throw std::runtime_error("the two books disagree");
+}
+
+}  // namespace
+
+int main(int argc, char** argv) try {
+#ifdef _WIN32
+    _setmode(_fileno(stdin), _O_BINARY);
+    _setmode(_fileno(stdout), _O_BINARY);
+#endif
+    const std::vector<std::string> args(argv + 1, argv + argc);
+    if (args.size() == 3 && args[0] == "bench") {
+        bench(args[1], static_cast<std::size_t>(parse_decimal(args[2], 0)));
+    } else if (args.size() >= 5 && args[0] == "sample") {
+        Config config;
+        config.order = parse_decimal(args[2], 0);
+        config.delays = numbers(args[3]);
