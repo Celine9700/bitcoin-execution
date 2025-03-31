@@ -80,3 +80,26 @@ static void clock_rules() {
         sampler.on_event(ev(t - 50, false, {}, {{1003, 0}, {1005, 9}}));  // same time, later in the file
         sampler.on_event(ev(t + 50, false, {}, {{1005, 0}, {1007, 9}}));  // exactly at arrival
         CHECK(fills.empty() || fills.back().t < t || strict);              // not complete yet
+        sampler.on_event(ev(t + 60, false, {}, {{1007, 0}, {1009, 9}}));
+        const auto& last = signals.back();
+        CHECK(last.t == t && last.warm && last.source_ts == (strict ? 1000 : t - 50));
+        CHECK(last.ask == (strict ? 1001 : 1005));
+        CHECK(fills.back().t == t && fills.back().wait == 50);
+        CHECK(fills.back().buy[0].notional == 2 * (strict ? 1005 : 1007));
+        CHECK(fills.back().buy[1].filled == 1 && fills.back().sell[0].notional == 2 * 999);
+        CHECK(throws([&] { sampler.on_event(ev(t, false, {}, {})); }));  // time reversal
+        CHECK(!signals.front().warm);
+    }
+    auto none = [](const auto&) {};
+    Config c;
+    c.delays = {0};
+    Sampler<FlatSide, decltype(none), decltype(none)> sampler(c, none, none);
+    CHECK(throws([&] { sampler.on_event(ev(1, false, {{1, 1}}, {{2, 1}})); }));  // update before snapshot
+}
+
+static void random_books() {
+    std::mt19937_64 rng(7);
+    Book<FlatSide> flat;
+    Book<MapSide> map;
+    auto pick = [&](i64 lo, i64 hi) { return std::uniform_int_distribution<i64>(lo, hi)(rng); };
+    auto all = [](const auto& side) {
