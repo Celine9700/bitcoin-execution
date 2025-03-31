@@ -35,3 +35,25 @@ static void lines() {
     LineParser p("BTC-USDT");
     Event e;
     p.parse(R"({"instId":"BTC-USDT","action":"update","ts":"17","asks":[["100.1","0","0"],["100.2","2","1"]],"bids":[]})", e);
+    CHECK(e.ts == 17 && !e.snapshot && e.bids.empty() && e.asks.size() == 2);
+    CHECK((e.asks[1] == Level{1002, 200000000}));
+    for (const char* bad : {R"({"instId":"ETH-USDT","action":"update","ts":"17","asks":[],"bids":[]})",
+                            R"({"instId":"BTC-USDT","action":"other","ts":"17","asks":[],"bids":[]})",
+                            R"({"instId":"BTC-USDT","action":"update","ts":"17","asks":[],"bids":[]} )",
+                            R"({"instId":"BTC-USDT","action":"update","ts":"17","asks":[["0","1","1"]],"bids":[]})",
+                            R"({"instId":"BTC-USDT","action":"update","ts":"17","asks":[["1")"})
+        CHECK(throws([&] { p.parse(bad, e); }));
+}
+
+template <template <bool> class Side>
+void book() {
+    Book<Side> b;
+    b.apply(ev(1, true, {{999, 5}, {998, 7}}, {{1001, 4}, {1003, 6}}));
+    CHECK(b.valid() && b.mid2() == 2000);
+    // Buy 7: 4 at 1001 and 3 at 1003. Sell 6: 5 at 999 and 1 at 998.
+    auto f = walk(b.asks, 7);
+    CHECK(f.filled == 7 && f.notional == 4 * 1001 + 3 * 1003);
+    f = walk(b.bids, 6);
+    CHECK(f.filled == 6 && f.notional == 5 * 999 + 998);
+    f = walk(b.asks, 50);  // shortfall is reported, not hidden
+    CHECK(f.filled == 10);
