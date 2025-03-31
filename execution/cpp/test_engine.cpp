@@ -103,3 +103,30 @@ static void random_books() {
     Book<MapSide> map;
     auto pick = [&](i64 lo, i64 hi) { return std::uniform_int_distribution<i64>(lo, hi)(rng); };
     auto all = [](const auto& side) {
+        std::vector<Level> out;
+        side.visit([&](const Level& x) { out.push_back(x); return true; });
+        return out;
+    };
+    for (int i = 0; i < 20000; ++i) {
+        Event e = ev(i, pick(0, 500) == 0, {}, {});
+        for (i64 k = pick(0, 8); k > 0; --k) e.bids.push_back({pick(900, 1000), pick(0, 3)});
+        for (i64 k = pick(0, 8); k > 0; --k) e.asks.push_back({pick(1001, 1100), pick(0, 3)});
+        flat.apply(e);
+        map.apply(e);
+        if (all(flat.bids) != all(map.bids) || all(flat.asks) != all(map.asks)) {
+            CHECK(!"books diverged");
+            return;
+        }
+    }
+}
+
+int main() {
+    numbers();
+    lines();
+    book<FlatSide>();
+    book<MapSide>();
+    clock_rules();
+    random_books();
+    std::printf(failures ? "%d failures\n" : "all engine tests passed\n", failures);
+    return failures != 0;
+}
