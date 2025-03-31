@@ -57,3 +57,26 @@ void book() {
     CHECK(f.filled == 6 && f.notional == 5 * 999 + 998);
     f = walk(b.asks, 50);  // shortfall is reported, not hidden
     CHECK(f.filled == 10);
+    b.apply(ev(2, false, {{999, 0}, {997, 0}}, {{1002, 9}}));  // delete best, delete absent, insert
+    CHECK(b.bids.best().px == 998 && walk(b.asks, 5).notional == 4 * 1001 + 1002);
+    b.apply(ev(3, false, {{1001, 1}}, {}));
+    CHECK(!b.valid());  // locked
+    b.apply(ev(4, true, {{10, 1}}, {{11, 1}}));
+    CHECK(b.valid() && b.mid2() == 21 && depth(b.bids) == 1);  // a snapshot replaces everything
+}
+
+static void clock_rules() {
+    for (const bool strict : {false, true}) {
+        std::vector<Signal> signals;
+        std::vector<Execution> fills;
+        auto s = [&](const Signal& x) { signals.push_back(x); };
+        auto x = [&](const Execution& y) { fills.push_back(y); };
+        Config c;
+        c.order = 2, c.delays = {50}, c.waits = {50, 1050}, c.strict = strict;
+        Sampler<FlatSide, decltype(s), decltype(x)> sampler(c, s, x);
+        const i64 t = 70'000;
+        sampler.on_event(ev(1000, true, {{999, 9}}, {{1001, 9}}));
+        sampler.on_event(ev(t - 50, false, {}, {{1001, 0}, {1003, 9}}));  // exactly at the signal cutoff
+        sampler.on_event(ev(t - 50, false, {}, {{1003, 0}, {1005, 9}}));  // same time, later in the file
+        sampler.on_event(ev(t + 50, false, {}, {{1005, 0}, {1007, 9}}));  // exactly at arrival
+        CHECK(fills.empty() || fills.back().t < t || strict);              // not complete yet
