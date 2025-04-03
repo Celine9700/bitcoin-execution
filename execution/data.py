@@ -52,3 +52,20 @@ def parse(text):
             out[name] = np.array([r[i] for r in data], dtype=float if name == "vol_bp" else np.int64)
         return out
     return columns(SIGNAL, rows["S"]), columns(EXECUTION, rows["X"]), dict(zip(QUALITY, map(int, rows["Q"][0])))
+
+
+def run_engine(stream, instrument, order=ORDER, delays=FEED_DELAYS, waits=WAITS, options=()):
+    """Feed a binary stream to the engine and return its parsed output."""
+    join = lambda xs: ",".join(map(str, xs))
+    command = [engine(), "sample", instrument, str(order), join(delays), join(waits), *options]
+    # Output goes to a file so that a full pipe can never stall the input side.
+    with tempfile.TemporaryFile() as out, tempfile.TemporaryFile() as err:
+        with subprocess.Popen(command, stdin=subprocess.PIPE, stdout=out, stderr=err) as process:
+            try:
+                shutil.copyfileobj(stream, process.stdin, 1 << 20)
+                process.stdin.close()
+            except (BrokenPipeError, OSError):
+                pass  # the engine stopped early and its own message says why
+        if process.returncode:
+            err.seek(0)
+            raise RuntimeError(err.read().decode())
