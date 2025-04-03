@@ -33,3 +33,22 @@ QUALITY = "messages snapshots first_ts last_ts max_gap invalid_books".split()
 def engine():
     for name in ("engine.exe", "engine"):
         if (HERE / "build" / name).exists():
+            return HERE / "build" / name
+    raise FileNotFoundError("Build the engine first: cmake -S . -B build && cmake --build build")
+
+
+def parse(text):
+    """Split engine output into typed columns."""
+    rows = {"S": [], "X": [], "Q": []}
+    for line in text.splitlines():
+        kind, *fields = line.split(",")
+        rows[kind].append(fields)
+    if len(rows["Q"]) != 1:
+        raise ValueError("Engine output is incomplete")
+
+    def columns(names, data):
+        out = {}
+        for i, name in enumerate(names):
+            out[name] = np.array([r[i] for r in data], dtype=float if name == "vol_bp" else np.int64)
+        return out
+    return columns(SIGNAL, rows["S"]), columns(EXECUTION, rows["X"]), dict(zip(QUALITY, map(int, rows["Q"][0])))
