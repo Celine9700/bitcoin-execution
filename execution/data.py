@@ -69,3 +69,25 @@ def run_engine(stream, instrument, order=ORDER, delays=FEED_DELAYS, waits=WAITS,
         if process.returncode:
             err.seek(0)
             raise RuntimeError(err.read().decode())
+        out.seek(0)
+        return parse(out.read().decode("ascii"))
+
+
+def source(day, market):
+    for group in CATALOG["archives"]:
+        if group["market"] == market:
+            for f in group["files"]:
+                if f["file_date"] == day:
+                    return f
+    raise KeyError((day, market))
+
+
+def read_manifest():
+    return json.loads(MANIFEST.read_text(encoding="utf-8")) if MANIFEST.exists() else {}
+
+
+def fetch(day, market):
+    """Download once. The first digest is recorded and every later read must match it."""
+    url = source(day, market)["url"]
+    path = RAW / url.split("/")[-1]
+    path.parent.mkdir(parents=True, exist_ok=True)
