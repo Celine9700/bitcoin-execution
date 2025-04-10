@@ -91,3 +91,20 @@ def fetch(day, market):
     url = source(day, market)["url"]
     path = RAW / url.split("/")[-1]
     path.parent.mkdir(parents=True, exist_ok=True)
+    if not path.exists():
+        part = path.with_suffix(".part")
+        with urlopen(url, timeout=120) as response, part.open("wb") as f:
+            shutil.copyfileobj(response, f, 1 << 20)
+            expected = int(response.headers["Content-Length"])
+        if part.stat().st_size != expected:
+            raise ValueError(f"{url} was cut short")
+        part.replace(path)
+    with path.open("rb") as f:
+        return path, hashlib.file_digest(f, "sha256").hexdigest()
+
+
+def prepare(day, market, strict=False):
+    """Download if needed, replay, check coverage, save samples. Returns the manifest entry."""
+    path, digest = fetch(day, market)
+    known = read_manifest().get(f"{day} {market}")
+    if known and known["sha256"] != digest:
