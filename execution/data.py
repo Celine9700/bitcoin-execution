@@ -108,3 +108,23 @@ def prepare(day, market, strict=False):
     path, digest = fetch(day, market)
     known = read_manifest().get(f"{day} {market}")
     if known and known["sha256"] != digest:
+        raise ValueError(f"{path.name} changed since it was first used")
+    with tarfile.open(path, "r|gz") as tar:
+        member = tar.next()
+        if not member or not member.isfile() or not member.name.endswith(".data"):
+            raise ValueError("Unexpected archive structure")
+        signals, fills, quality = run_engine(tar.extractfile(member), INSTRUMENTS[market],
+                                             order=ORDER if market == "SPOT" else 0,
+                                             options=["strict"] if strict else [])
+    start = int(datetime.fromisoformat(day).replace(tzinfo=UTC).timestamp() * 1000)
+    if not (start <= quality["first_ts"] < start + 60_000 and start + 86_340_000 < quality["last_ts"] < start + 86_400_000):
+        raise ValueError(f"{path.name} does not cover the UTC day: {quality}")
+    save_samples(day, market, strict, signals, fills)
+    return {"url": source(day, market)["url"], "sha256": digest, "bytes": path.stat().st_size, **quality}
+
+
+def sample_path(day, market, strict=False):
+    return SAMPLES / f"{day}-{market}{'-strict' if strict else ''}.npz"
+
+
+def save_samples(day, market, strict, signals, fills):
