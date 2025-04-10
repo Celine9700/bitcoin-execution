@@ -128,3 +128,15 @@ def sample_path(day, market, strict=False):
 
 
 def save_samples(day, market, strict, signals, fills):
+    SAMPLES.mkdir(parents=True, exist_ok=True)
+    np.savez_compressed(sample_path(day, market, strict), **{f"S_{k}": v for k, v in signals.items()},
+                        **{f"X_{k}": v for k, v in fills.items()})
+
+
+def load(day, market, strict=False):
+    """Return ({delay: columns}, {wait: columns}) for one instrument-day."""
+    with np.load(sample_path(day, market, strict)) as z:
+        def split(prefix, key):
+            table = {k[2:]: z[k] for k in z.files if k.startswith(prefix)}
+            return {int(v): {k: x[table[key] == v] for k, x in table.items()} for v in np.unique(table[key])}
+        return split("S_", "delay"), split("X_", "wait")
