@@ -39,3 +39,20 @@ def sample(lines, order, delays, waits, strict=False):
     while True:
         for offset, kind, value in points:
             cut = grid + offset
+            if not (cut <= times[-1] if strict else cut < times[-1]):
+                break
+            cuts.append((visible(cut), grid, cut, kind, value))
+        else:
+            grid += STRIDE
+            continue
+        break
+
+    bids, asks, mids, signals, fills = {}, {}, [], [], []
+    todo = iter(cuts)
+    job = next(todo, None)
+    for i, m in enumerate(messages):
+        if m["action"] == "snapshot":
+            bids, asks = {}, {}
+        for book, rows in ((bids, m["bids"]), (asks, m["asks"])):
+            for px, qty, _ in rows:
+                key, size = whole(px, 10), whole(qty, 10**8)
