@@ -56,3 +56,18 @@ def sample(lines, order, delays, waits, strict=False):
         for book, rows in ((bids, m["bids"]), (asks, m["asks"])):
             for px, qty, _ in rows:
                 key, size = whole(px, 10), whole(qty, 10**8)
+                if size:
+                    book[key] = size
+                else:
+                    book.pop(key, None)
+        ok = bool(bids and asks) and max(bids) < min(asks)
+        mids.append(max(bids) + min(asks) if ok else (mids[-1] if mids else 0))
+        while job and job[0] == i:
+            _, t, cut, kind, value = job
+            b, a = sorted(bids.items(), reverse=True), sorted(asks.items())
+            if kind == "X":
+                row = [t, value, times[i], int(ok)]
+                for want in (order, order // 2):
+                    row += [*take(a, want), *take(b, want)] if ok else [0] * 4
+                fills.append(tuple(row))
+            else:
