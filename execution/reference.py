@@ -71,3 +71,16 @@ def sample(lines, order, delays, waits, strict=False):
                     row += [*take(a, want), *take(b, want)] if ok else [0] * 4
                 fills.append(tuple(row))
             else:
+                past = [mids[j] if (j := visible(cut - 1000 * k)) >= 0 else 0 for k in range(61)]
+                warm = past[-1] > 0
+                row = [t, value, times[i], int(ok), int(warm)]
+                row += [b[0][0], a[0][0], b[0][1], a[0][1], sum(q for _, q in b[:5]), sum(q for _, q in a[:5]),
+                        mids[i]] if ok else [0] * 7
+                if ok and warm:
+                    moves = [1e4 * (x - y) / y for x, y in zip(past, past[1:])]
+                    row += [mids[visible(cut - 100)], past[1], math.sqrt(math.fsum(r * r for r in moves) / 60)]
+                else:
+                    row += [0, 0, 0.0]
+                signals.append(tuple(row))
+            job = next(todo, None)
+    return signals, fills
