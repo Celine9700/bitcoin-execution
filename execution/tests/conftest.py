@@ -19,3 +19,20 @@ def message(instrument, ts, action, bids, asks):
 
 def market(day, lag_steps, seed, minutes=25, step=100):
     """Two books on one shared price path. Spot copies futures `lag_steps` steps later.
+
+    lag_steps=None gives spot its own independent path, so futures carry no information.
+    """
+    rng = np.random.default_rng(seed)
+    n = minutes * 60_000 // step
+    start = int(datetime.fromisoformat(day).replace(tzinfo=UTC).timestamp() * 1000)
+    walk = lambda: 1_000_000 + np.cumsum(rng.integers(-30, 31, n + 50))
+    futures = walk()
+    spot = walk() if lag_steps is None else np.roll(futures, lag_steps)
+    out = {}
+    for name, path in (("SPOT", spot[50:]), ("SWAP", futures[50:])):
+        lines = []
+        for i, mid in enumerate(path.tolist()):
+            sizes = rng.uniform(0.02, 2, 12)
+            lines.append(message(data.INSTRUMENTS[name], start + i * step + 3, "snapshot",
+                                 [(mid - 1 - k, sizes[k]) for k in range(6)], [(mid + 1 + k, sizes[6 + k]) for k in range(6)]))
+        out[name] = lines
