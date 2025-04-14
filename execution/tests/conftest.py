@@ -36,3 +36,20 @@ def market(day, lag_steps, seed, minutes=25, step=100):
             lines.append(message(data.INSTRUMENTS[name], start + i * step + 3, "snapshot",
                                  [(mid - 1 - k, sizes[k]) for k in range(6)], [(mid + 1 + k, sizes[6 + k]) for k in range(6)]))
         out[name] = lines
+    return out
+
+
+@pytest.fixture
+def synthetic(tmp_path, monkeypatch):
+    """Write sample files for invented days, through the real engine."""
+    monkeypatch.setattr(data, "SAMPLES", tmp_path / "samples")
+
+    def make(days, lag_steps, seed=1, strict=(False,)):
+        for i, day in enumerate(days):
+            for name, lines in market(day, lag_steps, seed + i).items():
+                for s in strict:
+                    signals, fills, _ = data.run_engine(io.BytesIO(b"".join(lines)), data.INSTRUMENTS[name],
+                                                        order=data.ORDER if name == "SPOT" else 0,
+                                                        options=["strict"] if s else [])
+                    data.save_samples(day, name, s, signals, fills)
+    return make
