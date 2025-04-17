@@ -37,3 +37,25 @@ def messy_stream(seed):
                 ts = max(ts, -(-ts // 50) * 50)
         mid = 100_000 + int(rng.integers(-3, 4))
         snapshot = i == 0 or rng.random() < .01
+        n = 8 if snapshot else int(rng.integers(0, 4))
+        size = lambda: 0 if not snapshot and rng.random() < .4 else round(float(rng.uniform(.00001, .006)), 8)
+        bids = [(mid - 1 - int(k), size()) for k in rng.choice(10, n, replace=False)]
+        asks = [(mid + 1 + int(k), size()) for k in rng.choice(10, n, replace=False)]
+        lines.append(message("BTC-USDT", ts, "snapshot" if snapshot else "update", bids, asks))
+    return lines
+
+
+@pytest.mark.parametrize("strict", [False, True])
+@pytest.mark.parametrize("seed", [1, 2, 3])
+def test_messy_streams_match(seed, strict):
+    rows = compare(messy_stream(seed), strict)
+    valid = data.SIGNAL.index("valid")
+    assert {r[valid] for r in rows} == {0, 1}, "the test should exercise broken books too"
+
+
+def test_map_book_matches():
+    compare(messy_stream(4), False, "map")
+
+
+@pytest.mark.skipif(not PILOT.exists(), reason="pilot archive not downloaded")
+@pytest.mark.parametrize("strict", [False, True])
