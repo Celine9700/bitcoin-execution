@@ -59,3 +59,20 @@ def test_map_book_matches():
 
 @pytest.mark.skipif(not PILOT.exists(), reason="pilot archive not downloaded")
 @pytest.mark.parametrize("strict", [False, True])
+def test_real_data_matches(strict):
+    with tarfile.open(PILOT) as tar:
+        lines = list(itertools.islice(tar.extractfile(tar.next()), 40_000))
+    assert sum(r[4] for r in compare(lines, strict)) > 100
+
+
+@pytest.mark.parametrize("tail", [b'{"instId":"BTC-USDT","action":"up', b"garbage\n"])
+def test_damaged_input_is_rejected(tail):
+    good = message("BTC-USDT", 1000, "snapshot", [(999, 1)], [(1001, 1)])
+    with pytest.raises(RuntimeError):
+        data.run_engine(io.BytesIO(good + tail), "BTC-USDT")
+
+
+def test_last_line_needs_no_newline():
+    lines = messy_stream(5)
+    whole, bare = (data.run_engine(io.BytesIO(x), "BTC-USDT") for x in (b"".join(lines), b"".join(lines).rstrip(b"\n")))
+    assert whole[2] == bare[2] and all(np.array_equal(whole[0][k], bare[0][k]) for k in whole[0])
