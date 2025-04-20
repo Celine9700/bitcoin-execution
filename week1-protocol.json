@@ -1,3 +1,20 @@
 {
   "status": "proposal_for_review_before_modeling",
   "version": 1,
+  "question": "Does adding perpetual quotes reduce the cost of a required BTC spot order relative to a spot-only timing policy?",
+  "catalog": "week1-sources.json",
+  "venue": "OKX",
+  "execution_market": "BTC-USDT",
+  "information_market": "BTC-USDT-SWAP",
+  "timezone": "UTC",
+  "dates_inclusive": {
+    "train": ["2026-10-05", "2026-10-08"],
+    "validation": ["2026-10-09", "2026-10-09"],
+    "holdout": ["2026-10-10", "2026-10-11"]
+  },
+  "timing_ms": {
+    "decision_stride": 5000,
+    "spot_feed_delay": 50,
+    "swap_feed_delay": 50,
+    "calculation_and_transit": 50,
+    "action_wait": [0, 1000],
