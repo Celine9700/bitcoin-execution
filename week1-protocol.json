@@ -34,3 +34,20 @@
     "stale_input": "immediate fallback for all policies, flagged",
     "missing_fill": "report common complete cases and residual penalty sensitivity",
     "residual_penalties_bp": [10, 50]
+  },
+  "policies": ["immediate", "delayed", "equal_split", "spot_ridge", "spot_swap_ridge"],
+  "model": {
+    "target": "delayed_cost_bp - immediate_cost_bp",
+    "action": "immediate when predicted target >= 0, delayed otherwise",
+    "transform": "fit mean and scale on train only, omit constant columns",
+    "objective": "mean squared error plus lambda times sum of squared slopes, free intercept",
+    "lambda_grid": [0.0001, 0.01, 1.0],
+    "selection": "minimum paired-sample mean validation cost within each model, larger lambda wins ties"
+  },
+  "primary": {
+    "saving_bp": "spot_ridge_cost_bp - spot_swap_ridge_cost_bp",
+    "aggregation": "pair by parent, average both sides per origin, then origins per UTC day, then days equally",
+    "inference": "descriptive only, two weekend days"
+  },
+  "allow_order_submission": false
+}
