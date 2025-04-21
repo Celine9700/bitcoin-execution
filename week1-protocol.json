@@ -18,3 +18,19 @@
     "swap_feed_delay": 50,
     "calculation_and_transit": 50,
     "action_wait": [0, 1000],
+    "maximum_source_age_at_cutoff": 1000,
+    "warmup": 60000,
+    "maximum_label_span": 1050
+  },
+  "as_of": "last event at or before cutoff, native file order within timestamp",
+  "purge_if_latest_arrival_reaches_next_split": true,
+  "orders": {
+    "size_btc": 0.01,
+    "sides_per_origin": ["buy", "sell"],
+    "simulation": "independent counterfactuals with sufficient inventory",
+    "fill_model": "walk visible opposite-side depth at arrival",
+    "one_way_fee_bp_of_decision_notional": 1,
+    "fee_sensitivities_bp": [0, 2, 5],
+    "stale_input": "immediate fallback for all policies, flagged",
+    "missing_fill": "report common complete cases and residual penalty sensitivity",
+    "residual_penalties_bp": [10, 50]
