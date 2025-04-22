@@ -47,3 +47,27 @@
           "inst": "SPOT",
           "listed_size_MB": 39.94,
           "url": "https://static.okx.com/cdn/okx/match/orderbook/pro/L2/400lv/daily/20261011/BTC-USDT-L2orderbook-400lv-2026-10-11.tar.gz"
+        }
+      ]
+    },
+    {
+      "market": "SWAP",
+      "catalog": "https://www.okx.com/api/v5/public/market-data-history?module=4&instType=SWAP&instFamilyList=BTC-USDT&dateAggrType=daily&begin=1791158400000&end=1791676800000",
+      "files": [
+        {
+          "file_date": "2026-10-05",
+          "inst": "SWAP",
+          "listed_size_MB": 352.31,
+          "url": "https://static.okx.com/cdn/okx/match/orderbook/pro/L2/400lv/daily/20261005/BTC-USDT-SWAP-L2orderbook-400lv-2026-10-05.tar.gz"
+        },
+        {
+          "file_date": "2026-10-06",
+          "inst": "SWAP",
+          "listed_size_MB": 286.37,
+          "url": "https://static.okx.com/cdn/okx/match/orderbook/pro/L2/400lv/daily/20261006/BTC-USDT-SWAP-L2orderbook-400lv-2026-10-06.tar.gz"
+        },
+        {
+          "file_date": "2026-10-07",
+          "inst": "SWAP",
+          "listed_size_MB": 336.15,
+          "url": "https://static.okx.com/cdn/okx/match/orderbook/pro/L2/400lv/daily/20261007/BTC-USDT-SWAP-L2orderbook-400lv-2026-10-07.tar.gz"
