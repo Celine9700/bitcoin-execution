@@ -2,3 +2,24 @@
   "checked": "2026-12-24",
   "source": "OKX public market data history catalog, metadata only",
   "archives": [
+    {
+      "market": "SPOT",
+      "catalog": "https://www.okx.com/api/v5/public/market-data-history?module=4&instType=SPOT&instIdList=BTC-USDT&dateAggrType=daily&begin=1791158400000&end=1791676800000",
+      "files": [
+        {
+          "file_date": "2026-10-05",
+          "inst": "SPOT",
+          "listed_size_MB": 100.63,
+          "url": "https://static.okx.com/cdn/okx/match/orderbook/pro/L2/400lv/daily/20261005/BTC-USDT-L2orderbook-400lv-2026-10-05.tar.gz"
+        },
+        {
+          "file_date": "2026-10-06",
+          "inst": "SPOT",
+          "listed_size_MB": 82.03,
+          "url": "https://static.okx.com/cdn/okx/match/orderbook/pro/L2/400lv/daily/20261006/BTC-USDT-L2orderbook-400lv-2026-10-06.tar.gz"
+        },
+        {
+          "file_date": "2026-10-07",
+          "inst": "SPOT",
+          "listed_size_MB": 100.11,
+          "url": "https://static.okx.com/cdn/okx/match/orderbook/pro/L2/400lv/daily/20261007/BTC-USDT-L2orderbook-400lv-2026-10-07.tar.gz"
