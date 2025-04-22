@@ -23,3 +23,27 @@
           "inst": "SPOT",
           "listed_size_MB": 100.11,
           "url": "https://static.okx.com/cdn/okx/match/orderbook/pro/L2/400lv/daily/20261007/BTC-USDT-L2orderbook-400lv-2026-10-07.tar.gz"
+        },
+        {
+          "file_date": "2026-10-08",
+          "inst": "SPOT",
+          "listed_size_MB": 140.41,
+          "url": "https://static.okx.com/cdn/okx/match/orderbook/pro/L2/400lv/daily/20261008/BTC-USDT-L2orderbook-400lv-2026-10-08.tar.gz"
+        },
+        {
+          "file_date": "2026-10-09",
+          "inst": "SPOT",
+          "listed_size_MB": 89.9,
+          "url": "https://static.okx.com/cdn/okx/match/orderbook/pro/L2/400lv/daily/20261009/BTC-USDT-L2orderbook-400lv-2026-10-09.tar.gz"
+        },
+        {
+          "file_date": "2026-10-10",
+          "inst": "SPOT",
+          "listed_size_MB": 31.27,
+          "url": "https://static.okx.com/cdn/okx/match/orderbook/pro/L2/400lv/daily/20261010/BTC-USDT-L2orderbook-400lv-2026-10-10.tar.gz"
+        },
+        {
+          "file_date": "2026-10-11",
+          "inst": "SPOT",
+          "listed_size_MB": 39.94,
+          "url": "https://static.okx.com/cdn/okx/match/orderbook/pro/L2/400lv/daily/20261011/BTC-USDT-L2orderbook-400lv-2026-10-11.tar.gz"
