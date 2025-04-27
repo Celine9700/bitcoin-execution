@@ -71,3 +71,32 @@
           "inst": "SWAP",
           "listed_size_MB": 336.15,
           "url": "https://static.okx.com/cdn/okx/match/orderbook/pro/L2/400lv/daily/20261007/BTC-USDT-SWAP-L2orderbook-400lv-2026-10-07.tar.gz"
+        },
+        {
+          "file_date": "2026-10-08",
+          "inst": "SWAP",
+          "listed_size_MB": 437.19,
+          "url": "https://static.okx.com/cdn/okx/match/orderbook/pro/L2/400lv/daily/20261008/BTC-USDT-SWAP-L2orderbook-400lv-2026-10-08.tar.gz"
+        },
+        {
+          "file_date": "2026-10-09",
+          "inst": "SWAP",
+          "listed_size_MB": 304.0,
+          "url": "https://static.okx.com/cdn/okx/match/orderbook/pro/L2/400lv/daily/20261009/BTC-USDT-SWAP-L2orderbook-400lv-2026-10-09.tar.gz"
+        },
+        {
+          "file_date": "2026-10-10",
+          "inst": "SWAP",
+          "listed_size_MB": 164.92,
+          "url": "https://static.okx.com/cdn/okx/match/orderbook/pro/L2/400lv/daily/20261010/BTC-USDT-SWAP-L2orderbook-400lv-2026-10-10.tar.gz"
+        },
+        {
+          "file_date": "2026-10-11",
+          "inst": "SWAP",
+          "listed_size_MB": 200.47,
+          "url": "https://static.okx.com/cdn/okx/match/orderbook/pro/L2/400lv/daily/20261011/BTC-USDT-SWAP-L2orderbook-400lv-2026-10-11.tar.gz"
+        }
+      ]
+    }
+  ]
+}
