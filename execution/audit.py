@@ -23,3 +23,26 @@ def database(days, strict=False):
         for market in data.INSTRUMENTS:
             for table, names, groups in zip(("signal", "fill"), (data.SIGNAL, data.EXECUTION), data.load(day, market, strict)):
                 for columns in groups.values():
+                    rows = zip(*(columns[n].tolist() for n in names))
+                    db.executemany(f"INSERT INTO {table} VALUES ({','.join('?' * (len(names) + 2))})",
+                                   ((day, market, *r) for r in rows))
+    db.execute("CREATE INDEX fill_key ON fill (day, market, t)")
+    return db
+
+
+def violations(db):
+    return {name: db.execute(query).fetchall() for name, query in rules()}
+
+
+if __name__ == "__main__":
+    if not sys.argv[1:]:
+        raise SystemExit(__doc__)
+    connection = database(sys.argv[1:])
+    found = violations(connection)
+    for name, rows in found.items():
+        print(f"{'FAIL' if rows else 'ok  '} {name}" + (f": {len(rows)} rows, first {rows[0]}" if rows else ""))
+    print("\nday, market, decisions, older than 1 s at a 50 ms delay, invalid books")
+    for row in connection.execute("""SELECT day, market, COUNT(*), SUM(t - delay - source_ts > 1000), SUM(valid = 0)
+                                     FROM signal WHERE delay = 50 GROUP BY 1, 2"""):
+        print(*row, sep=", ")
+    raise SystemExit(any(found.values()))
