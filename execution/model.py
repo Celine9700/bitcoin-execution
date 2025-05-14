@@ -121,3 +121,26 @@ def fit(days, name, penalty):
     rows = [d.usable for d in days]
     x = matrix(days, name, rows)
     y = np.concatenate([d.target[:, r].ravel() for d, r in zip(days, rows)])
+    centre, scale = x.mean(axis=0), x.std(axis=0)
+    keep = scale > 1e-12 * np.maximum(1, np.abs(centre))
+    z = (x[:, keep] - centre[keep]) / scale[keep]
+    slopes = np.linalg.solve(z.T @ z / len(y) + penalty * np.eye(keep.sum()), z.T @ (y - y.mean()) / len(y))
+    names = [n for n, k in zip(days[0].x[name], keep) if k]
+    return {"policy": name, "penalty": penalty, "rows": len(y), "features": names, "centre": centre[keep].tolist(),
+            "scale": scale[keep].tolist(), "slopes": slopes.tolist(), "intercept": float(y.mean())}
+
+
+def waits(day, model):
+    """True where the model predicts that waiting is strictly cheaper."""
+    x = np.stack([day.x[model["policy"]][n] for n in model["features"]], axis=-1)
+    predicted = model["intercept"] + (x - np.array(model["centre"])) / np.array(model["scale"]) @ np.array(model["slopes"])
+    return (predicted < 0) & ~day.fallback
+
+
+def outcome(day, policy, model=None):
+    """(cost of what filled before fees, filled fraction) for each side and decision."""
+    now, later = ((day.cost[k], day.filled[k]) for k in ("now", "later"))
+    if policy == "equal_split":
+        (c0, f0), (c1, f1) = ((day.cost[k], day.filled[k]) for k in ("now_half", "later_half"))
+        filled = (f0 + f1) / 2
+        with np.errstate(invalid="ignore"):
