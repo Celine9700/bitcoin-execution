@@ -55,3 +55,23 @@ class Day:
     def __init__(self, spot, swap, day, spot_delay=data.T["spot_feed_delay"],
                  swap_delay=data.T["swap_feed_delay"], swap_day=None, spot_at_swap=None):
         self.day = day
+        spot_signals, fills = spot
+        s, w = spot_signals[spot_delay], swap[0][swap_delay]
+        shift = 0
+        pair = s
+        if swap_day:  # match the same clock time on the other day, with that day's own spot
+            shift = int((np.datetime64(day) - np.datetime64(swap_day)) / np.timedelta64(1, "ms"))
+            pair = spot_at_swap[0][spot_delay]
+        t = s["t"][(s["warm"] == 1)]
+        for table, offset in ((w, shift), (pair, shift)):
+            t = t[np.isin(t, table["t"][table["warm"] == 1] + offset)]
+        for wait in data.WAITS:
+            t = t[np.isin(t, fills[wait]["t"])]
+        self.t = t
+        s, w, pair = pick(s, t), pick(w, t - shift), pick(pair, t - shift)
+        now, later = (pick(fills[k], t) for k in data.WAITS)
+
+        # Stale or broken input means every policy trades at once, as the protocol says.
+        age = lambda q, d, off: t - off - d - q["source_ts"]
+        self.fallback = ((s["valid"] == 0) | (w["valid"] == 0) | (age(s, spot_delay, 0) > MAX_AGE)
+                         | (age(w, swap_delay, shift) > MAX_AGE))
