@@ -75,3 +75,23 @@ class Day:
         age = lambda q, d, off: t - off - d - q["source_ts"]
         self.fallback = ((s["valid"] == 0) | (w["valid"] == 0) | (age(s, spot_delay, 0) > MAX_AGE)
                          | (age(w, swap_delay, shift) > MAX_AGE))
+        # A row without a valid spot book has no benchmark price, so it cannot be scored.
+        self.scorable = s["valid"] == 1
+        mid2 = np.where(self.scorable, s["mid2"], 1).astype(float)
+        self.cost, self.filled = {}, {}
+        for name, x, half in (("now", now, False), ("later", later, False),
+                              ("now_half", now, True), ("later_half", later, True)):
+            self.cost[name], self.filled[name] = fill_cost(x, half, mid2)
+        self.arrival_age = np.maximum(t + data.WAITS[0] - now["source_ts"], t + data.WAITS[1] - later["source_ts"])
+
+        safe = lambda q: {k: np.where(q["valid"] == 1, v, 1) if k not in ("t", "source_ts") else v for k, v in q.items()}
+        s, w, pair = safe(s), safe(w), safe(pair)
+        sp, sw = signal_columns(s, t - spot_delay), signal_columns(w, t - shift - swap_delay)
+        both = lambda v: np.broadcast_to(v, (2, len(t)))
+        signed = lambda v: SIDES * v
+        take, join = np.stack([s["ask_depth"], s["bid_depth"]]), np.stack([s["bid_depth"], s["ask_depth"]])
+        spot_x = {"side": signed(np.ones(len(t))), "spread": both(1e4 * (s["ask"] - s["bid"]) / (s["mid2"] / 2)),
+                  "volatility_60s": both(s["vol_bp"]), "spot_age": both(sp["age_s"]),
+                  "depth_taken": np.log(take), "depth_joined": np.log(join)}
+        spot_x |= {f"side_x_spot_{k}": signed(v) for k, v in sp["signed"].items()}
+        gap = lambda key: 1e4 * (w[key] - pair[key]) / pair[key]
