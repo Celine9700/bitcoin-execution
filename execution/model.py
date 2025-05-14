@@ -95,3 +95,29 @@ class Day:
                   "depth_taken": np.log(take), "depth_joined": np.log(join)}
         spot_x |= {f"side_x_spot_{k}": signed(v) for k, v in sp["signed"].items()}
         gap = lambda key: 1e4 * (w[key] - pair[key]) / pair[key]
+        swap_x = {f"side_x_swap_{k}": signed(v) for k, v in sw["signed"].items()}
+        swap_x |= {"swap_age": both(sw["age_s"]), "side_x_gap": signed(gap("mid2")),
+                   "side_x_gap_change": signed(gap("mid2") - gap("mid2_1s"))}
+        self.x = {"spot_ridge": spot_x, "spot_swap_ridge": spot_x | swap_x}
+
+    @property
+    def target(self):
+        return self.cost["later"] - self.cost["now"]
+
+    @property
+    def usable(self):
+        """Training rows: fresh inputs and both outcomes completely filled, on both sides."""
+        full = (self.filled["now"] == 1) & (self.filled["later"] == 1)
+        return full.all(axis=0) & ~self.fallback & self.scorable
+
+
+def matrix(days, name, rows):
+    """Stack buys and sells of the chosen decisions into (observations, features)."""
+    return np.concatenate([np.stack([v[:, r].ravel() for v in d.x[name].values()], axis=1) for d, r in zip(days, rows)])
+
+
+def fit(days, name, penalty):
+    """Minimise mean squared error + penalty * sum of squared slopes, with a free intercept."""
+    rows = [d.usable for d in days]
+    x = matrix(days, name, rows)
+    y = np.concatenate([d.target[:, r].ravel() for d, r in zip(days, rows)])
