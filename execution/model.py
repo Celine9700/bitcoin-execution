@@ -144,3 +144,26 @@ def outcome(day, policy, model=None):
         (c0, f0), (c1, f1) = ((day.cost[k], day.filled[k]) for k in ("now_half", "later_half"))
         filled = (f0 + f1) / 2
         with np.errstate(invalid="ignore"):
+            split = np.where(filled > 0, (c0 * f0 + c1 * f1) / (2 * np.where(filled > 0, filled, 1)), 0.0)
+        return np.where(day.fallback, now[0], split), np.where(day.fallback, now[1], filled)
+    wait = {"immediate": lambda: np.zeros_like(now[0], bool), "delayed": lambda: np.broadcast_to(~day.fallback, now[0].shape)}
+    chosen = wait[policy]() if policy in wait else waits(day, model)
+    return np.where(chosen, later[0], now[0]), np.where(chosen, later[1], now[1])
+
+
+def score(days, models, fee=FEE, residual=None):
+    """Score every policy on the same decisions.
+
+    residual=None keeps only decisions that every policy fills completely.
+    Otherwise all scorable decisions count and missing size costs `residual` bp.
+    """
+    policies = SIMPLE + [m["policy"] for m in models]
+    by_name = {m["policy"]: m for m in models}
+    report = {"fee_bp": fee, "residual_penalty_bp": residual, "days": {}}
+    pooled = {p: [] for p in policies}
+    for d in days:
+        results = {p: outcome(d, p, by_name.get(p)) for p in policies}
+        mask = d.scorable.copy()
+        incomplete = {p: int((f[:, d.scorable] < 1).sum()) for p, (_, f) in results.items()}
+        if residual is None:
+            for _, f in results.values():
