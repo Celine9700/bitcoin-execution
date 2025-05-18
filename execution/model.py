@@ -167,3 +167,22 @@ def score(days, models, fee=FEE, residual=None):
         incomplete = {p: int((f[:, d.scorable] < 1).sum()) for p, (_, f) in results.items()}
         if residual is None:
             for _, f in results.values():
+                mask &= (f == 1).all(axis=0)
+        if not mask.any():
+            raise ValueError(f"No complete decisions on {d.day}")
+        costs = {p: (f * (c + fee) + (1 - f) * (residual or 0))[:, mask] for p, (c, f) in results.items()}
+        for p, c in costs.items():
+            pooled[p].append(c.ravel())
+        report["days"][d.day] = {
+            "decisions": len(d.t), "scored": int(mask.sum()), "fallback": int(d.fallback.sum()),
+            "stale_at_arrival": int((d.arrival_age > MAX_AGE).sum()),
+            "mean_cost_bp": {p: float(c.mean()) for p, c in costs.items()}, "incomplete_orders": incomplete,
+            "share_waiting": {p: float(waits(d, m)[:, mask].mean()) for p, m in by_name.items()}}
+        if set(by_name) >= {"spot_ridge", "spot_swap_ridge"}:
+            a, b = (waits(d, by_name[p])[:, mask] for p in ("spot_ridge", "spot_swap_ridge"))
+            report["days"][d.day]["share_changed_by_swap"] = float((a != b).mean())
+    average = {p: float(np.mean([r["mean_cost_bp"][p] for r in report["days"].values()])) for p in policies}
+    report["mean_cost_bp"] = average  # days weigh equally
+    report["p95_cost_bp"] = {p: float(np.quantile(np.concatenate(c), 0.95)) for p, c in pooled.items()}
+    tail = lambda c: float(np.sort(c)[-max(1, len(c) // 20):].mean())
+    report["worst_5pct_mean_bp"] = {p: tail(np.concatenate(c)) for p, c in pooled.items()}
