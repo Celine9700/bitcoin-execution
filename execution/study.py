@@ -35,3 +35,29 @@ def save(name, value):
 
 
 def read(path):
+    return json.loads(path.read_text(encoding="utf-8"))
+
+
+def digest(paths):
+    # Line endings differ between checkouts, so they are removed before hashing.
+    return {p.name: hashlib.sha256(p.read_bytes().replace(b"\r\n", b"\n")).hexdigest() for p in paths}
+
+
+def fingerprint():
+    code = [data.HERE / n for n in ("model.py", "data.py", "study.py", "cpp/book.hpp", "cpp/engine.cpp", "CMakeLists.txt")]
+    return digest(code + [data.ROOT / "week1-protocol.json", data.ROOT / "week1-sources.json"])
+
+
+def prepare(which):
+    days = {"dev": TRAIN + VALIDATION, "holdout": HOLDOUT}[which]
+    if which == "holdout":
+        check_frozen()
+    jobs = [(d, m) for d in days for m in data.INSTRUMENTS]
+
+    def one(job):
+        entry = data.prepare(*job)
+        data.prepare(*job, strict=True)
+        print(*job, f"{entry['messages']:,} messages, longest gap {entry['max_gap']} ms,",
+              f"{entry['invalid_books']} invalid books", flush=True)
+        return entry
+    with ThreadPoolExecutor(3) as pool:  # mostly waiting on the network and the engine
