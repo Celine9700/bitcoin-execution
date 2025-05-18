@@ -186,3 +186,18 @@ def score(days, models, fee=FEE, residual=None):
     report["p95_cost_bp"] = {p: float(np.quantile(np.concatenate(c), 0.95)) for p, c in pooled.items()}
     tail = lambda c: float(np.sort(c)[-max(1, len(c) // 20):].mean())
     report["worst_5pct_mean_bp"] = {p: tail(np.concatenate(c)) for p, c in pooled.items()}
+    if set(by_name) >= {"spot_ridge", "spot_swap_ridge"}:
+        report["primary_saving_bp"] = average["spot_ridge"] - average["spot_swap_ridge"]
+    return report
+
+
+def select(train, validation, name, log):
+    """Fit each penalty on training days, keep the cheapest on validation. Larger penalty wins ties."""
+    best = None
+    for penalty in sorted(LAMBDAS, reverse=True):
+        model = fit(train, name, penalty)
+        cost = score(validation, [model])["mean_cost_bp"][name]
+        log.append({"policy": name, "penalty": penalty, "validation_cost_bp": cost})
+        if best is None or cost < best[0]:
+            best = cost, model
+    return best[1]
