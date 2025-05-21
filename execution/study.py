@@ -110,3 +110,27 @@ def check_frozen():
     if changed:
         raise SystemExit(f"Changed since the freeze: {', '.join(changed)}")
     return frozen
+
+
+def holdout():
+    frozen = check_frozen()
+    if (REPORTS / "holdout.json").exists():
+        raise SystemExit("The holdout was already opened. It is evaluated once.")
+    report = model.score(load(HOLDOUT), frozen["models"])
+    save("holdout.json", {"opened_utc": datetime.now(UTC).isoformat(timespec="seconds"), "primary": report})
+    show(report, "Held-out weekend, descriptive only")
+
+
+def secondary():
+    models = check_frozen()["models"]
+    if not (REPORTS / "holdout.json").exists():
+        raise SystemExit("Open the primary holdout result first.")
+    days = load(HOLDOUT)
+    out = {"fees": [model.score(days, models, fee=f) for f in data.PROTOCOL["orders"]["fee_sensitivities_bp"]],
+           "residuals": [model.score(days, models, residual=r) for r in data.PROTOCOL["orders"]["residual_penalties_bp"]],
+           "strict_clock": model.score(load(HOLDOUT, strict=True), models), "delay_grid": [], "placebo": None}
+
+    def refit(train_days, options_for):
+        build = lambda ds: [load([d], **options_for(d))[0] for d in ds]
+        log = []
+        fitted = train_both(build(train_days), build(VALIDATION), log)
