@@ -86,3 +86,27 @@ def develop():
         raise SystemExit("The study is frozen. Development results may no longer change.")
     log = []
     train, validation = load(TRAIN), load(VALIDATION)
+    models = train_both(train, validation, log)
+    report = {"trials": log, "models": models, "training": model.score(train, models),
+              "validation": model.score(validation, models)}
+    save("development.json", report)
+    show(report["validation"], "Validation, used for selection")
+
+
+def freeze():
+    if FROZEN.exists():
+        raise SystemExit("Already frozen.")
+    save("frozen.json", {"frozen_utc": datetime.now(UTC).isoformat(timespec="seconds"), "files": fingerprint(),
+                         "development_data": {k: v["sha256"] for k, v in data.read_manifest().items()},
+                         "models": read(REPORTS / "development.json")["models"]})
+    print("Frozen. Commit reports/frozen.json before preparing the holdout.")
+
+
+def check_frozen():
+    if not FROZEN.exists():
+        raise SystemExit("Freeze the study first.")
+    frozen = read(FROZEN)
+    changed = [k for k, v in fingerprint().items() if frozen["files"].get(k) != v]
+    if changed:
+        raise SystemExit(f"Changed since the freeze: {', '.join(changed)}")
+    return frozen
