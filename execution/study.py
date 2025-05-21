@@ -61,3 +61,28 @@ def prepare(which):
               f"{entry['invalid_books']} invalid books", flush=True)
         return entry
     with ThreadPoolExecutor(3) as pool:  # mostly waiting on the network and the engine
+        entries = list(pool.map(one, jobs))
+    manifest = data.read_manifest() | {f"{d} {m}": e for (d, m), e in zip(jobs, entries)}
+    data.MANIFEST.write_text(json.dumps(manifest, indent=2) + "\n", encoding="utf-8")
+
+
+def load(days, strict=False, swap_day=None, **options):
+    """swap_day takes the futures information, and the spot price it is compared with, from another day."""
+    out = []
+    for d in days:
+        spot = data.load(d, "SPOT", strict)
+        other = data.load(swap_day, "SPOT", strict) if swap_day else None
+        out.append(model.Day(spot, data.load(swap_day or d, "SWAP", strict), d, swap_day=swap_day,
+                             spot_at_swap=other, **options))
+    return out
+
+
+def train_both(train, validation, log):
+    return [model.select(train, validation, p, log) for p in POLICIES]
+
+
+def develop():
+    if FROZEN.exists():
+        raise SystemExit("The study is frozen. Development results may no longer change.")
+    log = []
+    train, validation = load(TRAIN), load(VALIDATION)
