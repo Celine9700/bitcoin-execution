@@ -134,3 +134,27 @@ def secondary():
         build = lambda ds: [load([d], **options_for(d))[0] for d in ds]
         log = []
         fitted = train_both(build(train_days), build(VALIDATION), log)
+        result = model.score(build(HOLDOUT), fitted)
+        return {"trials": log, "saving_bp": result["primary_saving_bp"],
+                "daily_saving_bp": {d: r["mean_cost_bp"]["spot_ridge"] - r["mean_cost_bp"]["spot_swap_ridge"]
+                                    for d, r in result["days"].items()}}
+
+    for a in data.FEED_DELAYS:
+        for b in data.FEED_DELAYS:
+            out["delay_grid"].append({"spot_delay_ms": a, "swap_delay_ms": b,
+                                      **refit(TRAIN, lambda d: dict(spot_delay=a, swap_delay=b))})
+
+    # Futures information from the day before. A real effect should vanish.
+    everything = TRAIN + VALIDATION + HOLDOUT
+    out["placebo"] = refit(TRAIN[1:], lambda d: dict(swap_day=everything[everything.index(d) - 1]))
+    save("secondary.json", out)
+    print("Placebo saving, bp:", round(out["placebo"]["saving_bp"], 4))
+
+
+def show(report, title):
+    print(title)
+    for p, c in report["mean_cost_bp"].items():
+        print(f"  {p:16} {c:8.4f} bp   worst 5% mean {report['worst_5pct_mean_bp'][p]:8.4f}")
+    print(f"  saving from futures information: {report['primary_saving_bp']:+.4f} bp")
+    for d, r in report["days"].items():
+        saving = r["mean_cost_bp"]["spot_ridge"] - r["mean_cost_bp"]["spot_swap_ridge"]
