@@ -158,3 +158,16 @@ def show(report, title):
     print(f"  saving from futures information: {report['primary_saving_bp']:+.4f} bp")
     for d, r in report["days"].items():
         saving = r["mean_cost_bp"]["spot_ridge"] - r["mean_cost_bp"]["spot_swap_ridge"]
+        print(f"  {d}: {saving:+.4f} bp, {r['scored']:,} of {r['decisions']:,} decisions scored")
+
+
+STAGES = {"develop": develop, "freeze": freeze, "holdout": holdout, "secondary": secondary}
+
+if __name__ == "__main__":
+    args = sys.argv[1:]
+    if len(args) == 2 and args[0] == "prepare" and args[1] in ("dev", "holdout"):
+        prepare(args[1])
+    elif len(args) == 1 and args[0] in STAGES:
+        STAGES[args[0]]()
+    else:
+        raise SystemExit(__doc__)
