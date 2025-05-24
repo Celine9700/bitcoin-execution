@@ -37,3 +37,31 @@ def test_partial_fill_is_visible():
                                            sell_filled=0, sell_notional=0).items()}
     cost, filled = model.fill_cost(x, False, np.array([2000.0]))
     assert filled[:, 0].tolist() == [0.25, 0] and np.isclose(cost[0, 0], 10) and cost[1, 0] == 0
+
+
+def test_finds_a_real_lead(synthetic):
+    synthetic(DAYS, lag_steps=5)
+    days = load(DAYS)
+    report = model.score(days[3:], fitted(days))
+    assert report["primary_saving_bp"] > 0.1
+    assert report["mean_cost_bp"]["spot_swap_ridge"] < min(report["mean_cost_bp"][p] for p in model.SIMPLE)
+
+
+def test_finds_nothing_when_there_is_nothing(synthetic):
+    synthetic(DAYS, lag_steps=None)
+    days = load(DAYS)
+    lead = abs(model.score(days[3:], fitted(days))["primary_saving_bp"])
+    assert lead < 0.05
+
+
+def test_placebo_removes_the_lead(synthetic):
+    synthetic(DAYS, lag_steps=5)
+    days = [load([d], swap_day=p)[0] for p, d in zip(DAYS, DAYS[1:])]
+    assert len(days[0].t) > 200
+    models = study.train_both(days[:1], days[1:2], [])
+    assert abs(model.score(days[2:], models)["primary_saving_bp"]) < 0.05
+
+
+def test_the_future_cannot_change_a_decision():
+    lines = market(DAYS[0], 5, 1)
+    cut = 9000
