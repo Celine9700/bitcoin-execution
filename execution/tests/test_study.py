@@ -86,3 +86,24 @@ def test_equal_fees_cancel_and_sides_mirror(synthetic):
     days = load(DAYS)
     models = fitted(days)
     free, charged = (model.score(days[3:], models, fee=f) for f in (0, 5))
+    assert np.isclose(free["primary_saving_bp"], charged["primary_saving_bp"], atol=1e-12)
+    assert np.isclose(charged["mean_cost_bp"]["delayed"] - free["mean_cost_bp"]["delayed"], 5)
+    x = days[0].x["spot_swap_ridge"]
+    for name, v in x.items():
+        if name.startswith("side"):
+            assert np.array_equal(v[0], -v[1]), name
+
+
+def test_ridge_solves_the_stated_objective(synthetic):
+    synthetic(DAYS[:1], lag_steps=5)
+    days = load(DAYS[:1])
+    m = model.fit(days, "spot_ridge", 0.01)
+    rows = [d.usable for d in days]
+    names = list(days[0].x["spot_ridge"])
+    x = model.matrix(days, "spot_ridge", rows)[:, [names.index(f) for f in m["features"]]]
+    y = np.concatenate([d.target[:, r].ravel() for d, r in zip(days, rows)])
+    z = (x - m["centre"]) / m["scale"]
+    loss = lambda b, c: np.mean((y - c - z @ b) ** 2) + 0.01 * np.sum(b**2)
+    best = loss(np.array(m["slopes"]), m["intercept"])
+    rng = np.random.default_rng(0)
+    assert all(loss(np.array(m["slopes"]) + rng.normal(0, 1e-3, len(m["slopes"])), m["intercept"]) > best for _ in range(50))
