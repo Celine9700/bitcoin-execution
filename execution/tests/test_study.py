@@ -65,3 +65,24 @@ def test_placebo_removes_the_lead(synthetic):
 def test_the_future_cannot_change_a_decision():
     lines = market(DAYS[0], 5, 1)
     cut = 9000
+    changed = {k: v[:cut] + market(DAYS[0], None, 99)[k][cut:] for k, v in lines.items()}
+    runs = []
+    for version in (lines, changed):
+        tables = {k: data.run_engine(io.BytesIO(b"".join(v)), data.INSTRUMENTS[k],
+                                     order=data.ORDER if k == "SPOT" else 0) for k, v in version.items()}
+        split = lambda table, key: {int(d): {k: x[table[key] == d] for k, x in table.items()} for d in np.unique(table[key])}
+        runs.append(model.Day(*[(split(tables[m][0], "delay"), split(tables[m][1], "wait")) for m in ("SPOT", "SWAP")], DAYS[0]))
+    boundary = json.loads(lines["SPOT"][cut])["ts"]
+    before = runs[0].t < int(boundary)
+    assert before.sum() > 100 and (~before).sum() > 50
+    for name in study.POLICIES:
+        for feature, values in runs[0].x[name].items():
+            assert np.array_equal(values[:, before], runs[1].x[name][feature][:, before]), feature
+    assert not np.array_equal(runs[0].x["spot_ridge"]["side_x_spot_return_1s"], runs[1].x["spot_ridge"]["side_x_spot_return_1s"])
+
+
+def test_equal_fees_cancel_and_sides_mirror(synthetic):
+    synthetic(DAYS, lag_steps=5)
+    days = load(DAYS)
+    models = fitted(days)
+    free, charged = (model.score(days[3:], models, fee=f) for f in (0, 5))
