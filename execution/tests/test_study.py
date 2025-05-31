@@ -131,3 +131,25 @@ def test_audit_catches_planted_defects(synthetic):
     assert not any(audit.violations(db).values())
     defects = {
         "signal uses data from after its cutoff": "UPDATE signal SET source_ts = t - delay + 1 WHERE rowid = 40",
+        "hole in the decision grid": "DELETE FROM signal WHERE delay = 50 AND t = (SELECT MIN(t) + 50000 FROM signal)",
+        "duplicate fill": "INSERT INTO fill SELECT * FROM fill WHERE rowid = 9",
+        "impossible book marked valid": "UPDATE signal SET ask = bid WHERE rowid = 40",
+        "decision without both possible fills": "DELETE FROM fill WHERE rowid = 30",
+    }
+    for rule, damage in defects.items():
+        db.execute("SAVEPOINT s")
+        db.execute(damage)
+        assert audit.violations(db)[rule], rule
+        db.execute("ROLLBACK TO s")
+
+
+def test_stages_lock_the_holdout(synthetic, tmp_path, monkeypatch):
+    days = ["2026-01-05", "2026-01-06", "2026-01-07", "2026-01-08", "2026-01-09"]
+    synthetic(days, lag_steps=5, strict=(False, True))
+    monkeypatch.setattr(study, "REPORTS", tmp_path / "reports")
+    monkeypatch.setattr(study, "FROZEN", tmp_path / "reports" / "frozen.json")
+    monkeypatch.setattr(data, "FEED_DELAYS", [0, 500])
+    monkeypatch.setattr(study, "TRAIN", days[:3])
+    monkeypatch.setattr(study, "VALIDATION", days[3:4])
+    monkeypatch.setattr(study, "HOLDOUT", days[4:])
+    for stage in (study.holdout, lambda: study.prepare("holdout")):
