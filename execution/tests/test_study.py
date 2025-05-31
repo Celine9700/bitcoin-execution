@@ -107,3 +107,27 @@ def test_ridge_solves_the_stated_objective(synthetic):
     best = loss(np.array(m["slopes"]), m["intercept"])
     rng = np.random.default_rng(0)
     assert all(loss(np.array(m["slopes"]) + rng.normal(0, 1e-3, len(m["slopes"])), m["intercept"]) > best for _ in range(50))
+    assert loss(np.array(m["slopes"]), m["intercept"] + 1e-3) > best
+
+
+def test_stale_feed_forces_immediate_execution(synthetic):
+    synthetic(DAYS, lag_steps=5)
+    days = load(DAYS)
+    models = fitted(days)
+    path = data.sample_path(DAYS[3], "SWAP")
+    with np.load(path) as z:
+        table = {k: z[k] for k in z.files}
+    table["S_source_ts"] = table["S_source_ts"] - 5000
+    np.savez_compressed(path, **table)
+    stale = load(DAYS[3:])
+    assert stale[0].fallback.all()
+    costs = model.score(stale, models)["mean_cost_bp"]
+    assert len(set(costs.values())) == 1
+
+
+def test_audit_catches_planted_defects(synthetic):
+    synthetic(DAYS[:1], lag_steps=5)
+    db = audit.database(DAYS[:1])
+    assert not any(audit.violations(db).values())
+    defects = {
+        "signal uses data from after its cutoff": "UPDATE signal SET source_ts = t - delay + 1 WHERE rowid = 40",
