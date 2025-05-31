@@ -153,3 +153,23 @@ def test_stages_lock_the_holdout(synthetic, tmp_path, monkeypatch):
     monkeypatch.setattr(study, "VALIDATION", days[3:4])
     monkeypatch.setattr(study, "HOLDOUT", days[4:])
     for stage in (study.holdout, lambda: study.prepare("holdout")):
+        with pytest.raises(SystemExit, match="Freeze"):
+            stage()
+    study.develop()
+    study.freeze()
+    with pytest.raises(SystemExit):
+        study.develop()
+    real = study.fingerprint()
+    monkeypatch.setattr(study, "fingerprint", lambda: real | {"model.py": "edited"})
+    with pytest.raises(SystemExit, match="model.py"):
+        study.holdout()
+    monkeypatch.setattr(study, "fingerprint", lambda: real)
+    with pytest.raises(SystemExit, match="primary"):
+        study.secondary()
+    study.holdout()
+    with pytest.raises(SystemExit, match="once"):
+        study.holdout()
+    study.secondary()
+    out = json.loads((tmp_path / "reports" / "secondary.json").read_text())
+    grid = {(g["spot_delay_ms"], g["swap_delay_ms"]): g["saving_bp"] for g in out["delay_grid"]}
+    assert grid[0, 0] > 0.1 and abs(grid[0, 500]) < grid[0, 0] / 2  # a 500 ms old futures feed loses its 500 ms lead
