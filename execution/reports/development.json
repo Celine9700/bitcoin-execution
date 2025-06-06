@@ -82,3 +82,22 @@
         0.08279022931405829,
         -0.00453162083415683,
         0.005425643373615734,
+        0.004937097215673144
+      ],
+      "intercept": 7.811291645938025e-05
+    },
+    {
+      "policy": "spot_swap_ridge",
+      "penalty": 0.0001,
+      "rows": 138120,
+      "features": [
+        "side",
+        "spread",
+        "volatility_60s",
+        "spot_age",
+        "depth_taken",
+        "depth_joined",
+        "side_x_spot_skew_top",
+        "side_x_spot_skew_5",
+        "side_x_spot_return_100ms",
+        "side_x_spot_return_1s",
