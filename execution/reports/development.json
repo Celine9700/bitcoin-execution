@@ -291,3 +291,22 @@
     "worst_5pct_mean_bp": {
       "immediate": 1.4387884820362642,
       "delayed": 2.730786381718344,
+      "equal_split": 1.958933575633166,
+      "spot_ridge": 1.9649664283382395,
+      "spot_swap_ridge": 1.956457441460564
+    },
+    "primary_saving_bp": 0.0017308971326477351
+  },
+  "validation": {
+    "fee_bp": 1,
+    "residual_penalty_bp": null,
+    "days": {
+      "2026-10-09": {
+        "decisions": 17267,
+        "scored": 17267,
+        "fallback": 2,
+        "stale_at_arrival": 5,
+        "mean_cost_bp": {
+          "immediate": 1.0103228888778044,
+          "delayed": 1.0102422721375652,
+          "equal_split": 1.008016542035494,
