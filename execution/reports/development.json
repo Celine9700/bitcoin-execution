@@ -270,3 +270,24 @@
         "share_waiting": {
           "spot_ridge": 0.4869983204957433,
           "spot_swap_ridge": 0.4878091156541379
+        },
+        "share_changed_by_swap": 0.07389818729368158
+      }
+    },
+    "mean_cost_bp": {
+      "immediate": 1.01494516374148,
+      "delayed": 1.015023267610286,
+      "equal_split": 1.0103495266222666,
+      "spot_ridge": 0.9698162895993931,
+      "spot_swap_ridge": 0.9680853924667454
+    },
+    "p95_cost_bp": {
+      "immediate": 1.0273029565864449,
+      "delayed": 1.9552452594568057,
+      "equal_split": 1.5213865408034428,
+      "spot_ridge": 1.3330671125546403,
+      "spot_swap_ridge": 1.3297989705279234
+    },
+    "worst_5pct_mean_bp": {
+      "immediate": 1.4387884820362642,
+      "delayed": 2.730786381718344,
