@@ -251,3 +251,22 @@
       "2026-10-08": {
         "decisions": 17267,
         "scored": 17267,
+        "fallback": 1,
+        "stale_at_arrival": 0,
+        "mean_cost_bp": {
+          "immediate": 1.0155477580812042,
+          "delayed": 1.0155872788780884,
+          "equal_split": 1.0109751309173618,
+          "spot_ridge": 0.9540719240520928,
+          "spot_swap_ridge": 0.9526469222666052
+        },
+        "incomplete_orders": {
+          "immediate": 0,
+          "delayed": 0,
+          "equal_split": 0,
+          "spot_ridge": 0,
+          "spot_swap_ridge": 0
+        },
+        "share_waiting": {
+          "spot_ridge": 0.4869983204957433,
+          "spot_swap_ridge": 0.4878091156541379
