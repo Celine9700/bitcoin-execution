@@ -310,3 +310,24 @@
           "immediate": 1.0103228888778044,
           "delayed": 1.0102422721375652,
           "equal_split": 1.008016542035494,
+          "spot_ridge": 0.9662675730335669,
+          "spot_swap_ridge": 0.9663220387451996
+        },
+        "incomplete_orders": {
+          "immediate": 0,
+          "delayed": 0,
+          "equal_split": 0,
+          "spot_ridge": 0,
+          "spot_swap_ridge": 0
+        },
+        "share_waiting": {
+          "spot_ridge": 0.4843632362309608,
+          "spot_swap_ridge": 0.48531881623906875
+        },
+        "share_changed_by_swap": 0.07242138182660567
+      }
+    },
+    "mean_cost_bp": {
+      "immediate": 1.0103228888778044,
+      "delayed": 1.0102422721375652,
+      "equal_split": 1.008016542035494,
