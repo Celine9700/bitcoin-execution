@@ -18,3 +18,22 @@
     "2026-10-07 SPOT": "195a965483cb4c1d8d73a92580141e0c87525a505becaae0f537e127e4b7cd0a",
     "2026-10-07 SWAP": "d17e6154d86bc9cd541287c1e78b4e988f4bf5901e6676cde43963eb57e300fc",
     "2026-10-08 SPOT": "f98327737251580fa4f7195cdb82069e2cf00f1529d595b222fd36f9c50097bc",
+    "2026-10-08 SWAP": "4766b3562006b5142a7535b217188d2f5a7a04129447c1478b249ee0320da6d2",
+    "2026-10-09 SPOT": "e65f2f740115dce1e210c9cb1e9b2ccaa9c97f6330718f62465778ea9dc9f433",
+    "2026-10-09 SWAP": "f1986b6f5d1f90b9e60909e2269250ba48aa502ba1dbb67b199dfad613a3897d"
+  },
+  "models": [
+    {
+      "policy": "spot_ridge",
+      "penalty": 0.01,
+      "rows": 138120,
+      "features": [
+        "side",
+        "spread",
+        "volatility_60s",
+        "spot_age",
+        "depth_taken",
+        "depth_joined",
+        "side_x_spot_skew_top",
+        "side_x_spot_skew_5",
+        "side_x_spot_return_100ms",
