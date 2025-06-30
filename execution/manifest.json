@@ -1,0 +1,53 @@
+{
+  "2026-10-05 SPOT": {
+    "url": "https://static.okx.com/cdn/okx/match/orderbook/pro/L2/400lv/daily/20261005/BTC-USDT-L2orderbook-400lv-2026-10-05.tar.gz",
+    "sha256": "cb6bc2c2b7e42c5ee09a6d1127ed970390a48cf4c3e04e561411eaf5b30afeb1",
+    "bytes": 105522895,
+    "messages": 3506256,
+    "snapshots": 96,
+    "first_ts": 1791158400002,
+    "last_ts": 1791244799859,
+    "max_gap": 2040,
+    "invalid_books": 0
+  },
+  "2026-10-05 SWAP": {
+    "url": "https://static.okx.com/cdn/okx/match/orderbook/pro/L2/400lv/daily/20261005/BTC-USDT-SWAP-L2orderbook-400lv-2026-10-05.tar.gz",
+    "sha256": "377a215521bd0647410a695c3dca89d5b6546a03b51e1453cd2feb6494d1f34f",
+    "bytes": 369425644,
+    "messages": 7548519,
+    "snapshots": 96,
+    "first_ts": 1791158400002,
+    "last_ts": 1791244799999,
+    "max_gap": 572,
+    "invalid_books": 0
+  },
+  "2026-10-06 SPOT": {
+    "url": "https://static.okx.com/cdn/okx/match/orderbook/pro/L2/400lv/daily/20261006/BTC-USDT-L2orderbook-400lv-2026-10-06.tar.gz",
+    "sha256": "aad19c7d38ac990fd637aa5bcb676d59bcc128dab07c0ffbc70f18c0a3867b7b",
+    "bytes": 86016828,
+    "messages": 3092830,
+    "snapshots": 96,
+    "first_ts": 1791244800009,
+    "last_ts": 1791331199990,
+    "max_gap": 2530,
+    "invalid_books": 0
+  },
+  "2026-10-06 SWAP": {
+    "url": "https://static.okx.com/cdn/okx/match/orderbook/pro/L2/400lv/daily/20261006/BTC-USDT-SWAP-L2orderbook-400lv-2026-10-06.tar.gz",
+    "sha256": "8baec5dc466edc212d3b7debba8f2d4991661a900691c025eaca10d7246760bc",
+    "bytes": 300279964,
+    "messages": 7334286,
+    "snapshots": 96,
+    "first_ts": 1791244800009,
+    "last_ts": 1791331199990,
+    "max_gap": 537,
+    "invalid_books": 0
+  },
+  "2026-10-07 SPOT": {
+    "url": "https://static.okx.com/cdn/okx/match/orderbook/pro/L2/400lv/daily/20261007/BTC-USDT-L2orderbook-400lv-2026-10-07.tar.gz",
+    "sha256": "195a965483cb4c1d8d73a92580141e0c87525a505becaae0f537e127e4b7cd0a",
+    "bytes": 104976850,
+    "messages": 3549084,
+    "snapshots": 96,
+    "first_ts": 1791331200000,
+    "last_ts": 1791417599986,
