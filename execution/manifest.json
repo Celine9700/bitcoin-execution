@@ -51,3 +51,56 @@
     "snapshots": 96,
     "first_ts": 1791331200000,
     "last_ts": 1791417599986,
+    "max_gap": 1590,
+    "invalid_books": 0
+  },
+  "2026-10-07 SWAP": {
+    "url": "https://static.okx.com/cdn/okx/match/orderbook/pro/L2/400lv/daily/20261007/BTC-USDT-SWAP-L2orderbook-400lv-2026-10-07.tar.gz",
+    "sha256": "d17e6154d86bc9cd541287c1e78b4e988f4bf5901e6676cde43963eb57e300fc",
+    "bytes": 352481964,
+    "messages": 7588111,
+    "snapshots": 96,
+    "first_ts": 1791331200000,
+    "last_ts": 1791417599996,
+    "max_gap": 550,
+    "invalid_books": 0
+  },
+  "2026-10-08 SPOT": {
+    "url": "https://static.okx.com/cdn/okx/match/orderbook/pro/L2/400lv/daily/20261008/BTC-USDT-L2orderbook-400lv-2026-10-08.tar.gz",
+    "sha256": "f98327737251580fa4f7195cdb82069e2cf00f1529d595b222fd36f9c50097bc",
+    "bytes": 147230144,
+    "messages": 4007288,
+    "snapshots": 96,
+    "first_ts": 1791417600006,
+    "last_ts": 1791503999993,
+    "max_gap": 1360,
+    "invalid_books": 0
+  },
+  "2026-10-08 SWAP": {
+    "url": "https://static.okx.com/cdn/okx/match/orderbook/pro/L2/400lv/daily/20261008/BTC-USDT-SWAP-L2orderbook-400lv-2026-10-08.tar.gz",
+    "sha256": "4766b3562006b5142a7535b217188d2f5a7a04129447c1478b249ee0320da6d2",
+    "bytes": 458424451,
+    "messages": 7937050,
+    "snapshots": 96,
+    "first_ts": 1791417600006,
+    "last_ts": 1791503999993,
+    "max_gap": 532,
+    "invalid_books": 0
+  },
+  "2026-10-09 SPOT": {
+    "url": "https://static.okx.com/cdn/okx/match/orderbook/pro/L2/400lv/daily/20261009/BTC-USDT-L2orderbook-400lv-2026-10-09.tar.gz",
+    "sha256": "e65f2f740115dce1e210c9cb1e9b2ccaa9c97f6330718f62465778ea9dc9f433",
+    "bytes": 94264211,
+    "messages": 3262069,
+    "snapshots": 96,
+    "first_ts": 1791504000003,
+    "last_ts": 1791590399990,
+    "max_gap": 2210,
+    "invalid_books": 0
+  },
+  "2026-10-09 SWAP": {
+    "url": "https://static.okx.com/cdn/okx/match/orderbook/pro/L2/400lv/daily/20261009/BTC-USDT-SWAP-L2orderbook-400lv-2026-10-09.tar.gz",
+    "sha256": "f1986b6f5d1f90b9e60909e2269250ba48aa502ba1dbb67b199dfad613a3897d",
+    "bytes": 318766259,
+    "messages": 7636698,
+    "snapshots": 96,
