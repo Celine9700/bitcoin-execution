@@ -25,3 +25,63 @@
           },
           "share_waiting": {
             "spot_ridge": 0.49319511206347366,
+            "spot_swap_ridge": 0.4917472635663404
+          },
+          "share_changed_by_swap": 0.08403312677361441
+        },
+        "2026-10-11": {
+          "decisions": 17267,
+          "scored": 17267,
+          "fallback": 31,
+          "stale_at_arrival": 68,
+          "mean_cost_bp": {
+            "immediate": 0.010592765562475726,
+            "delayed": 0.010283808715498392,
+            "equal_split": 0.008372084796931181,
+            "spot_ridge": -0.005502901052263172,
+            "spot_swap_ridge": -0.004842541166725001
+          },
+          "incomplete_orders": {
+            "immediate": 0,
+            "delayed": 0,
+            "equal_split": 0,
+            "spot_ridge": 0,
+            "spot_swap_ridge": 0
+          },
+          "share_waiting": {
+            "spot_ridge": 0.48902530839172986,
+            "spot_swap_ridge": 0.49015463021949385
+          },
+          "share_changed_by_swap": 0.08863728499449817
+        }
+      },
+      "mean_cost_bp": {
+        "immediate": 0.009379017558562486,
+        "delayed": 0.00929705511474789,
+        "equal_split": 0.007738824673901754,
+        "spot_ridge": -0.0036063954575795355,
+        "spot_swap_ridge": -0.0036759384489707518
+      },
+      "p95_cost_bp": {
+        "immediate": 0.006053191817779555,
+        "delayed": 0.006834560738070554,
+        "equal_split": 0.0060561538699126045,
+        "spot_ridge": 0.006053660860600535,
+        "spot_swap_ridge": 0.006053660860600535
+      },
+      "worst_5pct_mean_bp": {
+        "immediate": 0.11879943536553479,
+        "delayed": 0.5908273891268753,
+        "equal_split": 0.3213958569255669,
+        "spot_ridge": 0.226009120939876,
+        "spot_swap_ridge": 0.22429063223564383
+      },
+      "primary_saving_bp": 6.954299139121621e-05
+    },
+    {
+      "fee_bp": 2,
+      "residual_penalty_bp": null,
+      "days": {
+        "2026-10-10": {
+          "decisions": 17267,
+          "scored": 17267,
