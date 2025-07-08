@@ -1,0 +1,27 @@
+{
+  "fees": [
+    {
+      "fee_bp": 0,
+      "residual_penalty_bp": null,
+      "days": {
+        "2026-10-10": {
+          "decisions": 17267,
+          "scored": 17267,
+          "fallback": 31,
+          "stale_at_arrival": 63,
+          "mean_cost_bp": {
+            "immediate": 0.008165269554649246,
+            "delayed": 0.008310301513997389,
+            "equal_split": 0.007105564550872327,
+            "spot_ridge": -0.0017098898628958986,
+            "spot_swap_ridge": -0.002509335731216503
+          },
+          "incomplete_orders": {
+            "immediate": 0,
+            "delayed": 0,
+            "equal_split": 0,
+            "spot_ridge": 0,
+            "spot_swap_ridge": 0
+          },
+          "share_waiting": {
+            "spot_ridge": 0.49319511206347366,
