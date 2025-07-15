@@ -261,3 +261,63 @@
           },
           "share_waiting": {
             "spot_ridge": 0.49319511206347366,
+            "spot_swap_ridge": 0.4917472635663404
+          },
+          "share_changed_by_swap": 0.08403312677361441
+        },
+        "2026-10-11": {
+          "decisions": 17267,
+          "scored": 17267,
+          "fallback": 31,
+          "stale_at_arrival": 68,
+          "mean_cost_bp": {
+            "immediate": 1.0105927655624756,
+            "delayed": 1.0102838087154982,
+            "equal_split": 1.008372084796931,
+            "spot_ridge": 0.9944970989477366,
+            "spot_swap_ridge": 0.9951574588332748
+          },
+          "incomplete_orders": {
+            "immediate": 0,
+            "delayed": 0,
+            "equal_split": 0,
+            "spot_ridge": 0,
+            "spot_swap_ridge": 0
+          },
+          "share_waiting": {
+            "spot_ridge": 0.48902530839172986,
+            "spot_swap_ridge": 0.49015463021949385
+          },
+          "share_changed_by_swap": 0.08863728499449817
+        }
+      },
+      "mean_cost_bp": {
+        "immediate": 1.0093790175585624,
+        "delayed": 1.0092970551147478,
+        "equal_split": 1.0077388246739016,
+        "spot_ridge": 0.9963936045424204,
+        "spot_swap_ridge": 0.9963240615510291
+      },
+      "p95_cost_bp": {
+        "immediate": 1.0060531918177795,
+        "delayed": 1.0068345607380706,
+        "equal_split": 1.0060561538699127,
+        "spot_ridge": 1.0060536608606006,
+        "spot_swap_ridge": 1.0060536608606006
+      },
+      "worst_5pct_mean_bp": {
+        "immediate": 1.1187994353655348,
+        "delayed": 1.5908273891268754,
+        "equal_split": 1.3213958569255668,
+        "spot_ridge": 1.226009120939876,
+        "spot_swap_ridge": 1.2242906322356437
+      },
+      "primary_saving_bp": 6.95429913912804e-05
+    },
+    {
+      "fee_bp": 1,
+      "residual_penalty_bp": 50,
+      "days": {
+        "2026-10-10": {
+          "decisions": 17267,
+          "scored": 17267,
