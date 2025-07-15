@@ -321,3 +321,62 @@
         "2026-10-10": {
           "decisions": 17267,
           "scored": 17267,
+          "fallback": 31,
+          "stale_at_arrival": 63,
+          "mean_cost_bp": {
+            "immediate": 1.0081652695546492,
+            "delayed": 1.0083103015139974,
+            "equal_split": 1.0071055645508722,
+            "spot_ridge": 0.9982901101371041,
+            "spot_swap_ridge": 0.9974906642687834
+          },
+          "incomplete_orders": {
+            "immediate": 0,
+            "delayed": 0,
+            "equal_split": 0,
+            "spot_ridge": 0,
+            "spot_swap_ridge": 0
+          },
+          "share_waiting": {
+            "spot_ridge": 0.49319511206347366,
+            "spot_swap_ridge": 0.4917472635663404
+          },
+          "share_changed_by_swap": 0.08403312677361441
+        },
+        "2026-10-11": {
+          "decisions": 17267,
+          "scored": 17267,
+          "fallback": 31,
+          "stale_at_arrival": 68,
+          "mean_cost_bp": {
+            "immediate": 1.0105927655624756,
+            "delayed": 1.0102838087154982,
+            "equal_split": 1.008372084796931,
+            "spot_ridge": 0.9944970989477366,
+            "spot_swap_ridge": 0.9951574588332748
+          },
+          "incomplete_orders": {
+            "immediate": 0,
+            "delayed": 0,
+            "equal_split": 0,
+            "spot_ridge": 0,
+            "spot_swap_ridge": 0
+          },
+          "share_waiting": {
+            "spot_ridge": 0.48902530839172986,
+            "spot_swap_ridge": 0.49015463021949385
+          },
+          "share_changed_by_swap": 0.08863728499449817
+        }
+      },
+      "mean_cost_bp": {
+        "immediate": 1.0093790175585624,
+        "delayed": 1.0092970551147478,
+        "equal_split": 1.0077388246739016,
+        "spot_ridge": 0.9963936045424204,
+        "spot_swap_ridge": 0.9963240615510291
+      },
+      "p95_cost_bp": {
+        "immediate": 1.0060531918177795,
+        "delayed": 1.0068345607380706,
+        "equal_split": 1.0060561538699127,
