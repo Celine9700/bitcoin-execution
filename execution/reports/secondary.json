@@ -505,3 +505,83 @@
           "policy": "spot_swap_ridge",
           "penalty": 0.0001,
           "validation_cost_bp": 0.9644587389302014
+        }
+      ],
+      "saving_bp": -0.0001779559893652083,
+      "daily_saving_bp": {
+        "2026-10-10": 0.0006777105169120112,
+        "2026-10-11": -0.0010336224956425388
+      }
+    },
+    {
+      "spot_delay_ms": 0,
+      "swap_delay_ms": 50,
+      "trials": [
+        {
+          "policy": "spot_ridge",
+          "penalty": 1.0,
+          "validation_cost_bp": 0.964596517848138
+        },
+        {
+          "policy": "spot_ridge",
+          "penalty": 0.01,
+          "validation_cost_bp": 0.9644790691970896
+        },
+        {
+          "policy": "spot_ridge",
+          "penalty": 0.0001,
+          "validation_cost_bp": 0.9645605078007496
+        },
+        {
+          "policy": "spot_swap_ridge",
+          "penalty": 1.0,
+          "validation_cost_bp": 0.9648900285128607
+        },
+        {
+          "policy": "spot_swap_ridge",
+          "penalty": 0.01,
+          "validation_cost_bp": 0.9643896211898574
+        },
+        {
+          "policy": "spot_swap_ridge",
+          "penalty": 0.0001,
+          "validation_cost_bp": 0.9643919923566705
+        }
+      ],
+      "saving_bp": -0.0003748093452782264,
+      "daily_saving_bp": {
+        "2026-10-10": 0.0004911024566185418,
+        "2026-10-11": -0.0012407211471748836
+      }
+    },
+    {
+      "spot_delay_ms": 0,
+      "swap_delay_ms": 100,
+      "trials": [
+        {
+          "policy": "spot_ridge",
+          "penalty": 1.0,
+          "validation_cost_bp": 0.964596517848138
+        },
+        {
+          "policy": "spot_ridge",
+          "penalty": 0.01,
+          "validation_cost_bp": 0.9644790691970896
+        },
+        {
+          "policy": "spot_ridge",
+          "penalty": 0.0001,
+          "validation_cost_bp": 0.9645605078007496
+        },
+        {
+          "policy": "spot_swap_ridge",
+          "penalty": 1.0,
+          "validation_cost_bp": 0.96491887834348
+        },
+        {
+          "policy": "spot_swap_ridge",
+          "penalty": 0.01,
+          "validation_cost_bp": 0.9640663018005841
+        },
+        {
+          "policy": "spot_swap_ridge",
