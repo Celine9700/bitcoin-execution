@@ -437,3 +437,71 @@
         "incomplete_orders": {
           "immediate": 0,
           "delayed": 0,
+          "equal_split": 0,
+          "spot_ridge": 0,
+          "spot_swap_ridge": 0
+        },
+        "share_waiting": {
+          "spot_ridge": 0.48896739445184456,
+          "spot_swap_ridge": 0.49012567324955114
+        },
+        "share_changed_by_swap": 0.08866624196444084
+      }
+    },
+    "mean_cost_bp": {
+      "immediate": 1.0093523067253405,
+      "delayed": 1.0092965381933419,
+      "equal_split": 1.0077269836248501,
+      "spot_ridge": 0.9963476376114352,
+      "spot_swap_ridge": 0.9962873712377891
+    },
+    "p95_cost_bp": {
+      "immediate": 1.0060531918177795,
+      "delayed": 1.0068345607380706,
+      "equal_split": 1.0060561538699127,
+      "spot_ridge": 1.0060536608606006,
+      "spot_swap_ridge": 1.0060536608606006
+    },
+    "worst_5pct_mean_bp": {
+      "immediate": 1.1181988581312519,
+      "delayed": 1.5906348915662345,
+      "equal_split": 1.321076827537837,
+      "spot_ridge": 1.2251401996851694,
+      "spot_swap_ridge": 1.2236597099751596
+    },
+    "primary_saving_bp": 6.0266373646089555e-05
+  },
+  "delay_grid": [
+    {
+      "spot_delay_ms": 0,
+      "swap_delay_ms": 0,
+      "trials": [
+        {
+          "policy": "spot_ridge",
+          "penalty": 1.0,
+          "validation_cost_bp": 0.964596517848138
+        },
+        {
+          "policy": "spot_ridge",
+          "penalty": 0.01,
+          "validation_cost_bp": 0.9644790691970896
+        },
+        {
+          "policy": "spot_ridge",
+          "penalty": 0.0001,
+          "validation_cost_bp": 0.9645605078007496
+        },
+        {
+          "policy": "spot_swap_ridge",
+          "penalty": 1.0,
+          "validation_cost_bp": 0.9648812243722505
+        },
+        {
+          "policy": "spot_swap_ridge",
+          "penalty": 0.01,
+          "validation_cost_bp": 0.9646460753567625
+        },
+        {
+          "policy": "spot_swap_ridge",
+          "penalty": 0.0001,
+          "validation_cost_bp": 0.9644587389302014
