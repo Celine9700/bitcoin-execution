@@ -1059,3 +1059,83 @@
           "policy": "spot_ridge",
           "penalty": 0.01,
           "validation_cost_bp": 0.9680168460117892
+        },
+        {
+          "policy": "spot_ridge",
+          "penalty": 0.0001,
+          "validation_cost_bp": 0.9682320195414296
+        },
+        {
+          "policy": "spot_swap_ridge",
+          "penalty": 1.0,
+          "validation_cost_bp": 0.9680503941695611
+        },
+        {
+          "policy": "spot_swap_ridge",
+          "penalty": 0.01,
+          "validation_cost_bp": 0.9679861966548342
+        },
+        {
+          "policy": "spot_swap_ridge",
+          "penalty": 0.0001,
+          "validation_cost_bp": 0.9680014775038683
+        }
+      ],
+      "saving_bp": -1.9654052493489615e-05,
+      "daily_saving_bp": {
+        "2026-10-10": 0.00027569763203838527,
+        "2026-10-11": -0.00031500573702558654
+      }
+    },
+    {
+      "spot_delay_ms": 250,
+      "swap_delay_ms": 0,
+      "trials": [
+        {
+          "policy": "spot_ridge",
+          "penalty": 1.0,
+          "validation_cost_bp": 0.9717036281350795
+        },
+        {
+          "policy": "spot_ridge",
+          "penalty": 0.01,
+          "validation_cost_bp": 0.9709435347529916
+        },
+        {
+          "policy": "spot_ridge",
+          "penalty": 0.0001,
+          "validation_cost_bp": 0.970929897386514
+        },
+        {
+          "policy": "spot_swap_ridge",
+          "penalty": 1.0,
+          "validation_cost_bp": 0.9717244223828445
+        },
+        {
+          "policy": "spot_swap_ridge",
+          "penalty": 0.01,
+          "validation_cost_bp": 0.970135457125649
+        },
+        {
+          "policy": "spot_swap_ridge",
+          "penalty": 0.0001,
+          "validation_cost_bp": 0.9701041780693705
+        }
+      ],
+      "saving_bp": 0.0006628785959498229,
+      "daily_saving_bp": {
+        "2026-10-10": 0.0005173797545983128,
+        "2026-10-11": 0.000808377437301222
+      }
+    },
+    {
+      "spot_delay_ms": 250,
+      "swap_delay_ms": 50,
+      "trials": [
+        {
+          "policy": "spot_ridge",
+          "penalty": 1.0,
+          "validation_cost_bp": 0.9717036281350795
+        },
+        {
+          "policy": "spot_ridge",
