@@ -1298,3 +1298,82 @@
       "trials": [
         {
           "policy": "spot_ridge",
+          "penalty": 1.0,
+          "validation_cost_bp": 0.9746352909171757
+        },
+        {
+          "policy": "spot_ridge",
+          "penalty": 0.01,
+          "validation_cost_bp": 0.9750256944508293
+        },
+        {
+          "policy": "spot_ridge",
+          "penalty": 0.0001,
+          "validation_cost_bp": 0.9750132906985067
+        },
+        {
+          "policy": "spot_swap_ridge",
+          "penalty": 1.0,
+          "validation_cost_bp": 0.9730349629213599
+        },
+        {
+          "policy": "spot_swap_ridge",
+          "penalty": 0.01,
+          "validation_cost_bp": 0.9725472459440506
+        },
+        {
+          "policy": "spot_swap_ridge",
+          "penalty": 0.0001,
+          "validation_cost_bp": 0.9720101083576055
+        }
+      ],
+      "saving_bp": 0.00036544993972975615,
+      "daily_saving_bp": {
+        "2026-10-10": 0.000993158176351372,
+        "2026-10-11": -0.00026225829689185964
+      }
+    },
+    {
+      "spot_delay_ms": 500,
+      "swap_delay_ms": 50,
+      "trials": [
+        {
+          "policy": "spot_ridge",
+          "penalty": 1.0,
+          "validation_cost_bp": 0.9746352909171757
+        },
+        {
+          "policy": "spot_ridge",
+          "penalty": 0.01,
+          "validation_cost_bp": 0.9750256944508293
+        },
+        {
+          "policy": "spot_ridge",
+          "penalty": 0.0001,
+          "validation_cost_bp": 0.9750132906985067
+        },
+        {
+          "policy": "spot_swap_ridge",
+          "penalty": 1.0,
+          "validation_cost_bp": 0.9747132984407527
+        },
+        {
+          "policy": "spot_swap_ridge",
+          "penalty": 0.01,
+          "validation_cost_bp": 0.9741458363857356
+        },
+        {
+          "policy": "spot_swap_ridge",
+          "penalty": 0.0001,
+          "validation_cost_bp": 0.9738838333468596
+        }
+      ],
+      "saving_bp": 0.00017172274856647185,
+      "daily_saving_bp": {
+        "2026-10-10": 0.0007800626330953797,
+        "2026-10-11": -0.000436617135962325
+      }
+    },
+    {
+      "spot_delay_ms": 500,
+      "swap_delay_ms": 100,
