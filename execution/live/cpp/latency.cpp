@@ -92,3 +92,37 @@ void each(const std::string& instrument, std::size_t limit) {
         rates.push_back(static_cast<double>(lines.size()) / seconds);
         for (std::size_t s = 0; s < kStages; ++s) {
             std::ranges::sort(times[s]);
+            const auto at = [&](double q) { return times[s][static_cast<std::size_t>(q * static_cast<double>(lines.size() - 1))] * unit; };
+            rows[s].push_back({at(.5), at(.95), at(.99), at(.999), at(1)});
+        }
+    }
+    std::uint64_t overhead = ~0ull;
+    for (int i = 0; i < 1000; ++i) {
+        const auto a = ticks();
+        overhead = std::min(overhead, ticks() - a);
+    }
+    const auto middle = [](std::vector<double> v) { return std::ranges::sort(v), v[v.size() / 2]; };
+    std::printf("{\"messages\": %zu, \"runs\": %zu, \"timer_ns\": %.0f, \"messages_per_second\": %.0f, \"checksum\": %lld,\n \"ns\": {",
+                lines.size(), kRuns, static_cast<double>(overhead) * unit, middle(rates), static_cast<long long>(sink));
+    const char* quantiles[] = {"p50", "p95", "p99", "p99.9", "max"};
+    for (std::size_t s = 0; s < kStages; ++s) {
+        std::printf("%s\n  \"%s\": {", s ? "," : "", names[s]);
+        for (std::size_t q = 0; q < 5; ++q) {
+            std::vector<double> v;
+            for (const auto& r : rows[s]) v.push_back(r[q]);
+            std::ranges::sort(v);
+            std::printf("%s\"%s\": [%.0f, %.0f, %.0f]", q ? ", " : "", quantiles[q], v[0], v[kRuns / 2], v[kRuns - 1]);
+        }
+        std::printf("}");
+    }
+    std::printf("}}\n");
+}
+
+void memory(const std::string& instrument) {
+    const double before = peak_mb();
+    const auto begin = std::chrono::steady_clock::now();
+    i64 rows = 0;
+    auto count = [&](const auto&) { ++rows; };
+    Config config;
+    config.order = 1'000'000;
+    config.delays = {0, 50, 100, 250, 500};
