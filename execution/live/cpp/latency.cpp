@@ -126,3 +126,31 @@ void memory(const std::string& instrument) {
     Config config;
     config.order = 1'000'000;
     config.delays = {0, 50, 100, 250, 500};
+    config.waits = {50, 1050};
+    Sampler<FlatSide, decltype(count), decltype(count)> sampler(config, count, count);
+    LineParser parser(instrument);
+    Event event;
+    for (std::string line; std::getline(std::cin, line);) {
+        parser.parse(line, event);
+        sampler.on_event(event);
+    }
+    std::printf("{\"messages\": %lld, \"sample_rows\": %lld, \"seconds\": %.2f, \"peak_mb\": %.1f, \"peak_mb_at_start\": %.1f}\n",
+                static_cast<long long>(sampler.quality().messages), static_cast<long long>(rows),
+                std::chrono::duration<double>(std::chrono::steady_clock::now() - begin).count(), peak_mb(), before);
+}
+
+}  // namespace
+
+int main(int argc, char** argv) try {
+#ifdef _WIN32
+    _setmode(_fileno(stdin), _O_BINARY);
+#endif
+    std::ios::sync_with_stdio(false);
+    const std::vector<std::string> args(argv + 1, argv + argc);
+    if (args.size() == 3 && args[0] == "each") each(args[1], static_cast<std::size_t>(parse_decimal(args[2], 0)));
+    else if (args.size() == 2 && args[0] == "memory") memory(args[1]);
+    else throw std::runtime_error("usage: latency each <instrument> <max lines> | latency memory <instrument>");
+} catch (const std::exception& e) {
+    std::cerr << "latency: " << e.what() << '\n';
+    return 1;
+}
