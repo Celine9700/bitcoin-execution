@@ -65,3 +65,30 @@ void each(const std::string& instrument, std::size_t limit) {
     const char* names[kStages] = {"parse", "book update", "decide", "whole message"};
     const double unit = ns_per_tick();
     std::vector<std::uint32_t> times[kStages];
+    for (auto& t : times) t.resize(lines.size());
+    std::vector<std::array<double, 5>> rows[kStages];
+    std::vector<double> rates;
+    i64 sink = 0;
+    for (std::size_t run = 0; run <= kRuns; ++run) {  // run 0 warms up and is discarded
+        LineParser parser(instrument);
+        Book<FlatSide> book;
+        Event event;
+        const auto start = ticks();
+        for (std::size_t i = 0; i < lines.size(); ++i) {
+            const auto a = ticks();
+            parser.parse(lines[i], event);
+            const auto b = ticks();
+            book.apply(event);
+            const auto c = ticks();
+            sink += decide(book, 1'000'000);
+            const auto d = ticks();
+            times[0][i] = static_cast<std::uint32_t>(b - a);
+            times[1][i] = static_cast<std::uint32_t>(c - b);
+            times[2][i] = static_cast<std::uint32_t>(d - c);
+            times[3][i] = static_cast<std::uint32_t>(d - a);
+        }
+        const double seconds = static_cast<double>(ticks() - start) * unit / 1e9;
+        if (run == 0) continue;
+        rates.push_back(static_cast<double>(lines.size()) / seconds);
+        for (std::size_t s = 0; s < kStages; ++s) {
+            std::ranges::sort(times[s]);
