@@ -71,3 +71,38 @@ public:
 
 private:
     Book book_;
+    i64 seq_ = 0, ts_ = 0;
+    bool live_ = false, lost_ = false;
+};
+
+struct Settings {
+    bool buy = true;
+    i64 size = 0, start = 0, duration = 300'000, slices = 30;
+    i64 feed_delay = 50, order_delay = 50, report_delay = 50, resubscribe_delay = 200, resubscribe_timeout = 1000;
+    i64 tick = 100, max_age = 1000;
+    i64 sweep = 5000, sweep_bp = 10;  // near the deadline, accept a price this much worse
+    i64 max_order = std::numeric_limits<i64>::max();
+    i64 opening_position = 0, max_position = std::numeric_limits<i64>::max();  // limit on either side of zero
+    std::vector<Fault> faults;
+};
+
+struct Order {
+    enum State { sent, filled, partial, unfilled } state = sent;
+    i64 id{}, sent_ts{}, seq{}, seen_bid{}, seen_ask{}, qty{}, limit{};
+    i64 done_qty{}, done_notional{}, known_ts{};
+};
+
+struct Result {
+    std::vector<Order> orders;
+    i64 position{}, cash{};                    // from the reports the client received. cash in ticks * size units
+    i64 exchange_position{}, exchange_cash{};  // the exchange's own record
+    i64 done{}, halted_ticks[4]{}, limited_ticks{}, messages{}, arrival_mid2{};
+    i64 duplicates{}, gaps{}, recoveries{}, resubscribes{};
+    bool books_agree{};
+};
+
+// Take displayed liquidity no worse than `limit`. What is left is cancelled at once.
+// `taken` remembers size this session already used at each price.
+template <class Side>
+Fill take(const Side& side, i64 qty, i64 limit, bool buy, std::map<i64, i64>& taken) {
+    Fill out;
