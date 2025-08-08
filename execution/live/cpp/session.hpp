@@ -106,3 +106,34 @@ struct Result {
 template <class Side>
 Fill take(const Side& side, i64 qty, i64 limit, bool buy, std::map<i64, i64>& taken) {
     Fill out;
+    side.visit([&](const replay::Level& x) {
+        if (buy ? x.px > limit : x.px < limit) return false;
+        i64& used = taken[x.px];
+        const i64 n = std::min(std::max<i64>(x.qty - used, 0), qty - out.filled);
+        used += n;
+        out.filled += n;
+        out.notional += n * x.px;
+        return out.filled < qty;
+    });
+    return out;
+}
+
+class Session {
+public:
+    explicit Session(Settings s) : s_(std::move(s)) {
+        if (s_.size <= 0 || s_.slices <= 0 || s_.duration <= 0 || s_.max_order <= 0 || s_.tick <= 0)
+            throw std::runtime_error("size, slices, duration, tick and order limit must be positive");
+        for (const i64 delay : {s_.feed_delay, s_.order_delay, s_.report_delay, s_.resubscribe_delay, s_.resubscribe_timeout,
+                                s_.max_age, s_.sweep, s_.sweep_bp, s_.max_position})
+            if (delay < 0) throw std::runtime_error("delays and limits cannot be negative");
+        for (const Fault& f : s_.faults)
+            if (f.length < 0) throw std::runtime_error("a fault cannot have a negative length");
+        if (s_.opening_position > s_.max_position || s_.opening_position < -s_.max_position) throw std::runtime_error("opening position is over the limit");
+        r_.position = r_.exchange_position = s_.opening_position;
+        fault_done_.resize(s_.faults.size());
+        push(s_.start, Timer{});
+        for (const Fault& f : s_.faults)
+            if (f.kind == Fault::cut) push(f.at, Lost{});
+    }
+
+    bool finished(i64 ts) const { return ts > s_.start + s_.duration + 10'000; }
