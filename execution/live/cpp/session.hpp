@@ -169,3 +169,36 @@ private:
     struct Retry { i64 request; };
     struct Lost {};
     struct Arrive { std::size_t order; };
+    struct Report { std::size_t order; };
+    struct Item {
+        i64 ts, n;
+        i64 connection = 0;  // messages die with the connection that carried them
+        enum Kind { deliver, timer, subscribe, retry, lost, arrive, report } kind;
+        std::size_t value;
+        Message message;
+        bool operator>(const Item& o) const { return ts != o.ts ? ts > o.ts : n > o.n; }
+    };
+
+    void push(i64 ts, Timer) { put({ts, n_++, 0, Item::timer, 0, {}}); }
+    void push(i64 ts, Subscribe) { put({ts, n_++, 0, Item::subscribe, 0, {}}); }
+    void push(i64 ts, Retry r) { put({ts, n_++, 0, Item::retry, static_cast<std::size_t>(r.request), {}}); }
+    void push(i64 ts, Lost) { put({ts, n_++, 0, Item::lost, 0, {}}); }
+    void push(i64 ts, Arrive a) { put({ts, n_++, 0, Item::arrive, a.order, {}}); }
+    void push(i64 ts, Report p) { put({ts, n_++, 0, Item::report, p.order, {}}); }
+    void put(Item x) {
+        queue_.push_back(std::move(x));
+        std::ranges::push_heap(queue_, std::greater<>{});
+    }
+
+    // The end of any outage covering `ts`, or `ts` itself.
+    i64 connected(i64 ts) const {
+        for (const auto& f : s_.faults)
+            if (f.kind == Fault::cut && ts >= f.at && ts < f.at + f.length) return connected(f.at + f.length);
+        return ts;
+    }
+
+    void send(Message m, i64 ts) {
+        int copies = 1;
+        i64 arrives = ts + s_.feed_delay;
+        for (std::size_t i = 0; i < s_.faults.size(); ++i) {
+            const Fault& f = s_.faults[i];
