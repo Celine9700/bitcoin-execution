@@ -137,3 +137,35 @@ public:
     }
 
     bool finished(i64 ts) const { return ts > s_.start + s_.duration + 10'000; }
+
+    void on_event(const Event& e) {
+        if (e.ts < last_ts_) throw std::runtime_error("time went backwards");
+        if (seq_ == 0 && !e.snapshot) throw std::runtime_error("stream must start with a snapshot");
+        run_until(e.ts);
+        last_ts_ = e.ts;
+        exchange_.apply(e);
+        // The recording doesn't include our trades. To avoid filling the same quantity
+        // twice, keep subtracting it until the feed updates that price or sends a snapshot.
+        if (e.snapshot) taken_.clear();
+        for (const auto& x : s_.buy ? e.asks : e.bids) taken_.erase(x.px);
+        const i64 prev = seq_++;
+        ++r_.messages;
+        send({seq_, prev, e}, e.ts);
+    }
+
+    Result finish() {
+        run_until(last_ts_ + 60'000, true);  // deliver what is still on its way, without new decisions
+        r_.duplicates = client_.duplicates, r_.gaps = client_.gaps, r_.recoveries = client_.recoveries;
+        r_.books_agree = client_.live() && client_.seq() == seq_ && same(client_.book().bids, exchange_.bids) &&
+                         same(client_.book().asks, exchange_.asks);
+        if (r_.position != r_.exchange_position || r_.cash != r_.exchange_cash)
+            throw std::runtime_error("client and exchange disagree on position or cash");
+        return r_;
+    }
+
+private:
+    struct Timer {};
+    struct Subscribe {};
+    struct Retry { i64 request; };
+    struct Lost {};
+    struct Arrive { std::size_t order; };
