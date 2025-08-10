@@ -202,3 +202,35 @@ private:
         i64 arrives = ts + s_.feed_delay;
         for (std::size_t i = 0; i < s_.faults.size(); ++i) {
             const Fault& f = s_.faults[i];
+            if (ts < f.at) continue;
+            if ((f.kind == Fault::drop || f.kind == Fault::duplicate) && !fault_done_[i]) {
+                fault_done_[i] = true;
+                copies = f.kind == Fault::drop ? 0 : 2;
+            } else if (f.kind == Fault::stall && ts < f.at + f.length) {
+                arrives = std::max(arrives, f.at + f.length);
+            } else if (f.kind == Fault::cut && ts < f.at + f.length) {
+                copies = 0;
+            }
+        }
+        // A delayed message holds up later messages on the same connection.
+        channel_ = std::max(channel_, arrives);
+        for (int i = 0; i < copies; ++i) put({channel_, n_++, connection_, Item::deliver, 0, m});
+    }
+
+    void subscribe(i64 now) {  // ask again if the answer never arrives
+        ++r_.resubscribes;
+        ++request_;
+        push(connected(now + s_.resubscribe_delay), Subscribe{});
+        push(now + s_.resubscribe_delay + s_.resubscribe_timeout, Retry{request_});
+    }
+
+    void run_until(i64 ts, bool closing = false) {
+        while (!queue_.empty() && queue_.front().ts < ts) {
+            std::ranges::pop_heap(queue_, std::greater<>{});
+            const Item x = std::move(queue_.back());
+            queue_.pop_back();
+            switch (x.kind) {
+                case Item::deliver:
+                    if (x.connection == connection_ && client_.receive(x.message) == Client::Action::resubscribe) subscribe(x.ts);
+                    break;
+                case Item::lost:
