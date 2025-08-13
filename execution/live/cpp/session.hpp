@@ -234,3 +234,36 @@ private:
                     if (x.connection == connection_ && client_.receive(x.message) == Client::Action::resubscribe) subscribe(x.ts);
                     break;
                 case Item::lost:
+                    client_.lose();
+                    ++connection_;
+                    channel_ = 0;
+                    subscribe(connected(x.ts));  // as soon as the line is back
+                    break;
+                case Item::subscribe: snapshot(x.ts); break;
+                case Item::retry:
+                    if (!client_.live() && static_cast<i64>(x.value) == request_) subscribe(x.ts);
+                    break;
+                case Item::timer:
+                    if (!closing) decide(x.ts);
+                    break;
+                case Item::arrive: match(x.value, x.ts); break;
+                case Item::report: learn(x.value, x.ts); break;
+            }
+        }
+    }
+
+    void snapshot(i64 now) {  // the exchange answers with its whole current book
+        if (seq_ == 0) return;
+        Event e{now, true, {}, {}};
+        exchange_.asks.visit([&](const replay::Level& x) { return e.asks.push_back(x), true; });
+        exchange_.bids.visit([&](const replay::Level& x) { return e.bids.push_back(x), true; });
+        send({seq_, -1, std::move(e)}, now);
+    }
+
+    void decide(i64 now) {
+        const i64 end = s_.start + s_.duration;
+        if (now >= end) return;  // the deadline: nothing new, and what is missing is reported
+        push(now + s_.tick, Timer{});
+        if (pending_ != 0) return;  // one order at a time, including one whose outcome is still unknown
+        const i64 slice = (now - s_.start) * s_.slices / s_.duration + 1;
+        const i64 due = slice == s_.slices ? s_.size : s_.size / s_.slices * slice;
