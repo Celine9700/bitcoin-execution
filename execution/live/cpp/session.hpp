@@ -299,3 +299,37 @@ private:
         }
         Order& o = r_.orders[i];
         if (exchange_.valid()) {
+            const Fill f = s_.buy ? take(exchange_.asks, o.qty, o.limit, true, taken_)
+                                  : take(exchange_.bids, o.qty, o.limit, false, taken_);
+            matched_.push_back({i, f});
+            r_.exchange_position += s_.buy ? f.filled : -f.filled;
+            r_.exchange_cash += s_.buy ? -f.notional : f.notional;
+        }
+        push(connected(now + s_.report_delay), Report{i});
+    }
+
+    void learn(std::size_t i, i64 now) {
+        Order& o = r_.orders[i];
+        if (!matched_.empty() && matched_.back().first == i) {
+            o.done_qty = matched_.back().second.filled;
+            o.done_notional = matched_.back().second.notional;
+        }
+        o.state = o.done_qty == o.qty ? Order::filled : o.done_qty > 0 ? Order::partial : Order::unfilled;
+        o.known_ts = now;
+        r_.position += s_.buy ? o.done_qty : -o.done_qty;
+        r_.cash += s_.buy ? -o.done_notional : o.done_notional;
+        r_.done += o.done_qty;
+        pending_ = 0;
+    }
+
+    template <class Side>
+    static bool same(const Side& a, const Side& b) {
+        std::vector<replay::Level> x, y;
+        a.visit([&](const replay::Level& l) { return x.push_back(l), true; });
+        b.visit([&](const replay::Level& l) { return y.push_back(l), true; });
+        return x == y;
+    }
+
+    Settings s_;
+    Result r_;
+    Book exchange_;
