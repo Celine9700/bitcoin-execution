@@ -267,3 +267,35 @@ private:
         if (pending_ != 0) return;  // one order at a time, including one whose outcome is still unknown
         const i64 slice = (now - s_.start) * s_.slices / s_.duration + 1;
         const i64 due = slice == s_.slices ? s_.size : s_.size / s_.slices * slice;
+        i64 qty = std::min(due - r_.done, s_.max_order);
+        if (qty <= 0) return;
+        const Halt h = client_.halt(now, s_.max_age);
+        if (h != Halt::none) {
+            ++r_.halted_ticks[static_cast<int>(h)];
+            return;
+        }
+        // A trade can close a position and then open one in the other direction.
+        // If the allowed quantity exceeds the range of i64, skip the subtraction to avoid overflow.
+        const i64 held = s_.buy ? r_.position : -r_.position;
+        const bool unlimited = held < 0 && s_.max_position > std::numeric_limits<i64>::max() + held;
+        if (!unlimited) qty = std::min(qty, s_.max_position - held);
+        if (qty <= 0) {
+            ++r_.limited_ticks;
+            return;
+        }
+        const i64 bid = client_.book().bids.best().px, ask = client_.book().asks.best().px;
+        if (r_.arrival_mid2 == 0) r_.arrival_mid2 = bid + ask;
+        i64 limit = s_.buy ? ask : bid;
+        if (now >= end - s_.sweep) limit += (s_.buy ? 1 : -1) * (limit * s_.sweep_bp / 10'000);
+        pending_ = qty;
+        r_.orders.push_back({Order::sent, static_cast<i64>(r_.orders.size()) + 1, now, client_.seq(), bid, ask, qty, limit, 0, 0, 0});
+        push(now + s_.order_delay, Arrive{r_.orders.size() - 1});
+    }
+
+    void match(std::size_t i, i64 now) {
+        if (connected(now) != now) {  // the request waits for the line and is then refused as too old
+            push(connected(connected(now) + s_.report_delay), Report{i});
+            return;
+        }
+        Order& o = r_.orders[i];
+        if (exchange_.valid()) {
