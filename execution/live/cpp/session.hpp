@@ -333,3 +333,12 @@ private:
     Settings s_;
     Result r_;
     Book exchange_;
+    Client client_;
+    std::vector<Item> queue_;
+    std::vector<char> fault_done_;
+    std::vector<std::pair<std::size_t, Fill>> matched_;
+    std::map<i64, i64> taken_;
+    i64 seq_ = 0, n_ = 0, last_ts_ = 0, channel_ = 0, connection_ = 0, pending_ = 0, request_ = 0;
+};
+
+}  // namespace live
