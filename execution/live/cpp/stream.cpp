@@ -52,3 +52,19 @@ int main(int argc, char** argv) try {
         session.on_event(event);
     }
     const Result r = session.finish();
+    using ll = long long;
+    const char* states[] = {"sent", "filled", "partial", "unfilled"};
+    std::printf("order,sent_ts,known_ts,state,qty,filled,notional,limit,seen_seq,seen_bid,seen_ask\n");
+    for (const Order& o : r.orders)
+        std::printf("%lld,%lld,%lld,%s,%lld,%lld,%lld,%lld,%lld,%lld,%lld\n", ll(o.id), ll(o.sent_ts), ll(o.known_ts), states[o.state],
+                    ll(o.qty), ll(o.done_qty), ll(o.done_notional), ll(o.limit), ll(o.seq), ll(o.seen_bid), ll(o.seen_ask));
+    std::printf("# messages=%lld duplicates=%lld gaps=%lld resubscribes=%lld recoveries=%lld books_agree=%d\n", ll(r.messages),
+                ll(r.duplicates), ll(r.gaps), ll(r.resubscribes), ll(r.recoveries), r.books_agree);
+    std::printf("# halted_no_book=%lld halted_stale=%lld halted_crossed=%lld limited=%lld\n", ll(r.halted_ticks[1]),
+                ll(r.halted_ticks[2]), ll(r.halted_ticks[3]), ll(r.limited_ticks));
+    std::printf("# done=%lld missing=%lld position=%lld cash=%lld arrival_mid2=%lld\n", ll(r.done), ll(s.size - r.done),
+                ll(r.position), ll(r.cash), ll(r.arrival_mid2));
+} catch (const std::exception& e) {
+    std::cerr << "stream: " << e.what() << '\n';
+    return 1;
+}
