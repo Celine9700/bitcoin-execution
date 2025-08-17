@@ -50,3 +50,37 @@ std::vector<Event> wild(unsigned seed, i64 ms) {
 Result run(const Settings& s, const std::vector<Event>& events) {
     Session session(s);
     for (const auto& e : events) session.on_event(e);
+    return session.finish();
+}
+
+Settings plan(i64 size, i64 duration, i64 slices) {
+    Settings s;
+    s.size = size, s.start = kStart + 1000, s.duration = duration, s.slices = slices;
+    return s;
+}
+
+void partial_fills_and_deadline() {
+    // 12 wanted, 5 shown at the limit price. Each order takes 5 or what is left, and the rest is cancelled.
+    const Result r = run(plan(12, 10'000, 1), calm(30'000));
+    EXPECT(r.orders.size() == 3 && r.done == 12);
+    EXPECT(r.orders[0].state == Order::partial && r.orders[0].qty == 12 && r.orders[0].done_qty == 5);
+    EXPECT(r.orders[2].state == Order::filled && r.orders[2].done_qty == 2);
+    EXPECT(r.position == 12 && r.cash == -12 * 101);
+    // Seen at 50 ms, back at 100 ms: the next order cannot leave before the first one's outcome is known.
+    EXPECT(r.orders[0].known_ts == r.orders[0].sent_ts + 100 && r.orders[1].sent_ts > r.orders[0].known_ts);
+
+    // Nothing for sale at the limit. The deadline leaves a visible shortfall and no late order.
+    auto events = calm(30'000);
+    for (std::size_t i = 1; i < events.size(); ++i) events[i].asks = {{101, i % 2 ? 0 : 1}};
+    Settings s = plan(1000, 5'000, 5);
+    const Result short_fill = run(s, events);
+    EXPECT(short_fill.done < 1000 && short_fill.done == short_fill.position);
+    EXPECT(short_fill.orders.back().sent_ts < s.start + s.duration);
+
+    // Nobody refills 101, so its 5 can only be bought once however many orders ask for it.
+    const Result once = run(plan(12, 10'000, 1), calm(30'000, 5, false));
+    EXPECT(once.done == 5 && once.orders.size() > 3 && once.orders[1].state == Order::unfilled);
+
+    s = plan(12, 10'000, 1);
+    s.buy = false;
+    const Result sold = run(s, calm(30'000));
