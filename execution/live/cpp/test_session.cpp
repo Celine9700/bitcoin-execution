@@ -84,3 +84,36 @@ void partial_fills_and_deadline() {
     s = plan(12, 10'000, 1);
     s.buy = false;
     const Result sold = run(s, calm(30'000));
+    EXPECT(sold.position == -12 && sold.cash == 12 * 99);
+}
+
+void sweep_accepts_a_worse_price_only_near_the_deadline() {
+    std::vector<Event> events;  // prices large enough for 10 bp to matter
+    for (i64 t = 0; t <= 30'000; t += 100) events.push_back(snapshot(kStart + t, {{10'001, 1}, {10'009, 100}}, {{9'999, 1}}));
+    Settings s = plan(200, 10'000, 1);
+    const Result r = run(s, events);
+    for (const Order& o : r.orders) {
+        const bool late = o.sent_ts >= s.start + s.duration - s.sweep;
+        EXPECT(o.limit == (late ? 10'011 : 10'001));
+        EXPECT(o.done_qty == std::min<i64>(o.qty, late ? 101 : 1));
+    }
+    EXPECT(r.done == 200);
+}
+
+void limits() {
+    Settings s = plan(40, 10'000, 1);
+    s.max_order = 3;
+    s.opening_position = 4;
+    s.max_position = 11;
+    const Result r = run(s, calm(30'000));
+    EXPECT(r.position == 11 && r.done == 7 && r.limited_ticks > 0);
+    for (const Order& o : r.orders) EXPECT(o.qty <= 3);
+    s.buy = false;  // the same limit applies below zero: 4 down to -11
+    EXPECT(run(s, calm(30'000)).position == -11);
+}
+
+void faults_one_at_a_time() {
+    const auto events = calm(30'000);
+    Settings s = plan(20, 20'000, 20);
+    const Result clean = run(s, events);
+    EXPECT(clean.done == 20 && clean.books_agree && clean.resubscribes == 0);
