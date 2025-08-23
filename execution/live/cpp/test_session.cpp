@@ -151,3 +151,38 @@ void unknown_outcome_blocks_new_orders() {
     // The order leaves at 1100 (first tick with a book and slice 1 due), matches at 1150 or so, and the line drops
     // before the report. Until it is known, nothing else may be sent.
     Settings s = plan(20, 20'000, 20);
+    const i64 sent = run(s, calm(30'000)).orders.front().sent_ts;
+    s.faults = {{Fault::cut, sent + 60, 4000}};
+    const Result r = run(s, calm(30'000));
+    EXPECT(r.orders[0].done_qty == 1 && r.orders[0].known_ts == sent + 60 + 4000);
+    EXPECT(r.orders[1].sent_ts >= r.orders[0].known_ts && r.done == 20);
+
+    // Cut before it reaches the exchange: it must come back unfilled, never as a late surprise.
+    s.faults = {{Fault::cut, sent + 20, 4000}};
+    const Result lost = run(s, calm(30'000));
+    EXPECT(lost.orders[0].state == Order::unfilled && lost.done == 20);
+}
+
+template <class F>
+bool refuses(F&& change) {
+    Settings s = plan(1, 1000, 1);
+    change(s);
+    try {
+        Session session(s);
+    } catch (const std::runtime_error&) {
+        return true;
+    }
+    return false;
+}
+
+void found_in_review() {
+    const auto events = calm(30'000);
+    // No limit set, and a holding on the other side: the room to trade must not overflow.
+    for (const bool buy : {true, false}) {
+        Settings s = plan(3, 5'000, 1);
+        s.buy = buy, s.opening_position = buy ? -1 : 1;
+        EXPECT(run(s, events).position == (buy ? 2 : -2));
+    }
+
+    // The very first snapshot is lost.
+    Settings s = plan(20, 20'000, 20);
