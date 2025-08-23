@@ -217,3 +217,31 @@ void found_in_review() {
 
 void random_faults() {
     i64 orders = 0, partial = 0, gaps = 0, stale = 0;
+#ifdef NDEBUG
+    constexpr unsigned kSeeds = 300;
+#else
+    constexpr unsigned kSeeds = 60;  // each step costs far more with the memory checks on
+#endif
+    for (unsigned seed = 1; seed <= kSeeds; ++seed) {
+        const auto events = wild(seed, 60'000);
+        std::vector<std::pair<i64, i64>> top{{0, 0}};  // best prices after each message, from a clean replay
+        Book book;
+        for (const auto& e : events) {
+            book.apply(e);
+            top.push_back(book.valid() ? std::pair{book.bids.best().px, book.asks.best().px} : std::pair<i64, i64>{0, 0});
+        }
+        std::mt19937 rng(seed * 7919);
+        Settings s = plan(1 + rng() % 2000, 40'000, 1 + rng() % 40);
+        s.buy = rng() % 2;
+        s.max_order = 1 + rng() % 300;
+        s.max_position = 1 + rng() % 1500;
+        s.opening_position = static_cast<i64>(rng() % 3) - 1;
+        for (auto i = rng() % 9; i > 0; --i)
+            s.faults.push_back({static_cast<Fault::Kind>(rng() % 4), kStart + static_cast<i64>(rng() % 45'000), static_cast<i64>(rng() % 5000)});
+        const Result r = run(s, events);  // also checks position and cash against the exchange
+        EXPECT(r.books_agree);
+        EXPECT(r.done <= s.size && r.done == std::abs(r.position - s.opening_position));
+        i64 position = s.opening_position, cash = 0, known = 0;
+        for (const Order& o : r.orders) {
+            const i64 sign = s.buy ? 1 : -1;
+            EXPECT((std::pair{o.seen_bid, o.seen_ask}) == top[static_cast<std::size_t>(o.seq)]);
