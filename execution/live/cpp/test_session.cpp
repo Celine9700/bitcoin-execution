@@ -117,3 +117,37 @@ void faults_one_at_a_time() {
     Settings s = plan(20, 20'000, 20);
     const Result clean = run(s, events);
     EXPECT(clean.done == 20 && clean.books_agree && clean.resubscribes == 0);
+
+    s.faults = {{Fault::duplicate, kStart + 5000, 0}};
+    Result r = run(s, events);
+    EXPECT(r.duplicates == 1 && r.gaps == 0 && r.done == 20 && r.books_agree);
+
+    s.faults = {{Fault::drop, kStart + 5000, 0}};
+    r = run(s, events);
+    EXPECT(r.gaps == 1 && r.recoveries == 1 && r.resubscribes == 1 && r.done == 20 && r.books_agree);
+
+    // The gap is seen at 5150. The snapshot leaves at 5350 and is lost too, so the client asks again.
+    s.faults = {{Fault::drop, kStart + 5000, 0}, {Fault::drop, kStart + 5301, 0}};
+    r = run(s, events);
+    EXPECT(r.resubscribes >= 1 && r.recoveries >= 1 && r.done == 20 && r.books_agree);
+    s.faults = {{Fault::drop, kStart + 5000, 0}, {Fault::drop, kStart + 5350, 0}};
+    r = run(s, events);
+    EXPECT(r.resubscribes == 2 && r.recoveries == 1 && r.done == 20 && r.books_agree);
+
+    // Data keeps its place in the queue but arrives late: the client must stop on age alone.
+    s.faults = {{Fault::stall, kStart + 5000, 4000}};
+    r = run(s, events);
+    EXPECT(r.halted_ticks[int(Halt::stale)] > 0 && r.gaps == 0 && r.done == 20 && r.books_agree);
+    for (const Order& o : r.orders) EXPECT(o.sent_ts <= kStart + 5000 - 100 + s.max_age || o.sent_ts >= kStart + 9000);
+
+    s = plan(40, 20'000, 40);  // an order every 500 ms, so one would be due before the data looks old
+    s.faults = {{Fault::cut, kStart + 5250, 3000}};
+    r = run(s, events);
+    EXPECT(r.halted_ticks[int(Halt::no_book)] > 0 && r.recoveries == 1 && r.done == 40 && r.books_agree);
+    for (const Order& o : r.orders) EXPECT(o.sent_ts <= kStart + 5250 || o.sent_ts >= kStart + 8250);
+}
+
+void unknown_outcome_blocks_new_orders() {
+    // The order leaves at 1100 (first tick with a book and slice 1 due), matches at 1150 or so, and the line drops
+    // before the report. Until it is known, nothing else may be sent.
+    Settings s = plan(20, 20'000, 20);
