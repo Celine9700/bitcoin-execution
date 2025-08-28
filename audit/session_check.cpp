@@ -6,3 +6,9 @@ using namespace live;
 
 static Settings plan() {
     Settings s;
+    s.start = 120;
+    s.duration = 1000;
+    s.slices = s.size = 1;
+    s.feed_delay = s.order_delay = s.report_delay = 10;
+    s.sweep = 0;
+    return s;
