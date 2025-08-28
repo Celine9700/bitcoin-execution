@@ -245,3 +245,36 @@ void random_faults() {
         for (const Order& o : r.orders) {
             const i64 sign = s.buy ? 1 : -1;
             EXPECT((std::pair{o.seen_bid, o.seen_ask}) == top[static_cast<std::size_t>(o.seq)]);
+            EXPECT(o.qty > 0 && o.qty <= s.max_order && std::abs(position + sign * o.qty) <= s.max_position);
+            EXPECT(o.sent_ts >= known && o.sent_ts < s.start + s.duration && o.state != Order::sent);
+            EXPECT(s.buy ? o.done_notional <= o.done_qty * o.limit : o.done_notional >= o.done_qty * o.limit);
+            position += sign * o.done_qty, cash -= sign * o.done_notional, known = o.known_ts;
+            ++orders, partial += o.state == Order::partial;
+        }
+        EXPECT(position == r.position && cash == r.cash);
+        gaps += r.gaps, stale += r.halted_ticks[int(Halt::stale)];
+        const Result again = run(s, events);
+        EXPECT(again.cash == r.cash && again.orders.size() == r.orders.size());
+    }
+    // The random cases are only worth something if they reach the hard paths.
+    EXPECT(orders > 10 * kSeeds && partial > kSeeds && gaps > kSeeds / 2 && stale > kSeeds);
+    std::printf("random: %lld orders, %lld partial, %lld gaps, %lld stale ticks\n", static_cast<long long>(orders),
+                static_cast<long long>(partial), static_cast<long long>(gaps), static_cast<long long>(stale));
+}
+
+}  // namespace
+
+int main() try {
+    partial_fills_and_deadline();
+    sweep_accepts_a_worse_price_only_near_the_deadline();
+    limits();
+    faults_one_at_a_time();
+    unknown_outcome_blocks_new_orders();
+    found_in_review();
+    random_faults();
+    std::printf(failures ? "%d checks failed\n" : "all checks passed\n", failures);
+    return failures != 0;
+} catch (const std::exception& e) {
+    std::printf("FAILED with %s\n", e.what());
+    return 1;
+}
