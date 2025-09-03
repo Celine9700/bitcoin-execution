@@ -35,3 +35,12 @@ int main() {
         try {
             if (test()) {
                 std::cout << " PASS\n";
+                return;
+            }
+        } catch (const std::exception& e) {
+            std::cout << " " << e.what();
+        }
+        std::cout << " FAIL\n";
+        ++failures;
+    };
+    check("known cash and timestamps", [] {
