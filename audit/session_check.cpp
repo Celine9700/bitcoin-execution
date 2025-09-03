@@ -29,3 +29,9 @@ static Result play(const Settings& s) {
 
 int main() {
     int total = 0, failures = 0;
+    auto check = [&](const char* name, auto test) {
+        ++total;
+        std::cout << name;
+        try {
+            if (test()) {
+                std::cout << " PASS\n";
