@@ -20,3 +20,12 @@ static Result play(const Settings& s) {
     // Ordinary updates, no new snapshots or changes at the best prices.
     for (i64 t = 100; t <= 2000; t += 100)
         session.on_event({t, false, {{102, t}}, {}});
+    const auto r = session.finish();
+    std::cout << " done=" << r.done << " limited=" << r.limited_ticks << " retries=" << r.resubscribes;
+    if (!r.orders.empty())
+        std::cout << " first_sent=" << r.orders.front().sent_ts << " first_known=" << r.orders.front().known_ts;
+    return r;
+}
+
+int main() {
+    int total = 0, failures = 0;
