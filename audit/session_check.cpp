@@ -44,3 +44,11 @@ int main() {
         ++failures;
     };
     check("known cash and timestamps", [] {
+        const auto r = play(plan());
+        return r.done == 1 && r.cash == -101 && r.orders.size() == 1 &&
+               r.orders.front().sent_ts == 120 && r.orders.front().known_ts == 140;
+    });
+    check("cross zero up to a finite cap", [] {
+        auto s = plan();
+        s.size = 3;
+        s.opening_position = -1;
