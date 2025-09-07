@@ -67,3 +67,10 @@ int main() {
     }
     check("lost initial snapshot triggers recovery", [] {
         auto s = plan();
+        s.faults = {{Fault::drop, 0, 0}};
+        const auto r = play(s);
+        return r.resubscribes > 0 && r.books_agree && r.done == 1;
+    });
+    check("in-flight snapshot cannot reactivate a disconnected client", [] {
+        auto s = plan();
+        s.feed_delay = 100;  // snapshot sent at 0, cut at 50, delivery scheduled at 100
