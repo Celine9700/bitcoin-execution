@@ -52,3 +52,10 @@ int main() {
         auto s = plan();
         s.size = 3;
         s.opening_position = -1;
+        s.max_position = 1;
+        const auto r = play(s);
+        return r.done == 2 && r.position == 1 && r.cash == -202;
+    });
+    for (bool buy : {true, false}) {
+        check(buy ? "cover a short with default cap" : "sell a long with default cap", [buy] {
+            auto s = plan();
