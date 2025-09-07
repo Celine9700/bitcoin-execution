@@ -59,3 +59,11 @@ int main() {
     for (bool buy : {true, false}) {
         check(buy ? "cover a short with default cap" : "sell a long with default cap", [buy] {
             auto s = plan();
+            s.buy = buy;
+            s.opening_position = buy ? -1 : 1;
+            const auto r = play(s);
+            return r.done == 1 && r.position == 0 && r.cash == (buy ? -101 : 99);
+        });
+    }
+    check("lost initial snapshot triggers recovery", [] {
+        auto s = plan();
