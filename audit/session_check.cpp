@@ -74,3 +74,11 @@ int main() {
     check("in-flight snapshot cannot reactivate a disconnected client", [] {
         auto s = plan();
         s.feed_delay = 100;  // snapshot sent at 0, cut at 50, delivery scheduled at 100
+        s.faults = {{Fault::cut, 50, 400}};
+        const auto r = play(s);
+        return r.done == 1 && !r.orders.empty() && r.orders.front().sent_ts >= 450;
+    });
+    check("rejected order report waits through a second cut", [] {
+        auto s = plan();
+        s.faults = {{Fault::cut, 125, 50}, {Fault::cut, 180, 120}};
+        const auto r = play(s);
