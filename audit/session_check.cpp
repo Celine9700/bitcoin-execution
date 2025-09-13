@@ -82,3 +82,10 @@ int main() {
         auto s = plan();
         s.faults = {{Fault::cut, 125, 50}, {Fault::cut, 180, 120}};
         const auto r = play(s);
+        // Sent at 120, reaches the broken line at 130. Refusal at 175+10 is offline again.
+        return !r.orders.empty() && r.orders.front().state == Order::unfilled &&
+               r.orders.front().known_ts >= 300;
+    });
+    check("reject negative order latency", [] {
+        auto s = plan();
+        s.order_delay = -50;
