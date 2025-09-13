@@ -89,3 +89,10 @@ int main() {
     check("reject negative order latency", [] {
         auto s = plan();
         s.order_delay = -50;
+        try { (void)Session(s); } catch (const std::exception&) { return true; }
+        (void)play(s);  // Show the reported timestamps when the setting is accepted.
+        return false;
+    });
+    std::cout << total - failures << " passed, " << failures << " failed\n";
+    return failures != 0;
+}
