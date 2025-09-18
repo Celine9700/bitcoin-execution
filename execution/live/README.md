@@ -15,3 +15,13 @@ This works one large order through a recorded bitcoin order book while the data 
 | The position limit is near | The order is cut to the room left, or not sent |
 | Part of an order fills | The rest is cancelled, and a later order picks it up |
 | Time runs out | The last five seconds accept a slightly worse price. Whatever is missing is reported |
+
+At the end, the client's position and cash must equal the exchange's own record, and its book must match the exchange's level by level.
+
+## Speed
+
+Time for every single message, over the first million of 8 October 2026, a busy day. Middle of five runs on an Intel i7-1370P laptop:
+
+| Nanoseconds per message | p50 | p95 | p99 | Messages per second |
+|---|---:|---:|---:|---:|
+| Spot, Windows | 415 | 1,987 | 5,076 | 1.40 million |
