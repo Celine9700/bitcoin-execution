@@ -25,3 +25,14 @@ Time for every single message, over the first million of 8 October 2026, a busy 
 | Nanoseconds per message | p50 | p95 | p99 | Messages per second |
 |---|---:|---:|---:|---:|
 | Spot, Windows | 415 | 1,987 | 5,076 | 1.40 million |
+| Spot, Linux | 429 | 1,982 | 5,128 | 1.35 million |
+| Perpetual, Windows | 528 | 3,137 | 8,676 | 0.96 million |
+| Perpetual, Linux | 513 | 3,077 | 8,699 | 0.97 million |
+
+This covers reading the text, updating the book and computing what a decision needs. That last step takes about 24 ns. The other two share the rest about evenly at the median, and slow messages are slow because they carry many price changes.
+
+A whole day of 4.0 million spot messages replays in 8.6 seconds with a **peak memory of 4.1 MB**. That time includes unpacking the archive. Linux ran inside Windows (WSL2) and gave the same checksum of book contents.
+
+These are the times to process a message already in memory. They leave out the network, so they are not exchange latency. The slowest single message took between 0.2 and 4 ms, which is the operating system interrupting the program.
+
+## Run it
