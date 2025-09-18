@@ -36,3 +36,10 @@ A whole day of 4.0 million spot messages replays in 8.6 seconds with a **peak me
 These are the times to process a message already in memory. They leave out the network, so they are not exchange latency. The slowest single message took between 0.2 and 4 ms, which is the operating system interrupting the program.
 
 ## Run it
+
+~~~powershell
+cmake -S . -B build -DCMAKE_CXX_COMPILER=g++ -G Ninja
+cmake --build build
+ctest --test-dir build
+python -m pytest -q
+~~~
