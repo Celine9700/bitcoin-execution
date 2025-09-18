@@ -43,3 +43,11 @@ cmake --build build
 ctest --test-dir build
 python -m pytest -q
 ~~~
+
+The tools read the exchange's raw lines from standard input:
+
+~~~text
+stream BTC-USDT buy <size> <start ms> max_position=... fault=cut:<at ms>:<length ms>
+latency each BTC-USDT 1000000
+latency memory BTC-USDT
+~~~
