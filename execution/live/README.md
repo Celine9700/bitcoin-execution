@@ -59,3 +59,10 @@ latency memory BTC-USDT
 - 20 bugs planted on purpose, one at a time. The tests caught all of them.
 - A separate reviewer's tests found five bugs that mine had missed: an overflow when no position limit is set, a lost first snapshot, an old snapshot arriving during an outage, a refusal arriving during a second outage, and negative delays being accepted. Each is now a test.
 - Running on real data exposed one more: the replay used the same displayed size twice. Size the session takes now stays gone until the recording next reports that price.
+
+## Limits
+
+- Only orders that trade at once are simulated. Resting orders need the queue position, which this data does not have.
+- Other traders do not react. For large orders, real costs would be higher.
+- Sequence numbers are added during replay, because the archive does not include them.
+- When a price is reported again, all its size counts as new. That can still be too generous.
