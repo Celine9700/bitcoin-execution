@@ -33,3 +33,13 @@ def test_stream_with_every_fault_finishes_and_reconciles():
     assert out["halted_stale"] > 0 and out["halted_no_book"] > 0
     # Selling 2.5 BTC takes the position from +1 to the limit of -1.5 BTC.
     assert (out["position"], out["done"], out["missing"]) == (-150_000_000, 250_000_000, 50_000_000)
+    assert out["cash"] == 250_000_000 * 999
+
+
+def test_bad_input_stops_the_session():
+    assert "layout" in tool("stream", "BTC-USDT", "buy", 1, START, lines=[LINES[0], b"garbage\n"], fails=True)
+    assert "backwards" in tool("stream", "BTC-USDT", "buy", 1, START, lines=[LINES[0], LINES[5], LINES[2]], fails=True)
+
+
+def test_latency_report_is_ordered_and_complete():
+    out = json.loads(tool("latency", "each", "BTC-USDT", 5000))
