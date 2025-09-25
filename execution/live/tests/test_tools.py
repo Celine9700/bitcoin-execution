@@ -27,3 +27,9 @@ def summary(text):
 def test_stream_with_every_fault_finishes_and_reconciles():
     at = lambda s: START + 1000 * s
     out = summary(tool("stream", "BTC-USDT", "sell", 300_000_000, at(5), "duration=60000", "slices=30", "opening_position=100000000",
+                       "max_position=150000000", f"fault=drop:{at(10)}:0", f"fault=duplicate:{at(20)}:0",
+                       f"fault=stall:{at(30)}:3000", f"fault=cut:{at(40)}:5000"))
+    assert out["gaps"] == out["duplicates"] == 1 and out["recoveries"] == 2 and out["books_agree"] == 1
+    assert out["halted_stale"] > 0 and out["halted_no_book"] > 0
+    # Selling 2.5 BTC takes the position from +1 to the limit of -1.5 BTC.
+    assert (out["position"], out["done"], out["missing"]) == (-150_000_000, 250_000_000, 50_000_000)
