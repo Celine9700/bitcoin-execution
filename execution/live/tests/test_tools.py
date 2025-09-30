@@ -43,3 +43,12 @@ def test_bad_input_stops_the_session():
 
 def test_latency_report_is_ordered_and_complete():
     out = json.loads(tool("latency", "each", "BTC-USDT", 5000))
+    assert out["messages"] == len(LINES) and out["messages_per_second"] > 0
+    for stage in out["ns"].values():
+        middle = [stage[q][1] for q in ("p50", "p95", "p99", "p99.9", "max")]
+        assert middle == sorted(middle) and all(a <= b <= c for a, b, c in stage.values())
+
+
+def test_memory_run_counts_messages():
+    out = json.loads(tool("latency", "memory", "BTC-USDT"))
+    assert out["messages"] == len(LINES) and out["sample_rows"] > 0 and out["peak_mb"] > 1
