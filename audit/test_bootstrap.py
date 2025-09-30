@@ -48,3 +48,30 @@ def enumerate_draws(release, days, block):
     with patch.object(release.np.random, "default_rng") as rng:
         integers = rng.return_value.integers
         integers.return_value = np.array(starts)
+        actual = release.resample(days, block, draws=len(starts))
+        integers.assert_called_once_with(0, count, (len(starts), len(starts[0])))
+    np.testing.assert_allclose(actual, expected, rtol=0, atol=1e-14)
+    return expected
+
+
+@pytest.mark.parametrize("n,block", [(3, 1), (5, 2), (7, 3), (8, 3), (9, 7), (4, 4)])
+def test_every_possible_resample(release, n, block):
+    enumerate_draws(release, [(-2) ** i for i in range(n)], block)
+
+
+def test_boundary_weight_and_null_centering(release):
+    # With non-circular blocks the endpoints can be underweighted. The null
+    # transform draw - sample mean need not itself have zero finite-sample mean.
+    days = [0, 0, 0, 4]
+    draws = enumerate_draws(release, days, 3)
+    assert draws == [0, 0, 1, 1]
+    assert fmean(draws) - fmean(days) == -.5
+
+
+@pytest.mark.parametrize("block", [1, 3, 7])
+def test_seeded_percentile_interval_and_two_sided_test(release, block):
+    # The mean is exactly 0.5. The two null tails therefore start at uncentred
+    # bootstrap means 0 and 1, including ties. Only the PRNG stream is shared.
+    days = [(23 * i) % 43 - 21 for i in range(1, 43)]
+    assert fmean(days) == .5
+    starts = np.random.default_rng(20261224).integers(43 - block, size=(10000, 42 // block))
