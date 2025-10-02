@@ -101,3 +101,29 @@ def test_holm_against_all_bonferroni_intersections(release, ps):
     expected = [0.] * len(ps)
     for k in range(1, len(ps) + 1):
         for subset in combinations(range(len(ps)), k):
+            local = min(1., k * min(ps[i] for i in subset))
+            for i in subset:
+                expected[i] = max(expected[i], local)
+    assert release.holm(ps) == pytest.approx(expected)
+
+
+def test_paired_days_and_strict_hurdle(release):
+    report = {"days": {
+        "day_one": {"mean_cost_bp": {"spot": 2, "both": 1}, "decisions": 1},
+        "day_two": {"mean_cost_bp": {"spot": 10, "both": 12}, "decisions": 300},
+    }}
+    assert release.daily(report, "spot", "both") == [1, -2]
+    for low, high in [(0, .02), (.02, .025)]:
+        assert release.verdict({"low_bp": low, "high_bp": high}) == "inconclusive"
+
+
+@pytest.mark.parametrize("bad", [np.nan, np.inf, -np.inf])
+def test_missing_daily_observation_cannot_generate_a_significant_p_value(release, bad):
+    with pytest.raises(ValueError):
+        release.estimate([bad, 1., 2., 3.])
+
+
+@pytest.mark.parametrize("block", [0, -1, 5])
+def test_reject_impossible_blocks(release, block):
+    with pytest.raises(ValueError):
+        release.estimate([1., 2., 3., 4.], block=block)
