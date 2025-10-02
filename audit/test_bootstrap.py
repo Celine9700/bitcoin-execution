@@ -75,3 +75,29 @@ def test_seeded_percentile_interval_and_two_sided_test(release, block):
     days = [(23 * i) % 43 - 21 for i in range(1, 43)]
     assert fmean(days) == .5
     starts = np.random.default_rng(20261224).integers(43 - block, size=(10000, 42 // block))
+    means = reference_draws(days, block, starts)
+    points = quantiles(means, n=40, method="inclusive")
+    extremes = sum(m <= 0 or m >= 1 for m in means)
+    expected = {
+        "days": 42, "days_above_zero": 21, "mean_bp": .5,
+        "low_bp": points[0], "high_bp": points[-1], "p": (1 + extremes) / 10001,
+    }
+    assert release.estimate(days, block) == pytest.approx(expected, abs=1e-12, rel=0)
+
+
+def test_p_value_ties_symmetry_and_monte_carlo_floor(release):
+    assert release.estimate([0] * 9)["p"] == 1
+    assert release.estimate([-5] * 9)["p"] == pytest.approx(1 / 10001)
+    days = [-3, 2, 8, 1, -2, 3, -5, 4]
+    a, b = release.estimate(days), release.estimate([-x for x in days])
+    assert 0 < a["p"] == b["p"] < 1
+    assert (a["low_bp"], a["high_bp"]) == pytest.approx((-b["high_bp"], -b["low_bp"]))
+
+
+@pytest.mark.parametrize("ps", [(.037,), (.2, .001, .07), (.01, .04, .03),
+                                 (.02, .02, .01), (.99, .7, 1.), (.13, .08, 0., .6)])
+def test_holm_against_all_bonferroni_intersections(release, ps):
+    # Independent closed testing formulation. No sorting or step-down loop.
+    expected = [0.] * len(ps)
+    for k in range(1, len(ps) + 1):
+        for subset in combinations(range(len(ps)), k):
