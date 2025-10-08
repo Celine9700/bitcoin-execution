@@ -32,3 +32,34 @@ import study
 PROTOCOL = json.loads((HERE / "protocol.json").read_text(encoding="utf-8"))
 REPORTS = HERE / "reports"
 SAMPLES = HERE / "cache" / "samples"
+MANIFEST = HERE / "manifest.json"
+MARKETS = {"SPOT": "spot", "SWAP": "swap"}
+PAIR = ("spot_ridge", "spot_swap_ridge")
+read_day, btc_order = data.load, data.ORDER
+
+
+def save(path, value):
+    path.parent.mkdir(exist_ok=True)
+    part = path.with_suffix(".part")
+    part.write_text(json.dumps(value, indent=2) + "\n", encoding="utf-8")
+    part.replace(path)
+
+
+def read(path):
+    return json.loads(path.read_text(encoding="utf-8"))
+
+
+def dates(split):
+    first, last = (datetime.fromisoformat(d) for d in PROTOCOL["dates_inclusive"][split])
+    return [(first + timedelta(i)).date().isoformat() for i in range((last - first).days + 1)]
+
+
+def order_units(asset):
+    return round(float(PROTOCOL["assets"][asset]["order_coins"]) * 1e8)
+
+
+def use(asset):
+    """Point release 1's code at one asset."""
+    data.ORDER = order_units(asset)
+    data.SAMPLES = SAMPLES / asset
+    names = [HERE / "build" / f"engine_{asset}{end}" for end in (".exe", "")]
