@@ -63,3 +63,29 @@ def use(asset):
     data.ORDER = order_units(asset)
     data.SAMPLES = SAMPLES / asset
     names = [HERE / "build" / f"engine_{asset}{end}" for end in (".exe", "")]
+    data.engine = lambda: next(p for p in names if p.exists())
+    ratio = data.ORDER / btc_order
+
+    def load(day, market, strict=False):
+        signals, fills = read_day(day, market, strict)
+        if market == "SPOT":
+            for table in signals.values():
+                for side in ("bid_depth", "ask_depth"):
+                    table[side] = table[side] / ratio
+        return signals, fills
+    data.load = load
+
+
+class Hashed:
+    """A download that is hashed and counted while something else reads it."""
+
+    def __init__(self, stream):
+        self.stream, self.sha, self.size, self.error = stream, hashlib.sha256(), 0, None
+
+    def read(self, n=-1):
+        try:
+            block = self.stream.read(n)
+        except Exception as e:
+            self.error = e  # the engine wrapper swallows read errors, so remember this one
+            raise
+        self.sha.update(block)
