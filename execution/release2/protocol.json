@@ -1,0 +1,35 @@
+{
+  "version": 2,
+  "question": "Over six later weeks, does BTC perpetual futures data lower the cost of a required spot order, and does the same frozen policy work on ETH?",
+  "extends": "week1-protocol.json, whose timing, orders, fee, features, policies and penalty grid are unchanged",
+  "dates_inclusive": {
+    "train": ["2026-09-01", "2026-09-30"],
+    "validation": ["2026-10-12", "2026-10-25"],
+    "test": ["2026-11-01", "2026-12-12"]
+  },
+  "not_used": "5 to 11 October 2026, which release 1 already examined",
+  "source": "https://static.okx.com/cdn/okx/match/orderbook/pro/L2/400lv/daily/{compact}/{instrument}-L2orderbook-400lv-{day}.tar.gz",
+  "assets": {
+    "BTC": {"spot": "BTC-USDT", "swap": "BTC-USDT-SWAP", "price_decimals": 1, "order_coins": "0.01"},
+    "ETH": {"spot": "ETH-USDT", "swap": "ETH-USDT-SWAP", "price_decimals": 2, "order_coins": "0.344052"}
+  },
+  "eth_order": "0.01 BTC in dollars at the 25 October 2026 closes, 80157 and 2329.79",
+  "eth_transfer": "the BTC models, neither refitted nor rescaled. ETH spot depth is divided by the ratio of the order sizes, so depth means the same number of orders",
+  "day_excluded_if": "either market's file starts more than 60 s after midnight, ends more than 60 s before midnight, or is rejected by the engine. Decided from the file alone and logged",
+  "primary": {
+    "measure": "BTC mean cost of spot_ridge minus spot_swap_ridge, averaged within each day, then over test days",
+    "useful_saving_bp": 0.02,
+    "interval": "95% percentile, moving blocks of 3 days, 10000 draws, seed 20261224",
+    "verdict": "useful if the whole interval is above useful_saving_bp, not useful if the whole interval is below it, otherwise inconclusive"
+  },
+  "interval_limits": [
+    "blocks do not wrap round, so the first and last days are drawn less often than the others",
+    "days are taken in order after exclusions, so a block may join days that were not neighbours"
+  ],
+  "block_days_sensitivity": [1, 7],
+  "secondary": {
+    "family": ["BTC spot_ridge against immediate", "ETH spot_swap_ridge against spot_ridge", "ETH spot_ridge against immediate"],
+    "p_values": "two-sided from the same bootstrap centred on zero, adjusted together by Holm's method"
+  },
+  "descriptive": ["savings by volatility third, with limits from training days", "25 pairs of feed delays, refitted", "futures data from the previous day, refitted", "95th percentile and worst 5% cost"]
+}
