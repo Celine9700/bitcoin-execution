@@ -114,3 +114,26 @@ def fetch(job):
     instrument = PROTOCOL["assets"][asset][MARKETS[market]]
     url = PROTOCOL["source"].format(compact=day.replace("-", ""), day=day, instrument=instrument)
     for attempt in range(5):
+        try:
+            with urlopen(url, timeout=120) as response:
+                source = Hashed(response)
+                try:
+                    result = replay(source, day, asset, market)
+                except (RuntimeError, ValueError, tarfile.TarError, EOFError) as e:
+                    result = {"rejected": str(e).strip()}
+                if source.error:
+                    raise source.error
+                while source.read(1 << 20):
+                    pass  # the digest covers the whole file, including anything after the archive's end
+                if source.size == int(response.headers["Content-Length"]):
+                    return {"sha256": source.sha.hexdigest(), "bytes": source.size, **result}
+                print(day, instrument, "was cut short, retrying", flush=True)
+        except (OSError, HTTPException) as e:
+            print(day, instrument, "retrying after", e, flush=True)
+        time.sleep(5 * (attempt + 1))
+    raise RuntimeError(f"Could not download {url}")
+
+
+def prepare(assets, days):
+    for asset in assets:
+        use(asset)
