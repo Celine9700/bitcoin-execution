@@ -89,3 +89,28 @@ class Hashed:
             self.error = e  # the engine wrapper swallows read errors, so remember this one
             raise
         self.sha.update(block)
+        self.size += len(block)
+        return block
+
+
+def replay(source, day, asset, market):
+    """Replay one archive into a sample file and return the engine's counts."""
+    with tarfile.open(fileobj=source, mode="r|gz", bufsize=1 << 20) as tar:
+        member = tar.next()
+        if not member or not member.isfile() or not member.name.endswith(".data"):
+            raise ValueError("Unexpected archive structure")
+        signals, fills, quality = data.run_engine(tar.extractfile(member), PROTOCOL["assets"][asset][MARKETS[market]],
+                                                  order=data.ORDER if market == "SPOT" else 0)
+    start = int(datetime.fromisoformat(day).replace(tzinfo=UTC).timestamp() * 1000)
+    if not (start <= quality["first_ts"] <= start + 60_000 and start + 86_340_000 <= quality["last_ts"] < start + 86_400_000):
+        raise ValueError(f"Does not cover the day: {quality}")
+    data.save_samples(day, market, False, signals, fills)
+    return quality
+
+
+def fetch(job):
+    """Manifest entry for one archive. A file is only rejected once every byte of it has arrived."""
+    day, asset, market = job
+    instrument = PROTOCOL["assets"][asset][MARKETS[market]]
+    url = PROTOCOL["source"].format(compact=day.replace("-", ""), day=day, instrument=instrument)
+    for attempt in range(5):
