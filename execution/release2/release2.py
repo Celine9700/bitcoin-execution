@@ -137,3 +137,27 @@ def fetch(job):
 def prepare(assets, days):
     for asset in assets:
         use(asset)
+        manifest = read(MANIFEST) if MANIFEST.exists() else {}
+        jobs = [(d, asset, m) for d in days for m in MARKETS if f"{asset} {d} {m}" not in manifest]
+        with ThreadPoolExecutor(5) as pool:  # leaves most of the machine free
+            for job, entry in zip(jobs, pool.map(fetch, jobs)):
+                day, _, market = job
+                manifest[f"{asset} {day} {market}"] = entry
+                save(MANIFEST, manifest)
+                print(asset, day, market, entry.get("rejected") or f"{entry['messages']:,} messages, longest gap {entry['max_gap']} ms",
+                      flush=True)
+
+
+def usable(asset, days):
+    manifest = read(MANIFEST)
+    return [d for d in days if not any("rejected" in manifest[f"{asset} {d} {m}"] for m in MARKETS)]
+
+
+def develop():
+    if (REPORTS / "frozen.json").exists():
+        raise SystemExit("Frozen. Development results may no longer change.")
+    use("BTC")
+    log = []
+    train, validation = (study.load(usable("BTC", dates(s))) for s in ("train", "validation"))
+    models = study.train_both(train, validation, log)
+    volatility = np.concatenate([d.x["spot_ridge"]["volatility_60s"][0][d.usable] for d in train])
