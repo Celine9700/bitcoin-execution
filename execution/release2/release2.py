@@ -161,3 +161,30 @@ def develop():
     train, validation = (study.load(usable("BTC", dates(s))) for s in ("train", "validation"))
     models = study.train_both(train, validation, log)
     volatility = np.concatenate([d.x["spot_ridge"]["volatility_60s"][0][d.usable] for d in train])
+    report = {"trials": log, "models": models, "volatility_limits_bp": np.quantile(volatility, [1 / 3, 2 / 3]).tolist(),
+              "training": model.score(train, models), "validation": model.score(validation, models)}
+    save(REPORTS / "development.json", report)
+    study.show(report["validation"], "Validation, used for selection")
+
+
+def fingerprint():
+    return study.fingerprint() | study.digest([HERE / "release2.py", HERE / "protocol.json"]) | {
+        "release2/" + k: v for k, v in study.digest([HERE / "CMakeLists.txt"]).items()}
+
+
+def freeze():
+    if (REPORTS / "frozen.json").exists():
+        raise SystemExit("Already frozen.")
+    development = read(REPORTS / "development.json")
+    save(REPORTS / "frozen.json", {
+        "frozen_utc": datetime.now(UTC).isoformat(timespec="seconds"), "files": fingerprint(),
+        "development_data": {k: v["sha256"] for k, v in read(MANIFEST).items()},
+        "volatility_limits_bp": development["volatility_limits_bp"], "models": development["models"]})
+
+
+def frozen():
+    if not (REPORTS / "frozen.json").exists():
+        raise SystemExit("Freeze first.")
+    lock = read(REPORTS / "frozen.json")
+    now = fingerprint() | {k: v["sha256"] for k, v in read(MANIFEST).items()}
+    changed = [k for k, v in (lock["files"] | lock["development_data"]).items() if now.get(k) != v]
