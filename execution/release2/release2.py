@@ -215,3 +215,30 @@ def estimate(values, block=3):
 def holm(ps):
     order, out, worst = np.argsort(ps), [0.0] * len(ps), 0.0
     for rank, i in enumerate(order):
+        worst = max(worst, min(1.0, (len(ps) - rank) * ps[i]))
+        out[i] = worst
+    return out
+
+
+def verdict(e, hurdle=PROTOCOL["primary"]["useful_saving_bp"]):
+    return "useful" if e["low_bp"] > hurdle else "not useful" if e["high_bp"] < hurdle else "inconclusive"
+
+
+def daily(report, worse, better):
+    """Saving of `better` over `worse` on each day."""
+    return [r["mean_cost_bp"][worse] - r["mean_cost_bp"][better] for r in report["days"].values()]
+
+
+def test():
+    lock = frozen()
+    if (REPORTS / "test.json").exists():
+        raise SystemExit("The test days were already opened. They are evaluated once.")
+    out, family = {"opened_utc": datetime.now(UTC).isoformat(timespec="seconds")}, []
+    for asset in PROTOCOL["assets"]:
+        days = usable(asset, dates("test"))
+        use(asset)
+        report = model.score(study.load(days), lock["models"])
+        out[asset] = {"excluded_days": sorted(set(dates("test")) - set(days)), "score": report,
+                      "futures": estimate(daily(report, *PAIR)), "spot_model": estimate(daily(report, "immediate", "spot_ridge"))}
+    primary = out["BTC"]["futures"]
+    out["verdict"] = verdict(primary)
