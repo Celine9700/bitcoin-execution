@@ -242,3 +242,28 @@ def test():
                       "futures": estimate(daily(report, *PAIR)), "spot_model": estimate(daily(report, "immediate", "spot_ridge"))}
     primary = out["BTC"]["futures"]
     out["verdict"] = verdict(primary)
+    out["other_block_days"] = {b: estimate(daily(out["BTC"]["score"], *PAIR), b) for b in PROTOCOL["block_days_sensitivity"]}
+    family = [out["BTC"]["spot_model"], out["ETH"]["futures"], out["ETH"]["spot_model"]]
+    for e, p in zip(family, holm([e["p"] for e in family])):
+        e["p_holm"] = p
+    save(REPORTS / "test.json", out)
+    show(out)
+
+
+def show(out):
+    for asset in PROTOCOL["assets"]:
+        study.show({**out[asset]["score"], "days": {}}, asset)
+        for name in ("futures", "spot_model"):
+            e = out[asset][name]
+            print(f"  {name:10} {e['mean_bp']:+.4f} bp, 95% {e['low_bp']:+.4f} to {e['high_bp']:+.4f}, "
+                  f"{e['days_above_zero']} of {e['days']} days, p {e.get('p_holm', e['p']):.4f}")
+    print("Futures data on BTC:", out["verdict"])
+
+
+def by_volatility(asset, lock):
+    """Mean saving from futures data in calm, middle and wild minutes. Decisions weigh equally."""
+    use(asset)
+    models = {m["policy"]: m for m in lock["models"]}
+    saving, group = [], []
+    for d in study.load(usable(asset, dates("test"))):
+        (a, fa), (b, fb) = (model.outcome(d, p, models[p]) for p in PAIR)
