@@ -267,3 +267,29 @@ def by_volatility(asset, lock):
     saving, group = [], []
     for d in study.load(usable(asset, dates("test"))):
         (a, fa), (b, fb) = (model.outcome(d, p, models[p]) for p in PAIR)
+        rows = d.scorable & ((fa == 1) & (fb == 1)).all(axis=0)
+        saving.append((a - b).mean(axis=0)[rows])
+        group.append(np.searchsorted(lock["volatility_limits_bp"], d.x["spot_ridge"]["volatility_60s"][0][rows]))
+    saving, group = np.concatenate(saving), np.concatenate(group)
+    return [{"group": name, "decisions": int((group == i).sum()), "saving_bp": float(saving[group == i].mean())}
+            for i, name in enumerate(("calm", "middle", "wild"))]
+
+
+def placebo_day(day, before):
+    """Futures data from the day before, trading at once when that day's spot price was broken or old.
+
+    Release 1 checked only the futures side of the borrowed day, not the spot price it is compared with.
+    """
+    d, delay = study.load([day], swap_day=before)[0], data.T["spot_feed_delay"]
+    shift = int((np.datetime64(day) - np.datetime64(before)) / np.timedelta64(1, "ms"))
+    then = d.t - shift
+    spot = model.pick(data.load(before, "SPOT")[0][delay], then)
+    d.fallback |= (spot["valid"] == 0) | (then - delay - spot["source_ts"] > model.MAX_AGE)
+    return d
+
+
+def refit(job):
+    """Fit and score with other delays, or with futures data from the day before."""
+    use("BTC")
+    splits = [usable("BTC", dates(s)) for s in ("train", "validation", "test")]
+    if job == "placebo":
