@@ -293,3 +293,28 @@ def refit(job):
     use("BTC")
     splits = [usable("BTC", dates(s)) for s in ("train", "validation", "test")]
     if job == "placebo":
+        before = lambda d: (datetime.fromisoformat(d) - timedelta(1)).date().isoformat()
+        build = lambda days: [placebo_day(d, before(d)) for d in days if before(d) in days]
+    else:
+        build = lambda days: study.load(days, spot_delay=job[0], swap_delay=job[1])
+    fitted = study.train_both(build(splits[0]), build(splits[1]), [])
+    e = estimate(daily(model.score(build(splits[2]), fitted), *PAIR))
+    return e if job == "placebo" else {"spot_delay_ms": job[0], "swap_delay_ms": job[1], **e}
+
+
+def secondary():
+    lock = frozen()
+    if not (REPORTS / "test.json").exists():
+        raise SystemExit("Open the test days first.")
+    out = {"volatility": {a: by_volatility(a, lock) for a in PROTOCOL["assets"]}}
+    jobs = ["placebo"] + [(a, b) for a in data.FEED_DELAYS for b in data.FEED_DELAYS]
+    with ProcessPoolExecutor(4) as pool:
+        out["placebo"], *out["delay_grid"] = pool.map(refit, jobs)
+    save(REPORTS / "secondary.json", out)
+
+
+if __name__ == "__main__":
+    args = sys.argv[1:]
+    if args == ["prepare", "dev"]:
+        prepare(["BTC"], dates("train") + dates("validation"))
+    elif args == ["prepare", "test"]:
