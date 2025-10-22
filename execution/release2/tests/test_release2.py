@@ -41,3 +41,30 @@ def book(asset, day, seed=1, minutes=1440, step=20_000, lead=2):
         out[market] = b"\n".join(json.dumps(
             {"instId": names[market.lower()], "action": "snapshot", "ts": str(start + i * step + 3), "asks": side(i, 0, 1),
              "bids": side(i, 1, -1)}, separators=(",", ":")).encode() for i in range(n))
+    return out
+
+
+def archive(content, name="book.data"):
+    raw = io.BytesIO()
+    with tarfile.open(fileobj=raw, mode="w:gz") as tar:
+        info = tarfile.TarInfo(name)
+        info.size = len(content)
+        tar.addfile(info, io.BytesIO(content))
+    return raw.getvalue()
+
+
+def prepared(asset, step=500):
+    r.use(asset)
+    for i, day in enumerate(DAYS):
+        for market, content in book(asset, day, seed=10 * i, minutes=30, step=step).items():
+            signals, fills, _ = data.run_engine(io.BytesIO(content), r.PROTOCOL["assets"][asset][market.lower()],
+                                                order=data.ORDER if market == "SPOT" else 0)
+            data.save_samples(day, market, False, signals, fills)
+    return study.load(DAYS)
+
+
+def test_eth_in_matched_units_looks_exactly_like_btc():
+    # The same ticks, and sizes counted in orders: every feature and cost must agree.
+    btc = prepared("BTC")
+    models = study.train_both(btc[:1], btc[1:2], [])
+    btc_score = model.score(btc[2:], models)
