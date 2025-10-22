@@ -15,3 +15,29 @@ import data
 import model
 import release2 as r
 import study
+
+DAYS = ["2026-01-05", "2026-01-06", "2026-01-07"]
+
+
+@pytest.fixture(autouse=True)
+def folders(tmp_path, monkeypatch):
+    monkeypatch.setattr(r, "SAMPLES", tmp_path)
+    for name in ("ORDER", "SAMPLES", "engine", "load"):
+        monkeypatch.setattr(data, name, getattr(data, name))
+
+
+def book(asset, day, seed=1, minutes=1440, step=20_000, lead=2):
+    """A whole day of messages. Spot copies futures `lead` messages later. Prices are in ticks."""
+    rng = np.random.default_rng(seed)
+    n, start = minutes * 60_000 // step, int(np.datetime64(day, "ms").astype(int))
+    path = 200_000 + np.cumsum(rng.integers(-30, 31, n + lead))
+    names, digits = r.PROTOCOL["assets"][asset], r.PROTOCOL["assets"][asset]["price_decimals"]
+    unit = r.order_units(asset) / 1e8
+    out = {}
+    for market, mids in (("SPOT", path[:n]), ("SWAP", path[lead:])):
+        sizes = np.random.default_rng(seed + (market == "SWAP")).integers(1, 90, (n, 2, 6))
+        side = lambda i, k, sign: [[f"{(mids[i] + sign * (1 + j)) / 10**digits:.{digits}f}", f"{sizes[i, k, j] * unit:.8f}", "1"]
+                                   for j in range(6)]
+        out[market] = b"\n".join(json.dumps(
+            {"instId": names[market.lower()], "action": "snapshot", "ts": str(start + i * step + 3), "asks": side(i, 0, 1),
+             "bids": side(i, 1, -1)}, separators=(",", ":")).encode() for i in range(n))
