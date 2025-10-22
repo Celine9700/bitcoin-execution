@@ -68,3 +68,31 @@ def test_eth_in_matched_units_looks_exactly_like_btc():
     btc = prepared("BTC")
     models = study.train_both(btc[:1], btc[1:2], [])
     btc_score = model.score(btc[2:], models)
+    eth = prepared("ETH")
+    for a, b in zip(btc, eth):
+        assert len(a.t) > 100
+        for name, values in a.x["spot_swap_ridge"].items():
+            assert np.allclose(values, b.x["spot_swap_ridge"][name], rtol=1e-6, atol=1e-6), name
+    assert model.score(eth[2:], models)["mean_cost_bp"] == pytest.approx(btc_score["mean_cost_bp"], abs=1e-6)
+
+
+def test_btc_engine_refuses_eth_prices():
+    r.use("BTC")
+    line = b'{"instId":"BTC-USDT","action":"snapshot","ts":"1000","asks":[["2000.01","1","1"]],"bids":[["2000.00","1","1"]]}'
+    with pytest.raises(RuntimeError, match="finer"):
+        data.run_engine(io.BytesIO(line), "BTC-USDT")
+
+
+def serve(monkeypatch, bodies):
+    calls = iter(bodies)
+
+    def opened(url, timeout):
+        body, length = next(calls)
+        response = io.BytesIO(body)
+        response.headers = {"Content-Length": str(length)}
+        return response
+    monkeypatch.setattr(r, "urlopen", opened)
+    monkeypatch.setattr(r.time, "sleep", lambda s: None)
+
+
+def test_downloads(monkeypatch):
