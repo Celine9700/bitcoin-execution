@@ -318,3 +318,9 @@ if __name__ == "__main__":
     if args == ["prepare", "dev"]:
         prepare(["BTC"], dates("train") + dates("validation"))
     elif args == ["prepare", "test"]:
+        frozen()
+        prepare(PROTOCOL["assets"], dates("test"))
+    elif len(args) == 1 and args[0] in ("develop", "freeze", "test", "secondary"):
+        globals()[args[0]]()
+    else:
+        raise SystemExit(__doc__)
