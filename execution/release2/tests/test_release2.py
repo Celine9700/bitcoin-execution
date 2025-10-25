@@ -147,3 +147,30 @@ def test_placebo_trades_at_once_when_the_borrowed_spot_price_is_bad(monkeypatch)
 
 def test_bootstrap_interval_covers_about_as_often_as_it_says():
     rng = np.random.default_rng(3)
+    hits = 0
+    for _ in range(300):
+        noise = rng.normal(size=43)
+        e = np.quantile(r.resample(1 + noise[1:] + .5 * noise[:-1], 3, 1000), [.025, .975])
+        hits += e[0] <= 1 <= e[1]
+    assert .85 < hits / 300 < .97
+    assert len(set(r.resample([1, 1, 1, 1], 3))) == 1
+
+
+@pytest.mark.parametrize("values, block", [([float("nan"), 1, 2, 3], 3), ([1, float("inf"), 2], 1), ([], 1),
+                                           ([1, 2], 3), ([1, 2, 3], 0), ([1, 2, 3], 1.5)])
+def test_bootstrap_refuses_what_it_cannot_answer(values, block):
+    with pytest.raises(ValueError):
+        r.estimate(values, block)
+
+
+def test_p_value_holm_and_verdict():
+    rng = np.random.default_rng(1)
+    assert r.estimate(rng.normal(1, .5, 42))["p"] < .001 and r.estimate(rng.normal(0, 1, 42))["p"] > .05
+    assert r.holm([.01, .04, .03]) == pytest.approx([.03, .06, .06])
+    assert [r.verdict({"low_bp": a, "high_bp": b}) for a, b in ((.03, .05), (-.01, .01), (.01, .03))] == [
+        "useful", "not useful", "inconclusive"]
+
+
+def test_dates_do_not_overlap_each_other_or_release_1():
+    groups = [set(r.dates(s)) for s in ("train", "validation", "test")] + [set(study.TRAIN + study.VALIDATION + study.HOLDOUT)]
+    assert [len(g) for g in groups] == [30, 14, 42, 7] and len(set.union(*groups)) == 93
