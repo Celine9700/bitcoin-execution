@@ -121,3 +121,29 @@ def test_a_lost_connection_is_not_the_end_of_a_file(monkeypatch):
             if not block:
                 raise ConnectionResetError("lost")
             return block
+    broken, whole = Drops(good[: len(good) // 2]), io.BytesIO(good)
+    for x in (broken, whole):
+        x.headers = {"Content-Length": str(len(good))}
+    calls = iter([broken, whole])
+    monkeypatch.setattr(r, "urlopen", lambda url, timeout: next(calls))
+    monkeypatch.setattr(r.time, "sleep", lambda s: None)
+    assert r.fetch((DAYS[0], "ETH", "SPOT"))["messages"] == 4320
+
+
+def test_placebo_trades_at_once_when_the_borrowed_spot_price_is_bad(monkeypatch):
+    prepared("BTC")
+    normal, borrowed = r.placebo_day(DAYS[1], DAYS[0]), data.load
+
+    def damaged(day, market, strict=False):
+        signals, fills = borrowed(day, market, strict)
+        if (day, market) == (DAYS[0], "SPOT"):
+            signals[50]["valid"][-3] = 0
+            signals[50]["source_ts"][-5] -= 2000
+        return signals, fills
+    monkeypatch.setattr(data, "load", damaged)
+    changed = r.placebo_day(DAYS[1], DAYS[0]).fallback ^ normal.fallback
+    assert changed.sum() == 2 and not normal.fallback.any()
+
+
+def test_bootstrap_interval_covers_about_as_often_as_it_says():
+    rng = np.random.default_rng(3)
