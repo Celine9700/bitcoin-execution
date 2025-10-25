@@ -96,3 +96,28 @@ def serve(monkeypatch, bodies):
 
 
 def test_downloads(monkeypatch):
+    r.use("ETH")
+    job = DAYS[0], "ETH", "SPOT"
+    good = archive(book("ETH", DAYS[0])["SPOT"]) + gzip.compress(b"")  # bytes after the archive count too
+    # Cut in the middle, then cut only after the last message, where the replay itself sees nothing wrong.
+    serve(monkeypatch, [(good[: len(good) // 2], len(good)), (good[:-5], len(good)), (good, len(good))])
+    entry = r.fetch(job)
+    assert entry["sha256"] == hashlib.sha256(good).hexdigest() and entry["messages"] == 4320
+    assert len(data.load(DAYS[0], "SPOT")[0][50]["t"]) > 17_000
+
+    short, bad = archive(book("ETH", DAYS[0], minutes=60)["SPOT"]), archive(b"garbage")
+    serve(monkeypatch, [(short, len(short)), (bad, len(bad))])
+    assert "cover" in r.fetch(job)["rejected"]
+    assert "layout" in r.fetch(job)["rejected"]
+
+
+def test_a_lost_connection_is_not_the_end_of_a_file(monkeypatch):
+    r.use("ETH")
+    good = archive(book("ETH", DAYS[0])["SPOT"])
+
+    class Drops(io.BytesIO):
+        def read(self, n=-1):
+            block = super().read(min(n, 100_000) if n > 0 else n)
+            if not block:
+                raise ConnectionResetError("lost")
+            return block
