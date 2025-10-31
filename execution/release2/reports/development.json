@@ -176,3 +176,61 @@
   "training": {
     "fee_bp": 1,
     "residual_penalty_bp": null,
+    "days": {
+      "2026-09-01": {
+        "decisions": 17267,
+        "scored": 17267,
+        "fallback": 0,
+        "stale_at_arrival": 0,
+        "mean_cost_bp": {
+          "immediate": 1.0159716721114327,
+          "delayed": 1.0163869772084453,
+          "equal_split": 1.0088765333861234,
+          "spot_ridge": 0.9644100886348799,
+          "spot_swap_ridge": 0.9624066309130225
+        },
+        "incomplete_orders": {
+          "immediate": 0,
+          "delayed": 0,
+          "equal_split": 0,
+          "spot_ridge": 0,
+          "spot_swap_ridge": 0
+        },
+        "share_waiting": {
+          "spot_ridge": 0.4979150981641281,
+          "spot_swap_ridge": 0.4973359587652748
+        },
+        "share_changed_by_swap": 0.09903283720391498
+      },
+      "2026-09-02": {
+        "decisions": 17267,
+        "scored": 17267,
+        "fallback": 0,
+        "stale_at_arrival": 0,
+        "mean_cost_bp": {
+          "immediate": 1.018588164530554,
+          "delayed": 1.0184734506017605,
+          "equal_split": 1.009299212225429,
+          "spot_ridge": 0.9719929618311981,
+          "spot_swap_ridge": 0.9711353825276025
+        },
+        "incomplete_orders": {
+          "immediate": 0,
+          "delayed": 0,
+          "equal_split": 0,
+          "spot_ridge": 0,
+          "spot_swap_ridge": 0
+        },
+        "share_waiting": {
+          "spot_ridge": 0.49695951815602013,
+          "spot_swap_ridge": 0.49522209995946026
+        },
+        "share_changed_by_swap": 0.1089940348641918
+      },
+      "2026-09-03": {
+        "decisions": 17267,
+        "scored": 17267,
+        "fallback": 0,
+        "stale_at_arrival": 0,
+        "mean_cost_bp": {
+          "immediate": 1.0203796691271152,
