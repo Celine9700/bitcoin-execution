@@ -85,3 +85,58 @@
     "BTC 2026-10-16 SPOT": "f2844b44def5c2ab4359187c724d8c7deead90d7c15bdeb6a5380fc6ab147e1c",
     "BTC 2026-10-16 SWAP": "0e49c85ce8f3402e5bb0ecf4c2a7c78cee51b9a56cb769a01d491893d90d362c",
     "BTC 2026-10-17 SPOT": "edbbad4ada9c02485b68fc10592173dd9f1e1a35fabfc18b0850b6e3f06e3927",
+    "BTC 2026-10-17 SWAP": "fdc2094b96f89f6511a3aea2cdc36af51246e8f93e61f065733c865cf495eafd",
+    "BTC 2026-10-18 SPOT": "f35c7e55ca692fc98ca46058c7370bf84e1989ee323d302140858bee190dca1b",
+    "BTC 2026-10-18 SWAP": "c419b8432676b6ba5b725b880e7d4f5a6a648557ebcd6e6551d5d6036752a6fc",
+    "BTC 2026-10-19 SPOT": "c9043d73fb3e792b2755be3650c1ba4c84d83b5cc7f2ef962731609f6c15ee18",
+    "BTC 2026-10-19 SWAP": "c51ceeb9e3ad54b40797e667946cc10d459e8c8dc31f702878ae9ab7ad870a7e",
+    "BTC 2026-10-20 SPOT": "0000491c2ceb664b0331923ac023c94552240b402bc8789840191f33c2ef5b6a",
+    "BTC 2026-10-20 SWAP": "7a1ce41fe0243267e1c3c6b0216eb51ca2250cbf2842818f4170c1b5998fc537",
+    "BTC 2026-10-21 SPOT": "f1ccf09891e394704d8c09ce4e87374af71dfe95bae574e537274fe2dc66fadd",
+    "BTC 2026-10-21 SWAP": "494f580cdcd4949b9efa181e2bc0e8757f11799441f713c43b07d3f77bff81a6",
+    "BTC 2026-10-22 SPOT": "d6a5e81e36309398d5eacae28c81a57795eb13454ea2c482ef59e8ad62b0844b",
+    "BTC 2026-10-22 SWAP": "84cd2ddc90aac56fcd9819fb619dbdfbe598c8743445b691e1f05c72a8d5d493",
+    "BTC 2026-10-23 SPOT": "895c9a04abaa62c40a1cb3a568360004d353902ff1a16d77ea452ac6cd36bd10",
+    "BTC 2026-10-23 SWAP": "7696a8b7b6948932f501c99dcae6c16afe73cca628883cd5c7aae17be1a5a93b",
+    "BTC 2026-10-24 SPOT": "099aaf82349ec9bd7ab10581941ad7cbb354618bc4e35542bf00d9192f601360",
+    "BTC 2026-10-24 SWAP": "441be55b9eee662f4ac4b3ac8793b09654fc5c6f8325d72d229a42903b319372",
+    "BTC 2026-10-25 SPOT": "3107d0260114c8f98e6408ad06e4522855b2cb1269bcdfa642a0b0e0106d1ec6",
+    "BTC 2026-10-25 SWAP": "8debba4f45f05ecda8a7825d05d54ef1635c90331d19c55eca5fecfee271400c"
+  },
+  "volatility_limits_bp": [
+    0.2862654329157109,
+    0.5171658463667665
+  ],
+  "models": [
+    {
+      "policy": "spot_ridge",
+      "penalty": 0.01,
+      "rows": 1035912,
+      "features": [
+        "side",
+        "spread",
+        "volatility_60s",
+        "spot_age",
+        "depth_taken",
+        "depth_joined",
+        "side_x_spot_skew_top",
+        "side_x_spot_skew_5",
+        "side_x_spot_return_100ms",
+        "side_x_spot_return_1s"
+      ],
+      "centre": [
+        0.0,
+        0.012675248105771001,
+        0.46085916817744865,
+        0.04937155086524464,
+        17.773428690554127,
+        17.773428690554162,
+        4.438557859928592e-17,
+        9.479173506921556e-18,
+        2.657902506265386e-19,
+        -3.289154351503415e-19
+      ],
+      "scale": [
+        1.0,
+        0.01330856312308291,
+        0.3713759450242383,
