@@ -2196,3 +2196,183 @@
     "snapshots": 96,
     "first_ts": 1795478400004,
     "last_ts": 1795564799998,
+    "max_gap": 1034,
+    "invalid_books": 0
+  },
+  "ETH 2026-11-25 SPOT": {
+    "sha256": "d0fdd4ebdc8749a15b15133db6f47cee07dfd640a4d40b2651be232390c00898",
+    "bytes": 264210114,
+    "messages": 5824030,
+    "snapshots": 96,
+    "first_ts": 1795564800008,
+    "last_ts": 1795651199990,
+    "max_gap": 1928,
+    "invalid_books": 0
+  },
+  "ETH 2026-11-25 SWAP": {
+    "sha256": "bfa893cd97c3aa11689b3bbaf23821f2e82560e333e5a52d867b32cc8dd2db81",
+    "bytes": 721305722,
+    "messages": 7307568,
+    "snapshots": 96,
+    "first_ts": 1795564800008,
+    "last_ts": 1795651199990,
+    "max_gap": 1828,
+    "invalid_books": 0
+  },
+  "ETH 2026-11-26 SPOT": {
+    "sha256": "82fef33e5a416baf712bf030bd8f9baf913878a4aaf174da86258ffd7df37062",
+    "bytes": 151482467,
+    "messages": 4404999,
+    "snapshots": 96,
+    "first_ts": 1795651200000,
+    "last_ts": 1795737599975,
+    "max_gap": 1450,
+    "invalid_books": 0
+  },
+  "ETH 2026-11-26 SWAP": {
+    "sha256": "d31d3f928c65f2b580f0c6d0416f7526ab7e5a849e6b79a632397adc13e4c93c",
+    "bytes": 404094498,
+    "messages": 6312588,
+    "snapshots": 96,
+    "first_ts": 1795651200000,
+    "last_ts": 1795737599995,
+    "max_gap": 444,
+    "invalid_books": 0
+  },
+  "ETH 2026-11-27 SPOT": {
+    "sha256": "15040f317ea0597e1e8ae6a6a3ba4297d00e38f8bad0cae351c2c640409f8485",
+    "bytes": 198441706,
+    "messages": 4887687,
+    "snapshots": 96,
+    "first_ts": 1795737600005,
+    "last_ts": 1795823999929,
+    "max_gap": 1470,
+    "invalid_books": 0
+  },
+  "ETH 2026-11-27 SWAP": {
+    "sha256": "0ee49566dfdf273cff853f5b9c4874fb2e3e85275779539eec5e205d3c0f39aa",
+    "bytes": 510571599,
+    "messages": 6566019,
+    "snapshots": 96,
+    "first_ts": 1795737600005,
+    "last_ts": 1795823999979,
+    "max_gap": 625,
+    "invalid_books": 0
+  },
+  "ETH 2026-11-28 SPOT": {
+    "sha256": "4451cfa3d442ca9d6c4886015149501baa024dcdd7f02aae1387f2e0a362bebe",
+    "bytes": 107724699,
+    "messages": 3370093,
+    "snapshots": 96,
+    "first_ts": 1795824000009,
+    "last_ts": 1795910399846,
+    "max_gap": 1700,
+    "invalid_books": 0
+  },
+  "ETH 2026-11-28 SWAP": {
+    "sha256": "e3f5a3365d648d14d2779f9d23753c125868d48ea65ac7117e560e23683777e7",
+    "bytes": 271539866,
+    "messages": 5766273,
+    "snapshots": 96,
+    "first_ts": 1795824000009,
+    "last_ts": 1795910399996,
+    "max_gap": 500,
+    "invalid_books": 0
+  },
+  "ETH 2026-11-29 SPOT": {
+    "sha256": "59d1c917fc2dc44f4783be0bcda690492bc0154dd8c109a387a418c2c0de6bcd",
+    "bytes": 140214605,
+    "messages": 3954089,
+    "snapshots": 96,
+    "first_ts": 1795910400006,
+    "last_ts": 1795996799991,
+    "max_gap": 1590,
+    "invalid_books": 0
+  },
+  "ETH 2026-11-29 SWAP": {
+    "sha256": "facf4f9c0a32373853d63d1700e918b2dbe88c1660b3dc66321a12d0cb76856b",
+    "bytes": 368245066,
+    "messages": 6238463,
+    "snapshots": 96,
+    "first_ts": 1795910400006,
+    "last_ts": 1795996799991,
+    "max_gap": 490,
+    "invalid_books": 0
+  },
+  "ETH 2026-11-30 SPOT": {
+    "sha256": "3a24a3e3fb87b9e1874e1140d7d74b6c3f1bd4889075d7939573c1059c9be837",
+    "bytes": 166641779,
+    "messages": 4784268,
+    "snapshots": 96,
+    "first_ts": 1795996800001,
+    "last_ts": 1796083199995,
+    "max_gap": 1180,
+    "invalid_books": 0
+  },
+  "ETH 2026-11-30 SWAP": {
+    "sha256": "ad4db3b153222ed25937a9e46e8bd4a976700c05dbe835916a6dfc8d5ff53d74",
+    "bytes": 498037269,
+    "messages": 6952481,
+    "snapshots": 96,
+    "first_ts": 1795996800001,
+    "last_ts": 1796083199995,
+    "max_gap": 484,
+    "invalid_books": 0
+  },
+  "ETH 2026-12-01 SPOT": {
+    "sha256": "ac7fe67d6de744c093ad7f7880b2f308dbe4d5f528b9344d1fb942f2a7b51bac",
+    "bytes": 181488077,
+    "messages": 5092963,
+    "snapshots": 96,
+    "first_ts": 1796083200005,
+    "last_ts": 1796169599992,
+    "max_gap": 2564,
+    "invalid_books": 0
+  },
+  "ETH 2026-12-01 SWAP": {
+    "sha256": "b00454bc1c50a57d14a4c66df95245efdc69042e693978d250fe02a82da66bc8",
+    "bytes": 509803963,
+    "messages": 7021380,
+    "snapshots": 96,
+    "first_ts": 1796083200005,
+    "last_ts": 1796169599992,
+    "max_gap": 2564,
+    "invalid_books": 0
+  },
+  "ETH 2026-12-02 SPOT": {
+    "sha256": "2a4a25eace23c1449146fb472a415d70e26d0cc713d65d31a5438ee4f3db8572",
+    "bytes": 151781224,
+    "messages": 4617114,
+    "snapshots": 96,
+    "first_ts": 1796169600002,
+    "last_ts": 1796255999996,
+    "max_gap": 1520,
+    "invalid_books": 0
+  },
+  "ETH 2026-12-02 SWAP": {
+    "sha256": "610f4138345729f1940016291ef64a57d143ee6e70bc3393bb3bf122b6d69822",
+    "bytes": 467899174,
+    "messages": 6876546,
+    "snapshots": 96,
+    "first_ts": 1796169600002,
+    "last_ts": 1796255999996,
+    "max_gap": 476,
+    "invalid_books": 0
+  },
+  "ETH 2026-12-03 SPOT": {
+    "sha256": "ac19220ef9d6fca45b4dcd64d53fbcadd47e6eb4df61c611757b762d20ff1ada",
+    "bytes": 337774460,
+    "messages": 6686951,
+    "snapshots": 96,
+    "first_ts": 1796256000006,
+    "last_ts": 1796342399995,
+    "max_gap": 930,
+    "invalid_books": 0
+  },
+  "ETH 2026-12-03 SWAP": {
+    "sha256": "4ae19be11b1a58748c36be7b140244133653ac33df1c9e58974d6f4e9cde49b2",
+    "bytes": 1081979138,
+    "messages": 8107435,
+    "snapshots": 96,
+    "first_ts": 1796256000006,
+    "last_ts": 1796342399995,
