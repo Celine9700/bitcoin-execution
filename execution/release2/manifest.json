@@ -2555,3 +2555,8 @@
     "messages": 5248607,
     "snapshots": 96,
     "first_ts": 1797033600004,
+    "last_ts": 1797119999996,
+    "max_gap": 564,
+    "invalid_books": 0
+  }
+}
