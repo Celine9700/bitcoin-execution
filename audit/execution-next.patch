@@ -1,0 +1,7 @@
+diff --git a/execution/cpp/book.hpp b/execution/cpp/book.hpp
+index 94e673c..79eb54e 100644
+--- a/execution/cpp/book.hpp
++++ b/execution/cpp/book.hpp
+@@ -271,6 +271,8 @@ public:
+             quality_.first_ts = e.ts;
+             const i64 earliest = e.ts - points_.front().offset;
