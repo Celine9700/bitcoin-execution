@@ -5,3 +5,10 @@ index 94e673c..79eb54e 100644
 @@ -271,6 +271,8 @@ public:
              quality_.first_ts = e.ts;
              const i64 earliest = e.ts - points_.front().offset;
+             grid_ = (earliest + config_.stride - 1) / config_.stride * config_.stride;
++            // A strict cutoff tied with the initial snapshot has no visible book.
++            if (config_.strict && grid_ == earliest) grid_ += config_.stride;
+         } else {
+             if (e.ts < quality_.last_ts) throw std::runtime_error("time went backwards");
+             // Only a later message proves that a cutoff is complete.
+diff --git a/execution/data.py b/execution/data.py
