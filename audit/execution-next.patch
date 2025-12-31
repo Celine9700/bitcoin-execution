@@ -12,3 +12,11 @@ index 94e673c..79eb54e 100644
              if (e.ts < quality_.last_ts) throw std::runtime_error("time went backwards");
              // Only a later message proves that a cutoff is complete.
 diff --git a/execution/data.py b/execution/data.py
+index 2e86733..4b07606 100644
+--- a/execution/data.py
++++ b/execution/data.py
+@@ -60,15 +60,18 @@ def run_engine(stream, instrument, order=ORDER, delays=FEED_DELAYS, waits=WAITS,
+     command = [engine(), "sample", instrument, str(order), join(delays), join(waits), *options]
+     # Output goes to a file so that a full pipe can never stall the input side.
+     with tempfile.TemporaryFile() as out, tempfile.TemporaryFile() as err:
++        copy_error = None
