@@ -20,3 +20,10 @@ index 2e86733..4b07606 100644
      # Output goes to a file so that a full pipe can never stall the input side.
      with tempfile.TemporaryFile() as out, tempfile.TemporaryFile() as err:
 +        copy_error = None
+         with subprocess.Popen(command, stdin=subprocess.PIPE, stdout=out, stderr=err) as process:
+             try:
+                 shutil.copyfileobj(stream, process.stdin, 1 << 20)
+                 process.stdin.close()
+-            except (BrokenPipeError, OSError):
+-                pass  # the engine stopped early and its own message says why
++            except OSError as exc:
