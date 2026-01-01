@@ -1,0 +1,131 @@
+diff --git a/execution/cpp/book.hpp b/execution/cpp/book.hpp
+index 94e673c..79eb54e 100644
+--- a/execution/cpp/book.hpp
++++ b/execution/cpp/book.hpp
+@@ -271,6 +271,8 @@ public:
+             quality_.first_ts = e.ts;
+             const i64 earliest = e.ts - points_.front().offset;
+             grid_ = (earliest + config_.stride - 1) / config_.stride * config_.stride;
++            // A strict cutoff tied with the initial snapshot has no visible book.
++            if (config_.strict && grid_ == earliest) grid_ += config_.stride;
+         } else {
+             if (e.ts < quality_.last_ts) throw std::runtime_error("time went backwards");
+             // Only a later message proves that a cutoff is complete.
+diff --git a/execution/data.py b/execution/data.py
+index 2e86733..4b07606 100644
+--- a/execution/data.py
++++ b/execution/data.py
+@@ -60,15 +60,18 @@ def run_engine(stream, instrument, order=ORDER, delays=FEED_DELAYS, waits=WAITS,
+     command = [engine(), "sample", instrument, str(order), join(delays), join(waits), *options]
+     # Output goes to a file so that a full pipe can never stall the input side.
+     with tempfile.TemporaryFile() as out, tempfile.TemporaryFile() as err:
++        copy_error = None
+         with subprocess.Popen(command, stdin=subprocess.PIPE, stdout=out, stderr=err) as process:
+             try:
+                 shutil.copyfileobj(stream, process.stdin, 1 << 20)
+                 process.stdin.close()
+-            except (BrokenPipeError, OSError):
+-                pass  # the engine stopped early and its own message says why
++            except OSError as exc:
++                copy_error = exc  # A clean engine exit can still mean the input was cut short.
+         if process.returncode:
+             err.seek(0)
+-            raise RuntimeError(err.read().decode())
++            raise RuntimeError(err.read().decode()) from copy_error
++        if copy_error is not None:
++            raise copy_error
+         out.seek(0)
+         return parse(out.read().decode("ascii"))
+ 
+diff --git a/execution/model.py b/execution/model.py
+index db5328a..29d6a85 100644
+--- a/execution/model.py
++++ b/execution/model.py
+@@ -75,6 +75,8 @@ class Day:
+         age = lambda q, d, off: t - off - d - q["source_ts"]
+         self.fallback = ((s["valid"] == 0) | (w["valid"] == 0) | (age(s, spot_delay, 0) > MAX_AGE)
+                          | (age(w, swap_delay, shift) > MAX_AGE))
++        if swap_day:
++            self.fallback |= (pair["valid"] == 0) | (age(pair, spot_delay, shift) > MAX_AGE)
+         # A row without a valid spot book has no benchmark price, so it cannot be scored.
+         self.scorable = s["valid"] == 1
+         mid2 = np.where(self.scorable, s["mid2"], 1).astype(float)
+diff --git a/execution/reference.py b/execution/reference.py
+index 0cf4ecc..77d5159 100644
+--- a/execution/reference.py
++++ b/execution/reference.py
+@@ -34,7 +34,8 @@ def sample(lines, order, delays, waits, strict=False):
+     # Index of the last message visible at a cutoff, or -1.
+     visible = (lambda c: bisect_left(times, c) - 1) if strict else (lambda c: bisect_right(times, c) - 1)
+     points = sorted([(-d, "S", d) for d in delays] + [(w, "X", w) for w in waits if order])
+-    grid = math.ceil((times[0] - points[0][0]) / STRIDE) * STRIDE
++    first_visible = times[0] + int(strict)  # the clock has millisecond resolution
++    grid = math.ceil((first_visible - points[0][0]) / STRIDE) * STRIDE
+     cuts = []
+     while True:
+         for offset, kind, value in points:
+diff --git a/execution/tests/test_engine_parity.py b/execution/tests/test_engine_parity.py
+index 6e71ff8..cbc6be0 100644
+--- a/execution/tests/test_engine_parity.py
++++ b/execution/tests/test_engine_parity.py
+@@ -53,6 +53,14 @@ def test_messy_streams_match(seed, strict):
+     assert {r[valid] for r in rows} == {0, 1}, "the test should exercise broken books too"
+ 
+ 
++def test_initial_cutoff_tied_with_snapshot():
++    lines = [message("BTC-USDT", t, "snapshot", [(999, 1)], [(1001, 1)]) for t in (4500, 10100, 80000)]
++    assert compare(lines, False)[0][:3] == (5000, 500, 4500)
++    rows = compare(lines, True)
++    assert rows[0][:3] == (10000, 500, 4500)
++    assert all(source_ts < t - delay for t, delay, source_ts, *_ in rows)
++
++
+ def test_map_book_matches():
+     compare(messy_stream(4), False, "map")
+ 
+@@ -72,6 +80,18 @@ def test_damaged_input_is_rejected(tail):
+         data.run_engine(io.BytesIO(good + tail), "BTC-USDT")
+ 
+ 
++def test_source_read_error_after_complete_line():
++    class FailingStream(io.BytesIO):
++        def read(self, size=-1):
++            if self.tell():
++                raise OSError("source read failed")
++            return super().read(size)
++
++    line = message("BTC-USDT", 1000, "snapshot", [(999, 1)], [(1001, 1)])
++    with pytest.raises(OSError, match="source read failed"):
++        data.run_engine(FailingStream(line), "BTC-USDT")
++
++
+ def test_last_line_needs_no_newline():
+     lines = messy_stream(5)
+     whole, bare = (data.run_engine(io.BytesIO(x), "BTC-USDT") for x in (b"".join(lines), b"".join(lines).rstrip(b"\n")))
+diff --git a/execution/tests/test_study.py b/execution/tests/test_study.py
+index 05e9161..6d530f6 100644
+--- a/execution/tests/test_study.py
++++ b/execution/tests/test_study.py
+@@ -62,6 +62,22 @@ def test_placebo_removes_the_lead(synthetic):
+     assert abs(model.score(days[2:], models)["primary_saving_bp"]) < 0.05
+ 
+ 
++def test_placebo_checks_previous_spot_book(synthetic):
++    synthetic(DAYS[:2], lag_steps=5)
++    prior = data.load(DAYS[0], "SPOT")
++    spot, swap = data.load(DAYS[1], "SPOT"), data.load(DAYS[0], "SWAP")
++
++    def placebo():
++        return model.Day(spot, swap, DAYS[1], swap_day=DAYS[0], spot_at_swap=prior)
++
++    assert not placebo().fallback.any()
++    signals = prior[0][data.T["spot_feed_delay"]]
++    signals["valid"][::2] = 0
++    signals["source_ts"][1::2] -= model.MAX_AGE + 1
++    day = placebo()
++    assert len(day.t) > 200 and day.fallback.all() and not day.usable.any()
++
++
+ def test_the_future_cannot_change_a_decision():
+     lines = market(DAYS[0], 5, 1)
+     cut = 9000
