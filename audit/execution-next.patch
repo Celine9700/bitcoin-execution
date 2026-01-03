@@ -35,3 +35,11 @@ index 2e86733..4b07606 100644
 +        if copy_error is not None:
 +            raise copy_error
          out.seek(0)
+         return parse(out.read().decode("ascii"))
+ 
+diff --git a/execution/model.py b/execution/model.py
+index db5328a..29d6a85 100644
+--- a/execution/model.py
++++ b/execution/model.py
+@@ -75,6 +75,8 @@ class Day:
+         age = lambda q, d, off: t - off - d - q["source_ts"]
