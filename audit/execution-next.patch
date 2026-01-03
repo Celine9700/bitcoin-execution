@@ -27,3 +27,11 @@ index 2e86733..4b07606 100644
 -            except (BrokenPipeError, OSError):
 -                pass  # the engine stopped early and its own message says why
 +            except OSError as exc:
++                copy_error = exc  # A clean engine exit can still mean the input was cut short.
+         if process.returncode:
+             err.seek(0)
+-            raise RuntimeError(err.read().decode())
++            raise RuntimeError(err.read().decode()) from copy_error
++        if copy_error is not None:
++            raise copy_error
+         out.seek(0)
