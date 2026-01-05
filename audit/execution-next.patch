@@ -43,3 +43,11 @@ index db5328a..29d6a85 100644
 +++ b/execution/model.py
 @@ -75,6 +75,8 @@ class Day:
          age = lambda q, d, off: t - off - d - q["source_ts"]
+         self.fallback = ((s["valid"] == 0) | (w["valid"] == 0) | (age(s, spot_delay, 0) > MAX_AGE)
+                          | (age(w, swap_delay, shift) > MAX_AGE))
++        if swap_day:
++            self.fallback |= (pair["valid"] == 0) | (age(pair, spot_delay, shift) > MAX_AGE)
+         # A row without a valid spot book has no benchmark price, so it cannot be scored.
+         self.scorable = s["valid"] == 1
+         mid2 = np.where(self.scorable, s["mid2"], 1).astype(float)
+diff --git a/execution/reference.py b/execution/reference.py
