@@ -51,3 +51,10 @@ index db5328a..29d6a85 100644
          self.scorable = s["valid"] == 1
          mid2 = np.where(self.scorable, s["mid2"], 1).astype(float)
 diff --git a/execution/reference.py b/execution/reference.py
+index 0cf4ecc..77d5159 100644
+--- a/execution/reference.py
++++ b/execution/reference.py
+@@ -34,7 +34,8 @@ def sample(lines, order, delays, waits, strict=False):
+     # Index of the last message visible at a cutoff, or -1.
+     visible = (lambda c: bisect_left(times, c) - 1) if strict else (lambda c: bisect_right(times, c) - 1)
+     points = sorted([(-d, "S", d) for d in delays] + [(w, "X", w) for w in waits if order])
