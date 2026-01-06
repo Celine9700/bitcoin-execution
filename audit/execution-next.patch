@@ -58,3 +58,11 @@ index 0cf4ecc..77d5159 100644
      # Index of the last message visible at a cutoff, or -1.
      visible = (lambda c: bisect_left(times, c) - 1) if strict else (lambda c: bisect_right(times, c) - 1)
      points = sorted([(-d, "S", d) for d in delays] + [(w, "X", w) for w in waits if order])
+-    grid = math.ceil((times[0] - points[0][0]) / STRIDE) * STRIDE
++    first_visible = times[0] + int(strict)  # the clock has millisecond resolution
++    grid = math.ceil((first_visible - points[0][0]) / STRIDE) * STRIDE
+     cuts = []
+     while True:
+         for offset, kind, value in points:
+diff --git a/execution/tests/test_engine_parity.py b/execution/tests/test_engine_parity.py
+index 6e71ff8..cbc6be0 100644
