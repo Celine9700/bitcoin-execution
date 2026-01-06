@@ -66,3 +66,12 @@ index 0cf4ecc..77d5159 100644
          for offset, kind, value in points:
 diff --git a/execution/tests/test_engine_parity.py b/execution/tests/test_engine_parity.py
 index 6e71ff8..cbc6be0 100644
+--- a/execution/tests/test_engine_parity.py
++++ b/execution/tests/test_engine_parity.py
+@@ -53,6 +53,14 @@ def test_messy_streams_match(seed, strict):
+     assert {r[valid] for r in rows} == {0, 1}, "the test should exercise broken books too"
+ 
+ 
++def test_initial_cutoff_tied_with_snapshot():
++    lines = [message("BTC-USDT", t, "snapshot", [(999, 1)], [(1001, 1)]) for t in (4500, 10100, 80000)]
++    assert compare(lines, False)[0][:3] == (5000, 500, 4500)
