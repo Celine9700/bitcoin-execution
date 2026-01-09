@@ -100,3 +100,11 @@ index 6e71ff8..cbc6be0 100644
 +
 +
  def test_last_line_needs_no_newline():
+     lines = messy_stream(5)
+     whole, bare = (data.run_engine(io.BytesIO(x), "BTC-USDT") for x in (b"".join(lines), b"".join(lines).rstrip(b"\n")))
+diff --git a/execution/tests/test_study.py b/execution/tests/test_study.py
+index 05e9161..6d530f6 100644
+--- a/execution/tests/test_study.py
++++ b/execution/tests/test_study.py
+@@ -62,6 +62,22 @@ def test_placebo_removes_the_lead(synthetic):
+     assert abs(model.score(days[2:], models)["primary_saving_bp"]) < 0.05
