@@ -82,3 +82,14 @@ index 6e71ff8..cbc6be0 100644
 +
  def test_map_book_matches():
      compare(messy_stream(4), False, "map")
+ 
+@@ -72,6 +80,18 @@ def test_damaged_input_is_rejected(tail):
+         data.run_engine(io.BytesIO(good + tail), "BTC-USDT")
+ 
+ 
++def test_source_read_error_after_complete_line():
++    class FailingStream(io.BytesIO):
++        def read(self, size=-1):
++            if self.tell():
++                raise OSError("source read failed")
++            return super().read(size)
