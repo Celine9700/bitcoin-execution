@@ -75,3 +75,10 @@ index 6e71ff8..cbc6be0 100644
 +def test_initial_cutoff_tied_with_snapshot():
 +    lines = [message("BTC-USDT", t, "snapshot", [(999, 1)], [(1001, 1)]) for t in (4500, 10100, 80000)]
 +    assert compare(lines, False)[0][:3] == (5000, 500, 4500)
++    rows = compare(lines, True)
++    assert rows[0][:3] == (10000, 500, 4500)
++    assert all(source_ts < t - delay for t, delay, source_ts, *_ in rows)
++
++
+ def test_map_book_matches():
+     compare(messy_stream(4), False, "map")
