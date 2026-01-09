@@ -93,3 +93,10 @@ index 6e71ff8..cbc6be0 100644
 +            if self.tell():
 +                raise OSError("source read failed")
 +            return super().read(size)
++
++    line = message("BTC-USDT", 1000, "snapshot", [(999, 1)], [(1001, 1)])
++    with pytest.raises(OSError, match="source read failed"):
++        data.run_engine(FailingStream(line), "BTC-USDT")
++
++
+ def test_last_line_needs_no_newline():
