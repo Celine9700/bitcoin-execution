@@ -117,3 +117,11 @@ index 05e9161..6d530f6 100644
 +
 +    def placebo():
 +        return model.Day(spot, swap, DAYS[1], swap_day=DAYS[0], spot_at_swap=prior)
++
++    assert not placebo().fallback.any()
++    signals = prior[0][data.T["spot_feed_delay"]]
++    signals["valid"][::2] = 0
++    signals["source_ts"][1::2] -= model.MAX_AGE + 1
++    day = placebo()
++    assert len(day.t) > 200 and day.fallback.all() and not day.usable.any()
++
