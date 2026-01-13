@@ -125,3 +125,7 @@ index 05e9161..6d530f6 100644
 +    day = placebo()
 +    assert len(day.t) > 200 and day.fallback.all() and not day.usable.any()
 +
++
+ def test_the_future_cannot_change_a_decision():
+     lines = market(DAYS[0], 5, 1)
+     cut = 9000
