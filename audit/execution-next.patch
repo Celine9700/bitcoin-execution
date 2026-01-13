@@ -108,3 +108,12 @@ index 05e9161..6d530f6 100644
 +++ b/execution/tests/test_study.py
 @@ -62,6 +62,22 @@ def test_placebo_removes_the_lead(synthetic):
      assert abs(model.score(days[2:], models)["primary_saving_bp"]) < 0.05
+ 
+ 
++def test_placebo_checks_previous_spot_book(synthetic):
++    synthetic(DAYS[:2], lag_steps=5)
++    prior = data.load(DAYS[0], "SPOT")
++    spot, swap = data.load(DAYS[1], "SPOT"), data.load(DAYS[0], "SWAP")
++
++    def placebo():
++        return model.Day(spot, swap, DAYS[1], swap_day=DAYS[0], spot_at_swap=prior)
