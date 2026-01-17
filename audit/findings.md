@@ -15,3 +15,14 @@ After release 1 was locked, a separate review looked for defects in it and in th
 ## Trading simulator and statistics
 
 [Eight checks](session_check.cpp) cover trades that reduce a position, a lost first snapshot, an old snapshot arriving during an outage, a refusal that crosses a second outage and negative delays. Six failed at first. All eight pass now.
+
+[The bootstrap tests](test_bootstrap.py) list every possible resample of short series and compare them with the code. They also compare Holm's correction with testing every combination. A missing day used to produce a tiny p-value. Now it raises an error.
+
+## Run the checks
+
+From the repository root, with Python 3.13, CMake, git and g++:
+
+~~~powershell
+python -m pytest -q audit
+g++ -std=c++20 -O2 -static audit/session_check.cpp -o session_check.exe
+.\session_check.exe
