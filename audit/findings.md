@@ -26,3 +26,4 @@ From the repository root, with Python 3.13, CMake, git and g++:
 python -m pytest -q audit
 g++ -std=c++20 -O2 -static audit/session_check.cpp -o session_check.exe
 .\session_check.exe
+~~~
