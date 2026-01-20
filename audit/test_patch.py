@@ -15,3 +15,14 @@ import sys
 import pytest
 
 ROOT = Path(__file__).resolve().parents[1]
+PATCH = Path(__file__).with_name("execution-next.patch")
+NEW_TESTS = "source_read_error or placebo_checks_previous or initial_cutoff_tied"
+
+
+def run(*command, cwd, **options):
+    return subprocess.run(list(map(str, command)), cwd=cwd, capture_output=True, text=True, timeout=300, **options)
+
+
+def copy(folder, *only):
+    """Copy release 1, apply the patch (or just the named parts of it) and build the engine."""
+    shutil.copytree(ROOT / "execution", folder / "execution",
