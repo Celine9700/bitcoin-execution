@@ -34,3 +34,10 @@ def copy(folder, *only):
             path.write_bytes(path.read_bytes().replace(b"\r\n", b"\n"))
     clean = folder / "next.patch"
     clean.write_bytes(PATCH.read_bytes().replace(b"\r\n", b"\n"))
+    # Without this, git apply finds a repository above the temporary folder and skips every file.
+    env = {**os.environ, "GIT_CEILING_DIRECTORIES": str(folder.parent)}
+    applied = run("git", "apply", *(f"--include={x}" for x in only), clean, cwd=folder, env=env)
+    assert applied.returncode == 0, applied.stderr
+    project = folder / "execution"
+    flags = ["-G", "Ninja", "-DCMAKE_CXX_COMPILER=g++"] if shutil.which("ninja") else []
+    for step in (["-S", ".", "-B", "build", *flags], ["--build", "build", "--target", "engine"]):
