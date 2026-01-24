@@ -26,3 +26,11 @@ def run(*command, cwd, **options):
 def copy(folder, *only):
     """Copy release 1, apply the patch (or just the named parts of it) and build the engine."""
     shutil.copytree(ROOT / "execution", folder / "execution",
+                    ignore=shutil.ignore_patterns("build*", "cache", "live", "release2", "__pycache__", ".pytest_cache"))
+    for name in ("week1-protocol.json", "week1-sources.json"):
+        shutil.copy(ROOT / name, folder)
+    for path in folder.rglob("*"):  # checkouts differ in line endings, the patch uses LF
+        if path.suffix in (".py", ".hpp", ".cpp", ".json", ".txt", ".sql"):
+            path.write_bytes(path.read_bytes().replace(b"\r\n", b"\n"))
+    clean = folder / "next.patch"
+    clean.write_bytes(PATCH.read_bytes().replace(b"\r\n", b"\n"))
