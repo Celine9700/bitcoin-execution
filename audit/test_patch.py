@@ -64,3 +64,11 @@ def test_the_same_tests_catch_the_frozen_code(tmp_path):
 
 
 @pytest.mark.parametrize("study", ["execution", "execution/release2"])
+def test_frozen_files_still_match_their_recorded_hashes(study):
+    locked = json.loads((ROOT / study / "reports" / "frozen.json").read_text(encoding="utf-8"))["files"]
+    places = {"week1-protocol.json": ROOT, "week1-sources.json": ROOT, "book.hpp": ROOT / "execution/cpp",
+              "engine.cpp": ROOT / "execution/cpp", "release2.py": ROOT / "execution/release2",
+              "protocol.json": ROOT / "execution/release2"}
+    for name, expected in locked.items():
+        path = ROOT / "execution" / name if name.startswith("release2/") else places.get(name, ROOT / "execution") / name
+        assert hashlib.sha256(path.read_bytes().replace(b"\r\n", b"\n")).hexdigest() == expected, name
