@@ -41,3 +41,15 @@ def copy(folder, *only):
     project = folder / "execution"
     flags = ["-G", "Ninja", "-DCMAKE_CXX_COMPILER=g++"] if shutil.which("ninja") else []
     for step in (["-S", ".", "-B", "build", *flags], ["--build", "build", "--target", "engine"]):
+        done = run("cmake", *step, cwd=project)
+        assert done.returncode == 0, done.stdout + done.stderr
+    return project
+
+
+def new_tests(project, which):
+    return run(sys.executable, "-B", "-m", "pytest", "-q", "-p", "no:cacheprovider", "-k", which, cwd=project)
+
+
+def test_fixes_pass_in_a_patched_copy(tmp_path):
+    project = copy(tmp_path)
+    done = new_tests(project, NEW_TESTS)
