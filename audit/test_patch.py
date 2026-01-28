@@ -53,3 +53,14 @@ def new_tests(project, which):
 def test_fixes_pass_in_a_patched_copy(tmp_path):
     project = copy(tmp_path)
     done = new_tests(project, NEW_TESTS)
+    assert done.returncode == 0 and "3 passed" in done.stdout, done.stdout
+
+
+def test_the_same_tests_catch_the_frozen_code(tmp_path):
+    # The third new test is left out here because the frozen Python reference never returns on that input.
+    project = copy(tmp_path, "execution/tests/*")
+    done = new_tests(project, "source_read_error or placebo_checks_previous")
+    assert "2 failed" in done.stdout, done.stdout
+
+
+@pytest.mark.parametrize("study", ["execution", "execution/release2"])
