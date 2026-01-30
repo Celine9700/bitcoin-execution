@@ -25,3 +25,11 @@ MAX_AGE = TIMING["maximum_source_age_at_cutoff"]
 WAITS = [TIMING["calculation_and_transit"] + w for w in TIMING["action_wait"]]
 ORDER = 1_000_000  # 0.01 BTC in units of 1e-8
 DELAY = TIMING["spot_feed_delay"]
+DELAYS = [DELAY] + [DELAY + a for a in PROTOCOL["secondary"]["added_age_ms"]]
+KEYS = ["t", "side", "delay"]
+OUTCOMES = ["fallback", "scorable", "cost_now", "cost_later", "cost_split", "filled_now", "filled_later", "filled_split"]
+
+
+def between(first, last):
+    a, b = datetime.fromisoformat(first), datetime.fromisoformat(last)
+    return [(a + timedelta(i)).date().isoformat() for i in range((b - a).days + 1)]
