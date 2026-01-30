@@ -19,3 +19,9 @@ import polars as pl
 HERE = Path(__file__).resolve().parent
 EXECUTION = HERE.parent / "execution"
 PROTOCOL = json.loads((HERE / "protocol.json").read_text(encoding="utf-8"))
+TIMING = json.loads((HERE.parent / "week1-protocol.json").read_text(encoding="utf-8"))["timing_ms"]
+CACHE = HERE / "cache"
+MAX_AGE = TIMING["maximum_source_age_at_cutoff"]
+WAITS = [TIMING["calculation_and_transit"] + w for w in TIMING["action_wait"]]
+ORDER = 1_000_000  # 0.01 BTC in units of 1e-8
+DELAY = TIMING["spot_feed_delay"]
