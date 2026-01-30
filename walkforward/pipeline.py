@@ -5,3 +5,9 @@
 cache/raw/signal/<day>-<market>.parquet   what could be seen, one row per decision time and feed delay
 cache/raw/fill/<day>-<market>.parquet     what an order would have paid, one row per decision time and wait
 cache/inputs/<day>.parquet                one row per decision, side and feed delay, with inputs and outcomes
+"""
+from concurrent.futures import ProcessPoolExecutor
+from datetime import datetime, timedelta
+import json
+from pathlib import Path
+import sys
