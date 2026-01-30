@@ -11,3 +11,11 @@ from datetime import datetime, timedelta
 import json
 from pathlib import Path
 import sys
+
+import duckdb
+import numpy as np
+import polars as pl
+
+HERE = Path(__file__).resolve().parent
+EXECUTION = HERE.parent / "execution"
+PROTOCOL = json.loads((HERE / "protocol.json").read_text(encoding="utf-8"))
