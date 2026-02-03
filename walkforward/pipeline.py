@@ -41,3 +41,10 @@ def sources():
     spans = [("2026-09-01", "2026-09-30", new), ("2026-10-05", "2026-10-11", old),
              ("2026-10-12", "2026-10-25", new), ("2026-11-01", "2026-12-12", new)]
     return {d: folder for a, b, folder in spans for d in between(a, b)}
+
+
+def write(frame, path):
+    path.parent.mkdir(parents=True, exist_ok=True)
+    part = path.with_suffix(".part")
+    frame.write_parquet(part, compression="zstd")
+    part.replace(path)
