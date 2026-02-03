@@ -33,3 +33,11 @@ OUTCOMES = ["fallback", "scorable", "cost_now", "cost_later", "cost_split", "fil
 def between(first, last):
     a, b = datetime.fromisoformat(first), datetime.fromisoformat(last)
     return [(a + timedelta(i)).date().isoformat() for i in range((b - a).days + 1)]
+
+
+def sources():
+    """Sample folder for each day, in date order."""
+    old, new = EXECUTION / "cache" / "samples", EXECUTION / "release2" / "cache" / "samples" / "BTC"
+    spans = [("2026-09-01", "2026-09-30", new), ("2026-10-05", "2026-10-11", old),
+             ("2026-10-12", "2026-10-25", new), ("2026-11-01", "2026-12-12", new)]
+    return {d: folder for a, b, folder in spans for d in between(a, b)}
