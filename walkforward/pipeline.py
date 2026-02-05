@@ -56,3 +56,11 @@ def convert(day, folder, cache):
             for prefix, name in (("S_", "signal"), ("X_", "fill")):
                 columns = {k[2:]: z[k] for k in z.files if k.startswith(prefix)}
                 if len(columns["t"]):  # futures have no fills
+                    frame = pl.DataFrame(columns).select(pl.lit(day).alias("day"), pl.lit(market).alias("market"), pl.all())
+                    write(frame, cache / "raw" / name / f"{day}-{market}.parquet")
+
+
+def one_book(name, delay):
+    """Inputs from one book. Names carry the market, and `sign` flips them for sells later."""
+    past = lambda column: 1e4 * (pl.col("mid2") - pl.col(column)) / pl.col(column)
+    skew = lambda a, b: (pl.col(a) - pl.col(b)) / (pl.col(a) + pl.col(b))
