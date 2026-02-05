@@ -48,3 +48,11 @@ def write(frame, path):
     part = path.with_suffix(".part")
     frame.write_parquet(part, compression="zstd")
     part.replace(path)
+
+
+def convert(day, folder, cache):
+    for market in ("SPOT", "SWAP"):
+        with np.load(folder / f"{day}-{market}.npz") as z:
+            for prefix, name in (("S_", "signal"), ("X_", "fill")):
+                columns = {k[2:]: z[k] for k in z.files if k.startswith(prefix)}
+                if len(columns["t"]):  # futures have no fills
