@@ -64,3 +64,11 @@ def one_book(name, delay):
     """Inputs from one book. Names carry the market, and `sign` flips them for sells later."""
     past = lambda column: 1e4 * (pl.col("mid2") - pl.col(column)) / pl.col(column)
     skew = lambda a, b: (pl.col(a) - pl.col(b)) / (pl.col(a) + pl.col(b))
+    return [skew("bid_qty", "ask_qty").alias(f"side_x_{name}_skew_top"), skew("bid_depth", "ask_depth").alias(f"side_x_{name}_skew_5"),
+            past("mid2_100ms").alias(f"side_x_{name}_return_100ms"), past("mid2_1s").alias(f"side_x_{name}_return_1s"),
+            ((pl.col("t") - delay - pl.col("source_ts")) / 1000).alias(f"{name}_age"),
+            ((pl.col("valid") == 0) | (pl.col("t") - delay - pl.col("source_ts") > MAX_AGE)).alias(f"{name}_broken")]
+
+
+def inputs(day, cache, delays=DELAYS):
+    """Every row uses data from no later than t - delay, apart from the outcome columns."""
