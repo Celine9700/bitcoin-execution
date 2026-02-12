@@ -72,3 +72,9 @@ def one_book(name, delay):
 
 def inputs(day, cache, delays=DELAYS):
     """Every row uses data from no later than t - delay, apart from the outcome columns."""
+    raw = lambda table, market: pl.scan_parquet(cache / "raw" / table / f"{day}-{market}.parquet")
+    fills = raw("fill", "SPOT")
+    paid = fills.filter(pl.col("wait") == WAITS[0]).join(fills.filter(pl.col("wait") == WAITS[1]), on="t", suffix="_later")
+    benchmark = raw("signal", "SPOT").filter(pl.col("delay") == DELAY).select("t", scorable=pl.col("valid") == 1, mid=pl.col("mid2") / 2)
+    parts = []
+    for delay in delays:
