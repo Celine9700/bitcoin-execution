@@ -78,3 +78,9 @@ def inputs(day, cache, delays=DELAYS):
     benchmark = raw("signal", "SPOT").filter(pl.col("delay") == DELAY).select("t", scorable=pl.col("valid") == 1, mid=pl.col("mid2") / 2)
     parts = []
     for delay in delays:
+        seen = lambda market: raw("signal", market).filter((pl.col("delay") == delay) & (pl.col("warm") == 1))
+        spot = seen("SPOT").select(
+            "t", *one_book("spot", delay), "bid_depth", "ask_depth", "mid2", "mid2_1s",
+            spread=1e4 * (pl.col("ask") - pl.col("bid")) / (pl.col("mid2") / 2), volatility_60s="vol_bp")
+        swap = seen("SWAP").select("t", *one_book("swap", delay), swap_mid2="mid2", swap_mid2_1s="mid2_1s")
+        both = spot.join(swap, on="t").join(benchmark, on="t").join(paid, on="t")
