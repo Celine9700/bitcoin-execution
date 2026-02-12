@@ -90,3 +90,8 @@ def inputs(day, cache, delays=DELAYS):
                 price = pl.col(f"{prefix}{side}_notional{suffix}") / filled
                 return pl.when(filled > 0).then(sign * (price - pl.col("mid")) / pl.col("mid") * 1e4).otherwise(0.0), filled / want
             (now, f0), (later, f1) = cost("", "", ORDER), cost("", "_later", ORDER)
+            (half0, h0), (half1, h1) = cost("half_", "", ORDER // 2), cost("half_", "_later", ORDER // 2)
+            gap = lambda a, b: 1e4 * (pl.col(a) - pl.col(b)) / pl.col(b)
+            parts.append(both.select(
+                "t", side=pl.lit(sign), delay=pl.lit(delay), fallback=pl.col("spot_broken") | pl.col("swap_broken"), scorable="scorable",
+                cost_now=now, cost_later=later, cost_split=pl.when(h0 + h1 > 0).then((half0 * h0 + half1 * h1) / (h0 + h1)).otherwise(0.0),
