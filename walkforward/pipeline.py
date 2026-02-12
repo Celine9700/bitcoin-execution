@@ -84,3 +84,9 @@ def inputs(day, cache, delays=DELAYS):
             spread=1e4 * (pl.col("ask") - pl.col("bid")) / (pl.col("mid2") / 2), volatility_60s="vol_bp")
         swap = seen("SWAP").select("t", *one_book("swap", delay), swap_mid2="mid2", swap_mid2_1s="mid2_1s")
         both = spot.join(swap, on="t").join(benchmark, on="t").join(paid, on="t")
+        for sign, side, other, take, stand in ((1.0, "buy", "sell", "ask_depth", "bid_depth"), (-1.0, "sell", "buy", "bid_depth", "ask_depth")):
+            def cost(prefix, suffix, want):
+                filled = pl.col(f"{prefix}{side}_filled{suffix}")
+                price = pl.col(f"{prefix}{side}_notional{suffix}") / filled
+                return pl.when(filled > 0).then(sign * (price - pl.col("mid")) / pl.col("mid") * 1e4).otherwise(0.0), filled / want
+            (now, f0), (later, f1) = cost("", "", ORDER), cost("", "_later", ORDER)
