@@ -111,3 +111,11 @@ def features(frame):
 
 def connect(cache=CACHE):
     db = duckdb.connect()
+    for name in ("signal", "fill"):
+        db.execute(f"CREATE VIEW {name} AS SELECT * FROM read_parquet('{(cache / 'raw' / name).as_posix()}/*.parquet')")
+    db.execute(f"CREATE VIEW inputs AS SELECT * FROM read_parquet('{(cache / 'inputs').as_posix()}/*.parquet', filename = true)")
+    return db
+
+
+MORE_RULES = {
+    "duplicate input": "SELECT filename, t, side, delay FROM inputs GROUP BY ALL HAVING COUNT(*) > 1",
