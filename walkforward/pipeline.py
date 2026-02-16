@@ -101,3 +101,13 @@ def inputs(day, cache, delays=DELAYS):
                 **{f"side_x_{m}_{k}": sign * pl.col(f"side_x_{m}_{k}") for m in ("spot", "swap") for k in ("skew_top", "skew_5", "return_100ms", "return_1s")},
                 swap_age="swap_age", side_x_gap=sign * gap("swap_mid2", "mid2"),
                 side_x_gap_change=sign * (gap("swap_mid2", "mid2") - gap("swap_mid2_1s", "mid2_1s"))))
+    return pl.concat(parts).sort("delay", "side", "t", descending=[False, True, False]).collect()
+
+
+def features(frame):
+    """Input columns, with the side itself first."""
+    return ["side"] + [c for c in frame.columns if c not in KEYS + OUTCOMES]
+
+
+def connect(cache=CACHE):
+    db = duckdb.connect()
