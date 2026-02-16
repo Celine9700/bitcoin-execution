@@ -95,3 +95,9 @@ def inputs(day, cache, delays=DELAYS):
             parts.append(both.select(
                 "t", side=pl.lit(sign), delay=pl.lit(delay), fallback=pl.col("spot_broken") | pl.col("swap_broken"), scorable="scorable",
                 cost_now=now, cost_later=later, cost_split=pl.when(h0 + h1 > 0).then((half0 * h0 + half1 * h1) / (h0 + h1)).otherwise(0.0),
+                filled_now=f0, filled_later=f1, filled_split=(h0 + h1) / 2,
+                spread="spread", volatility_60s="volatility_60s", spot_age="spot_age",
+                depth_taken=pl.col(take).log(), depth_joined=pl.col(stand).log(),
+                **{f"side_x_{m}_{k}": sign * pl.col(f"side_x_{m}_{k}") for m in ("spot", "swap") for k in ("skew_top", "skew_5", "return_100ms", "return_1s")},
+                swap_age="swap_age", side_x_gap=sign * gap("swap_mid2", "mid2"),
+                side_x_gap_change=sign * (gap("swap_mid2", "mid2") - gap("swap_mid2_1s", "mid2_1s"))))
