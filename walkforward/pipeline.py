@@ -119,3 +119,12 @@ def connect(cache=CACHE):
 
 MORE_RULES = {
     "duplicate input": "SELECT filename, t, side, delay FROM inputs GROUP BY ALL HAVING COUNT(*) > 1",
+    "input that is missing or infinite": "SELECT filename, t, side FROM inputs WHERE NOT fallback AND NOT isfinite({all})",
+    "decision outside its own UTC day": "SELECT filename, t FROM inputs WHERE strftime(make_timestamp(t * 1000), '%Y-%m-%d') <> parse_filename(filename, true)",
+    "outcome that runs into the next day": f"SELECT filename, t FROM inputs WHERE (t + {WAITS[1]}) // 86400000 <> t // 86400000",
+    "sides without a partner": "SELECT filename, t, delay FROM inputs GROUP BY ALL HAVING SUM(side) <> 0",
+}
+
+
+def violations(db):
+    """Release 1's rules, unchanged, then the rules for the new tables. Empty lists are a pass."""
