@@ -142,3 +142,10 @@ def prepare(job):
         convert(day, folder, cache)
         frame = inputs(day, cache)
         write(frame.with_columns(pl.selectors.float().exclude("side").cast(pl.Float32)), target)
+    return day
+
+
+def main():
+    jobs = [(d, folder, CACHE) for d, folder in sources().items()]
+    with ProcessPoolExecutor(6) as pool:
+        days = list(pool.map(prepare, jobs))
