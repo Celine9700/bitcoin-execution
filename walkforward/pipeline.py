@@ -136,3 +136,9 @@ def violations(db):
 
 
 def prepare(job):
+    day, folder, cache = job
+    target = cache / "inputs" / f"{day}.parquet"
+    if not target.exists():
+        convert(day, folder, cache)
+        frame = inputs(day, cache)
+        write(frame.with_columns(pl.selectors.float().exclude("side").cast(pl.Float32)), target)
