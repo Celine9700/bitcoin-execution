@@ -128,3 +128,11 @@ MORE_RULES = {
 
 def violations(db):
     """Release 1's rules, unchanged, then the rules for the new tables. Empty lists are a pass."""
+    text = (EXECUTION / "audit.sql").read_text(encoding="utf-8")
+    rules = dict(block.split("\n", 1) for block in text.split("-- name: ")[1:])
+    columns = [r[0] for r in db.execute("DESCRIBE inputs").fetchall() if r[0] not in KEYS + OUTCOMES + ["filename"]]
+    rules |= {k: v.replace("{all}", " + ".join(columns)) for k, v in MORE_RULES.items()}
+    return {name.strip(): db.execute(query).fetchmany(5) for name, query in rules.items()}
+
+
+def prepare(job):
