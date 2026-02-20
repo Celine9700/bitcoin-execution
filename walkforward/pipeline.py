@@ -149,3 +149,9 @@ def main():
     jobs = [(d, folder, CACHE) for d, folder in sources().items()]
     with ProcessPoolExecutor(6) as pool:
         days = list(pool.map(prepare, jobs))
+    db = connect()
+    found = violations(db)
+    for name, rows in found.items():
+        print("FAIL" if rows else "ok  ", name, rows[:1] or "")
+    rows, fallback = db.execute(f"SELECT COUNT(*), AVG(fallback::INT) FROM inputs WHERE delay = {DELAY}").fetchone()
+    print(f"{len(days)} days, {rows:,} orders, {100 * fallback:.3f}% forced to trade at once by old or broken data")
