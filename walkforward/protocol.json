@@ -1,0 +1,7 @@
+{
+  "question": "When models are refitted as time passes, do boosted trees or a neural network choose the moment to trade better than ridge regression?",
+  "status": "Exploratory. Every date below was already used by release 1 or release 2 of the execution study, whose locked results are separate and unchanged. No setting here was chosen from a test week.",
+  "data": "release 1 samples for 5 to 11 October 2026 and release 2 BTC samples for 1 to 30 September, 12 to 25 October and 1 November to 12 December 2026",
+  "orders": "0.01 BTC, one buy and one sell every five seconds, trade now or one second later, 1 bp fee, as in week1-protocol.json",
+  "folds": {"train_days": 28, "validation_days": 7, "test_days": 7, "step_days": 7, "count": 8, "anchor": "the last test week ends on the last day",
+            "days": "counted over available days, so a window may span missing dates"},
