@@ -155,3 +155,11 @@ def main():
         print("FAIL" if rows else "ok  ", name, rows[:1] or "")
     rows, fallback = db.execute(f"SELECT COUNT(*), AVG(fallback::INT) FROM inputs WHERE delay = {DELAY}").fetchone()
     print(f"{len(days)} days, {rows:,} orders, {100 * fallback:.3f}% forced to trade at once by old or broken data")
+    if any(found.values()):
+        raise SystemExit(1)
+
+
+if __name__ == "__main__":
+    if sys.argv[1:]:
+        raise SystemExit(__doc__)
+    main()
