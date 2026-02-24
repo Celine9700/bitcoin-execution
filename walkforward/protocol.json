@@ -5,3 +5,10 @@
   "orders": "0.01 BTC, one buy and one sell every five seconds, trade now or one second later, 1 bp fee, as in week1-protocol.json",
   "folds": {"train_days": 28, "validation_days": 7, "test_days": 7, "step_days": 7, "count": 8, "anchor": "the last test week ends on the last day",
             "days": "counted over available days, so a window may span missing dates"},
+  "models": {
+    "ridge": {"penalty": [0.0001, 0.01, 1.0]},
+    "boosted_trees": {"leaves": [7, 15, 31], "iterations": 200, "learning_rate": 0.05, "min_rows_per_leaf": 500},
+    "neural_network": {"width": [16, 64, 128], "hidden_layers": 2, "epochs": 8, "batch": 4096, "learning_rate": 0.001, "weight_decay": 0.0001}
+  },
+  "inputs": "the 17 spot and futures inputs of release 1, both feeds 50 ms old. Scaling uses training days only",
+  "target": "cost of waiting minus cost of trading now, squared error. Wait when the prediction is below zero",
