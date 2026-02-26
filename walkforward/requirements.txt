@@ -1,0 +1,6 @@
+-r ../execution/requirements.txt
+polars==2.2.0
+duckdb==2.0.1
+scikit-learn==1.10.0
+threadpoolctl==3.8.0
+torch==2.16.0
