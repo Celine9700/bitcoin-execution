@@ -29,3 +29,11 @@ def made(tmp_path_factory):
             signals, fills, _ = data.run_engine(io.BytesIO(b"".join(lines)), data.INSTRUMENTS[name],
                                                 order=data.ORDER if name == "SPOT" else 0)
             data.save_samples(day, name, False, signals, fills)
+        pipeline.prepare((day, data.SAMPLES, folder))
+    return folder
+
+
+@pytest.fixture
+def cache(made, tmp_path):
+    """A private copy, because some tests damage it."""
+    return Path(shutil.copytree(made, tmp_path / "cache"))
