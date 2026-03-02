@@ -22,3 +22,18 @@ def test_polars_inputs_match_release_1(cache):
     for ours, theirs in (("now", "now"), ("later", "later")):
         np.testing.assert_allclose(new.cost[ours], old.cost[theirs], atol=1e-5)
     split, _ = release1.outcome(old, "equal_split")
+    np.testing.assert_allclose(new.cost["split"], split, atol=1e-5)
+    assert np.array_equal(new.fallback, old.fallback)
+
+
+def test_clean_tables_pass_and_planted_faults_are_found(cache):
+    assert not any(pipeline.violations(pipeline.connect(cache)).values())
+    signal = cache / "raw" / "signal" / f"{DAYS[0]}-SPOT.parquet"
+    good = pl.read_parquet(signal)
+    row = pl.int_range(pl.len()) == 40
+    late = good.with_columns(source_ts=pl.when(row).then(pl.col("t") + 1).otherwise("source_ts"))
+    pipeline.write(late, signal)
+    assert pipeline.violations(pipeline.connect(cache))["signal uses data from after its cutoff"]
+    pipeline.write(good.filter(~row), signal)
+    assert pipeline.violations(pipeline.connect(cache))["hole in the decision grid"]
+    pipeline.write(good, signal)
