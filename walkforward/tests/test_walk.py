@@ -51,3 +51,18 @@ def test_folds_only_look_back():
     for f in made:
         assert (len(f["train"]), len(f["validation"]), len(f["test"])) == (28, 7, 7)
         assert max(f["train"]) < min(f["validation"]) and max(f["validation"]) < min(f["test"])
+    tested = [d for f in made for d in f["test"]]
+    assert len(set(tested)) == 56 and tested == days[-56:]
+    with pytest.raises(ValueError):
+        walk.folds(days[:60])
+
+
+@pytest.mark.parametrize("name", walk.FAMILIES)
+def test_the_future_cannot_change_a_decision(cache, name):
+    """Rewrite everything after a moment on the last day. Earlier inputs and decisions must stay identical."""
+    build = walk.FAMILIES[name][0]
+    train = [walk.Day(d, cache=cache) for d in DAYS[:3]]
+    fitted = build(*walk.training(train), SMALL[name])
+    before = walk.Day(DAYS[4], cache=cache)
+    cut = int(before.t[len(before.t) // 2])
+    for market in ("SPOT", "SWAP"):
