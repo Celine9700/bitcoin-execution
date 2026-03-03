@@ -66,3 +66,16 @@ def test_the_future_cannot_change_a_decision(cache, name):
     before = walk.Day(DAYS[4], cache=cache)
     cut = int(before.t[len(before.t) // 2])
     for market in ("SPOT", "SWAP"):
+        path = cache / "raw" / "signal" / f"{DAYS[4]}-{market}.parquet"
+        prices = [c for c in ("bid", "ask", "mid2", "mid2_100ms", "mid2_1s")]
+        frame = pl.read_parquet(path)
+        pipeline.write(frame.with_columns(pl.when(pl.col("t") > cut).then(pl.col(p) * 2 + pl.col("t") % 97).otherwise(pl.col(p)) for p in prices), path)
+    made = pipeline.inputs(DAYS[4], cache)
+    pipeline.write(made, cache / "inputs" / f"{DAYS[4]}.parquet")
+    after = walk.Day(DAYS[4], cache=cache)
+    early = np.tile(before.t <= cut, 2)
+    assert np.allclose(before.x[early], after.x[early], atol=1e-5) and not np.allclose(before.x[~early], after.x[~early])
+    np.testing.assert_allclose(fitted.predict(before.x[early]), fitted.predict(after.x[early]), atol=1e-4)
+    # The same training days give the same model again.
+    again = build(*walk.training(train), SMALL[name])
+    np.testing.assert_allclose(again.predict(before.x), fitted.predict(before.x), atol=1e-6)
