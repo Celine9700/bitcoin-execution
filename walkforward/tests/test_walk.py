@@ -79,3 +79,20 @@ def test_the_future_cannot_change_a_decision(cache, name):
     # The same training days give the same model again.
     again = build(*walk.training(train), SMALL[name])
     np.testing.assert_allclose(again.predict(before.x), fitted.predict(before.x), atol=1e-6)
+
+
+@pytest.mark.parametrize("name", walk.FAMILIES)
+def test_every_model_learns_an_obvious_lead(cache, name):
+    days = [walk.Day(d, cache=cache) for d in DAYS]
+    x, y = walk.training(days[:4])
+    repeat = 40 if name == "neural_network" else 1  # these days are short, and the network needs a normal number of steps
+    fitted = walk.FAMILIES[name][0](np.tile(x, (repeat, 1)), np.tile(y, repeat), SMALL[name])
+    test = days[4]
+    learned = walk.costs(test, "model", walk.decide(fitted, test.x)).mean()
+    assert learned < min(walk.costs(test, p).mean() for p in walk.SIMPLE) - 0.1
+
+
+def test_costs_by_hand():
+    day = object.__new__(walk.Day)
+    day.cost = {"now": np.array([[1., 2., 3.], [4., 5., 6.]]), "later": np.array([[0., 9., 0.], [0., 0., 0.]]), "split": np.full((2, 3), .5)}
+    day.fallback, day.scored = np.array([False, False, True]), np.array([True, False, True])
