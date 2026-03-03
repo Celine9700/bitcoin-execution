@@ -37,3 +37,17 @@ def test_clean_tables_pass_and_planted_faults_are_found(cache):
     pipeline.write(good.filter(~row), signal)
     assert pipeline.violations(pipeline.connect(cache))["hole in the decision grid"]
     pipeline.write(good, signal)
+    made = cache / "inputs" / f"{DAYS[0]}.parquet"
+    frame = pl.read_parquet(made)
+    pipeline.write(pl.concat([frame, frame.head(1)]), made)
+    found = pipeline.violations(pipeline.connect(cache))
+    assert found["duplicate input"] and found["sides without a partner"]
+
+
+def test_folds_only_look_back():
+    days = list(pipeline.sources())
+    made = walk.folds(days)
+    assert len(days) == 93 and days == sorted(days) and len(made) == 8
+    for f in made:
+        assert (len(f["train"]), len(f["validation"]), len(f["test"])) == (28, 7, 7)
+        assert max(f["train"]) < min(f["validation"]) and max(f["validation"]) < min(f["test"])
