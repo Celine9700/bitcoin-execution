@@ -96,3 +96,18 @@ def test_costs_by_hand():
     day = object.__new__(walk.Day)
     day.cost = {"now": np.array([[1., 2., 3.], [4., 5., 6.]]), "later": np.array([[0., 9., 0.], [0., 0., 0.]]), "split": np.full((2, 3), .5)}
     day.fallback, day.scored = np.array([False, False, True]), np.array([True, False, True])
+    waits = np.array([[True, True, True], [False, True, True]])
+    # Column 1 is not scored. Column 2 must trade at once whatever the model says.
+    assert walk.costs(day, "model", waits).tolist() == [[1, 4], [5, 7]]
+    assert walk.costs(day, "delayed").tolist() == [[1, 4], [1, 7]]
+    assert walk.costs(day, "equal_split").tolist() == [[1.5, 4], [1.5, 7]]
+    assert walk.tail([np.arange(100.)]) == 97
+
+
+def test_older_data_keeps_the_price_and_trades_at_once_when_missing(cache):
+    now, then = walk.Day(DAYS[4], cache=cache), walk.Day(DAYS[4], 250, cache)
+    class Always:
+        def predict(self, x):
+            return np.full(len(x), -1.0)
+    assert walk.late_cost(now, then, Always()) == pytest.approx(walk.costs(now, "delayed").mean(), abs=0.05)
+    then.t = then.t + 1
