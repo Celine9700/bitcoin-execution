@@ -111,3 +111,4 @@ def test_older_data_keeps_the_price_and_trades_at_once_when_missing(cache):
             return np.full(len(x), -1.0)
     assert walk.late_cost(now, then, Always()) == pytest.approx(walk.costs(now, "delayed").mean(), abs=0.05)
     then.t = then.t + 1
+    assert walk.late_cost(now, then, Always()) == pytest.approx(walk.costs(now, "immediate").mean())
