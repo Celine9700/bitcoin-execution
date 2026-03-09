@@ -45,3 +45,18 @@ class Day:
         self.day, self.names, n = day, pipeline.features(frame), len(frame) // 2
         if (frame["side"][:n] != 1).any() or not np.array_equal(frame["t"][:n], frame["t"][n:]):
             raise ValueError("Sides are out of order")
+        self.t = frame["t"][:n].to_numpy()
+        self.x = frame.select(self.names).to_numpy().astype(np.float32)
+        two = lambda name: frame[name].to_numpy().reshape(2, n)
+        self.fallback, self.scorable = two("fallback")[0], two("scorable")[0]
+        self.cost = {k: two(f"cost_{k}").astype(float) for k in ("now", "later", "split")}
+        self.filled = {k: two(f"filled_{k}").astype(float) for k in ("now", "later", "split")}
+        full = np.logical_and.reduce([f == 1 for f in self.filled.values()]).all(axis=0)
+        self.scored = full & self.scorable  # the same orders for every policy
+        self.usable = self.scored & ~self.fallback
+
+
+def training(days):
+    keep = [np.tile(d.usable, 2) for d in days]
+    x = np.concatenate([d.x[k] for d, k in zip(days, keep)])
+    y = np.concatenate([(d.cost["later"] - d.cost["now"]).ravel()[k] for d, k in zip(days, keep)])
