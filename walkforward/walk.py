@@ -94,3 +94,15 @@ class Network:
         s, self.torch = MODELS["neural_network"], torch
         self.centre, scale = x.mean(axis=0, dtype=float), x.std(axis=0, dtype=float)
         self.scale = np.where(scale <= 1e-9 * np.maximum(1, np.abs(self.centre)), np.inf, scale)
+        self.level, self.spread = y.mean(), y.std()
+        layers, width = [], x.shape[1]
+        for _ in range(s["hidden_layers"]):
+            layers += [torch.nn.Linear(width, setting), torch.nn.ReLU()]
+            width = setting
+        self.net = torch.nn.Sequential(*layers, torch.nn.Linear(width, 1))
+        z, target = self.scaled(x), torch.from_numpy(((y - self.level) / self.spread).astype(np.float32))
+        optimiser = torch.optim.AdamW(self.net.parameters(), lr=s["learning_rate"], weight_decay=s["weight_decay"])
+        for _ in range(s["epochs"]):
+            for rows in torch.randperm(len(z)).split(s["batch"]):
+                optimiser.zero_grad()
+                ((self.net(z[rows])[:, 0] - target[rows]) ** 2).mean().backward()
