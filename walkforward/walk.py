@@ -60,3 +60,21 @@ def training(days):
     keep = [np.tile(d.usable, 2) for d in days]
     x = np.concatenate([d.x[k] for d, k in zip(days, keep)])
     y = np.concatenate([(d.cost["later"] - d.cost["now"]).ravel()[k] for d, k in zip(days, keep)])
+    return x, y
+
+
+class Ridge:
+    def __init__(self, x, y, setting):
+        x = x.astype(float)
+        self.centre, self.scale, self.level = x.mean(axis=0), x.std(axis=0), y.mean()
+        self.scale[self.scale <= 1e-9 * np.maximum(1, np.abs(self.centre))] = np.inf
+        z = (x - self.centre) / self.scale
+        self.slopes = np.linalg.solve(z.T @ z / len(y) + setting * np.eye(x.shape[1]), z.T @ (y - self.level) / len(y))
+
+    def predict(self, x):
+        return self.level + ((x - self.centre) / self.scale) @ self.slopes
+
+
+class Trees:
+    def __init__(self, x, y, setting):
+        s = MODELS["boosted_trees"]
