@@ -78,3 +78,19 @@ class Ridge:
 class Trees:
     def __init__(self, x, y, setting):
         s = MODELS["boosted_trees"]
+        self.fitted = HistGradientBoostingRegressor(
+            max_iter=s["iterations"], learning_rate=s["learning_rate"], max_leaf_nodes=setting,
+            min_samples_leaf=s["min_rows_per_leaf"], early_stopping=False, random_state=0).fit(x, y)
+
+    def predict(self, x):
+        return self.fitted.predict(x)
+
+
+class Network:
+    def __init__(self, x, y, setting):
+        import torch
+        torch.set_num_threads(THREADS)
+        torch.manual_seed(PROTOCOL["seed"])
+        s, self.torch = MODELS["neural_network"], torch
+        self.centre, scale = x.mean(axis=0, dtype=float), x.std(axis=0, dtype=float)
+        self.scale = np.where(scale <= 1e-9 * np.maximum(1, np.abs(self.centre)), np.inf, scale)
