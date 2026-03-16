@@ -125,3 +125,22 @@ def costs(day, policy, waits=None):
     """Cost in basis points, fee included, of the scored orders under one policy."""
     if policy == "equal_split":
         chosen = np.where(day.fallback, day.cost["now"], day.cost["split"])
+    else:
+        if policy != "model":
+            waits = np.full(day.cost["now"].shape, policy == "delayed")
+        chosen = np.where(waits & ~day.fallback, day.cost["later"], day.cost["now"])
+    return chosen[:, day.scored] + FEE
+
+
+def decide(model, x):
+    return model.predict(x).reshape(2, -1) < 0
+
+
+def tail(values, share=0.05):
+    ordered = np.sort(np.concatenate(values))
+    return float(ordered[-max(1, int(len(ordered) * share)):].mean())
+
+
+def run_fold(job):
+    number, fold = job
+    started = time.time()
