@@ -106,3 +106,22 @@ class Network:
             for rows in torch.randperm(len(z)).split(s["batch"]):
                 optimiser.zero_grad()
                 ((self.net(z[rows])[:, 0] - target[rows]) ** 2).mean().backward()
+                optimiser.step()
+        self.net.eval()
+
+    def scaled(self, x):  # clipped, so that one extreme input cannot dominate
+        return self.torch.from_numpy(np.clip((x - self.centre) / self.scale, -10, 10).astype(np.float32))
+
+    def predict(self, x):
+        with self.torch.inference_mode():
+            return self.net(self.scaled(x))[:, 0].numpy().astype(float) * self.spread + self.level
+
+
+FAMILIES = {"ridge": (Ridge, MODELS["ridge"]["penalty"]), "boosted_trees": (Trees, MODELS["boosted_trees"]["leaves"]),
+            "neural_network": (Network, MODELS["neural_network"]["width"])}
+
+
+def costs(day, policy, waits=None):
+    """Cost in basis points, fee included, of the scored orders under one policy."""
+    if policy == "equal_split":
+        chosen = np.where(day.fallback, day.cost["now"], day.cost["split"])
