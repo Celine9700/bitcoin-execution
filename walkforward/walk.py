@@ -170,3 +170,17 @@ def run_fold(job):
            "settings": {k: v[0] for k, v in chosen.items()}, "share_waiting": share, "scored_orders": int(sum(r.size for r in rows["ridge"])),
            "daily_cost_bp": {p: [float(r.mean()) for r in v] for p, v in rows.items()},
            "daily_worst_5pct_bp": {p: [tail([r.ravel()]) for r in v] for p, v in rows.items()},
+           "worst_5pct_bp": {p: tail([r.ravel() for r in v]) for p, v in rows.items()},
+           "worst_1pct_bp": {p: tail([r.ravel() for r in v], 0.01) for p, v in rows.items()},
+           "daily_cost_with_added_age_bp": late}
+    (REPORTS / "folds").mkdir(parents=True, exist_ok=True)
+    (REPORTS / "folds" / f"{number}.json").write_text(json.dumps(out, indent=1) + "\n", encoding="utf-8")
+    print(f"fold {number}: {fold['test'][0]} to {fold['test'][-1]}, {out['settings']}, "
+          + ", ".join(f"{p} {np.mean(v):.4f}" for p, v in out["daily_cost_bp"].items()) + f", {time.time() - started:.0f} s", flush=True)
+
+
+def late_cost(now, then, model):
+    """Decide from older data, pay today's prices. Times without older data trade at once."""
+    place = np.searchsorted(then.t, now.t)
+    found = (place < len(then.t)) & (then.t[np.minimum(place, len(then.t) - 1)] == now.t)
+    waits = np.zeros((2, len(now.t)), bool)
