@@ -144,3 +144,16 @@ def tail(values, share=0.05):
 def run_fold(job):
     number, fold = job
     started = time.time()
+    x, y = training([Day(d) for d in fold["train"]])
+    validation, test = ([Day(d) for d in fold[k]] for k in ("validation", "test"))
+    trials, chosen = [], {}
+    for name, (build, settings) in FAMILIES.items():
+        best = None
+        for setting in settings:
+            model = build(x, y, setting)
+            cost = float(np.mean([costs(d, "model", decide(model, d.x)).mean() for d in validation]))
+            trials.append({"model": name, "setting": setting, "validation_cost_bp": cost})
+            if best is None or cost < best[0]:
+                best = cost, setting, model
+        chosen[name] = best[1:]
+    rows = {p: [costs(d, p) for d in test] for p in SIMPLE}
