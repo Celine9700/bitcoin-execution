@@ -157,3 +157,16 @@ def run_fold(job):
                 best = cost, setting, model
         chosen[name] = best[1:]
     rows = {p: [costs(d, p) for d in test] for p in SIMPLE}
+    share = {}
+    for name, (_, model) in chosen.items():
+        waits = [decide(model, d.x) for d in test]
+        rows[name] = [costs(d, "model", w) for d, w in zip(test, waits)]
+        share[name] = float(np.mean([(w & ~d.fallback)[:, d.scored].mean() for d, w in zip(test, waits)]))
+    late = {}
+    for age in PROTOCOL["secondary"]["added_age_ms"]:
+        old = [Day(d, pipeline.DELAY + age) for d in fold["test"]]
+        late[age] = {name: [late_cost(now, then, model) for now, then in zip(test, old)] for name, (_, model) in chosen.items()}
+    out = {"fold": number, **fold, "training_orders": len(y), "trials": trials,
+           "settings": {k: v[0] for k, v in chosen.items()}, "share_waiting": share, "scored_orders": int(sum(r.size for r in rows["ridge"])),
+           "daily_cost_bp": {p: [float(r.mean()) for r in v] for p, v in rows.items()},
+           "daily_worst_5pct_bp": {p: [tail([r.ravel()]) for r in v] for p, v in rows.items()},
