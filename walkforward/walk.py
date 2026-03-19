@@ -184,3 +184,20 @@ def late_cost(now, then, model):
     place = np.searchsorted(then.t, now.t)
     found = (place < len(then.t)) & (then.t[np.minimum(place, len(then.t) - 1)] == now.t)
     waits = np.zeros((2, len(now.t)), bool)
+    waits[:, found] = (decide(model, then.x) & ~then.fallback)[:, place[found]]
+    return float(costs(now, "model", waits).mean())
+
+
+def bootstrap():
+    """Release 2's estimator, imported and not copied."""
+    sys.path.insert(0, str(pipeline.EXECUTION / "release2"))
+    import release2
+    return release2.estimate, release2.holm
+
+
+def decision_time():
+    """Time for one decision (a buy and a sell) on one thread, inputs already computed."""
+    import torch
+    from threadpoolctl import threadpool_limits
+    fold = folds(list(pipeline.sources()))[-1]
+    x, y = training([Day(d) for d in fold["train"][-3:]])  # a model of the same size, not the scored one
