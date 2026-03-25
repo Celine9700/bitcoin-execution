@@ -201,3 +201,16 @@ def decision_time():
     from threadpoolctl import threadpool_limits
     fold = folds(list(pipeline.sources()))[-1]
     x, y = training([Day(d) for d in fold["train"][-3:]])  # a model of the same size, not the scored one
+    sample = Day(fold["test"][-1]).x
+    n, out = len(sample) // 2, {}
+    settings = json.loads((REPORTS / "folds" / f"{SPLIT['count']}.json").read_text(encoding="utf-8"))["settings"]
+    for name, (build, _) in FAMILIES.items():
+        model = build(x, y, settings[name])
+        torch.set_num_threads(1)
+        times = []
+        with threadpool_limits(1):
+            for i in range(3500):
+                pair = sample[[i, i + n]]
+                begin = time.perf_counter_ns()
+                model.predict(pair)
+                times.append(time.perf_counter_ns() - begin)
