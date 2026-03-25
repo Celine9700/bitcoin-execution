@@ -214,3 +214,18 @@ def decision_time():
                 begin = time.perf_counter_ns()
                 model.predict(pair)
                 times.append(time.perf_counter_ns() - begin)
+        used = np.array(times[500:]) / 1000  # the first calls warm caches
+        out[name] = {"p50_us": float(np.quantile(used, .5)), "p99_us": float(np.quantile(used, .99))}
+    return {"machine": platform.processor(), "python": platform.python_version(), "calls": 3000, "models": out}
+
+
+def report():
+    estimate, holm = bootstrap()
+    parts = [json.loads((REPORTS / "folds" / f"{i + 1}.json").read_text(encoding="utf-8")) for i in range(SPLIT["count"])]
+    days = [d for p in parts for d in p["test"]]
+    daily = {p: np.concatenate([x["daily_cost_bp"][p] for x in parts]) for p in parts[0]["daily_cost_bp"]}
+    # The worst 5% is measured inside each day, then averaged, so that a wild week cannot fill the whole tail.
+    risk = {p: float(np.mean(np.concatenate([x["daily_worst_5pct_bp"][p] for x in parts]))) for p in daily}
+    pair = lambda worse, better: estimate(daily[worse] - daily[better])
+    primary = {m: pair("ridge", m) for m in ("boosted_trees", "neural_network")}
+    for e, p in zip(primary.values(), holm([e["p"] for e in primary.values()])):
