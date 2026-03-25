@@ -242,3 +242,20 @@ def report():
            "share_waiting": {m: float(np.mean([x["share_waiting"][m] for x in parts])) for m in FAMILIES},
            "saving_over_ridge": primary, "saving_over_immediate": {m: pair("immediate", m) for m in FAMILIES},
            "added_age_ms": extra, "settings_by_fold": [x["settings"] for x in parts],
+           "protocol_sha256": hashlib.sha256((HERE / "protocol.json").read_bytes().replace(b"\r\n", b"\n")).hexdigest(),
+           "decision_time": decision_time()}
+    (REPORTS / "results.json").write_text(json.dumps(out, indent=2) + "\n", encoding="utf-8")
+    print(json.dumps({k: v for k, v in out.items() if k not in ("settings_by_fold",)}, indent=1))
+
+
+def run():
+    jobs = list(enumerate(folds(list(pipeline.sources())), 1))
+    with ProcessPoolExecutor(4) as pool:
+        list(pool.map(run_fold, jobs))
+
+
+if __name__ == "__main__":
+    if sys.argv[1:] in (["run"], ["report"]):
+        globals()[sys.argv[1]]()
+    else:
+        raise SystemExit(__doc__)
