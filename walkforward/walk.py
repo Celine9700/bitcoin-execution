@@ -229,3 +229,16 @@ def report():
     pair = lambda worse, better: estimate(daily[worse] - daily[better])
     primary = {m: pair("ridge", m) for m in ("boosted_trees", "neural_network")}
     for e, p in zip(primary.values(), holm([e["p"] for e in primary.values()])):
+        e["p_holm"] = p
+    extra = {}
+    for age in map(str, PROTOCOL["secondary"]["added_age_ms"]):
+        extra[age] = {m: {"mean_cost_bp": float(np.mean(np.concatenate([x["daily_cost_with_added_age_bp"][age][m] for x in parts]))),
+                          "saving_over_immediate_bp": estimate(daily["immediate"] - np.concatenate([x["daily_cost_with_added_age_bp"][age][m] for x in parts]))}
+                      for m in FAMILIES}
+    out = {"status": PROTOCOL["status"], "test_days": len(days), "first": days[0], "last": days[-1],
+           "scored_orders": sum(x["scored_orders"] for x in parts),
+           "mean_cost_bp": {p: float(v.mean()) for p, v in daily.items()}, "mean_daily_worst_5pct_bp": risk,
+           "worst_day_bp": {p: float(v.max()) for p, v in daily.items()},
+           "share_waiting": {m: float(np.mean([x["share_waiting"][m] for x in parts])) for m in FAMILIES},
+           "saving_over_ridge": primary, "saving_over_immediate": {m: pair("immediate", m) for m in FAMILIES},
+           "added_age_ms": extra, "settings_by_fold": [x["settings"] for x in parts],
