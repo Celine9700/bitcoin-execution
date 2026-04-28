@@ -124,3 +124,128 @@
           "high_bp": 0.04339622228281137,
           "p": 9.999000099990002e-05,
           "days": 56,
+          "days_above_zero": 54
+        }
+      },
+      "boosted_trees": {
+        "mean_cost_bp": 0.987426375386674,
+        "saving_over_immediate_bp": {
+          "mean_bp": 0.039549716197077985,
+          "low_bp": 0.03566290534318959,
+          "high_bp": 0.043543932974523275,
+          "p": 9.999000099990002e-05,
+          "days": 56,
+          "days_above_zero": 56
+        }
+      },
+      "neural_network": {
+        "mean_cost_bp": 0.9875653615997181,
+        "saving_over_immediate_bp": {
+          "mean_bp": 0.03941072998403389,
+          "low_bp": 0.03467917573420271,
+          "high_bp": 0.043754094826209323,
+          "p": 9.999000099990002e-05,
+          "days": 56,
+          "days_above_zero": 56
+        }
+      }
+    },
+    "450": {
+      "ridge": {
+        "mean_cost_bp": 0.9959742772116782,
+        "saving_over_immediate_bp": {
+          "mean_bp": 0.031001814372073822,
+          "low_bp": 0.027978803706942373,
+          "high_bp": 0.03376084927450978,
+          "p": 9.999000099990002e-05,
+          "days": 56,
+          "days_above_zero": 56
+        }
+      },
+      "boosted_trees": {
+        "mean_cost_bp": 0.9964125903491833,
+        "saving_over_immediate_bp": {
+          "mean_bp": 0.03056350123456884,
+          "low_bp": 0.026864306210964126,
+          "high_bp": 0.033740944042654764,
+          "p": 9.999000099990002e-05,
+          "days": 56,
+          "days_above_zero": 56
+        }
+      },
+      "neural_network": {
+        "mean_cost_bp": 0.99635773457081,
+        "saving_over_immediate_bp": {
+          "mean_bp": 0.03061835701294207,
+          "low_bp": 0.02690121962937536,
+          "high_bp": 0.03382387727164441,
+          "p": 9.999000099990002e-05,
+          "days": 56,
+          "days_above_zero": 55
+        }
+      }
+    }
+  },
+  "settings_by_fold": [
+    {
+      "ridge": 0.01,
+      "boosted_trees": 31,
+      "neural_network": 16
+    },
+    {
+      "ridge": 0.01,
+      "boosted_trees": 15,
+      "neural_network": 128
+    },
+    {
+      "ridge": 0.0001,
+      "boosted_trees": 31,
+      "neural_network": 128
+    },
+    {
+      "ridge": 0.01,
+      "boosted_trees": 7,
+      "neural_network": 128
+    },
+    {
+      "ridge": 0.0001,
+      "boosted_trees": 7,
+      "neural_network": 128
+    },
+    {
+      "ridge": 0.01,
+      "boosted_trees": 7,
+      "neural_network": 128
+    },
+    {
+      "ridge": 0.01,
+      "boosted_trees": 7,
+      "neural_network": 128
+    },
+    {
+      "ridge": 0.0001,
+      "boosted_trees": 7,
+      "neural_network": 16
+    }
+  ],
+  "protocol_sha256": "8e3c66a85408663c6c6ac54b673a401856675642e070f8eaf85d45cb0fbe2e86",
+  "decision_time": {
+    "machine": "Intel64 Family 6 Model 186 Stepping 2, GenuineIntel",
+    "python": "3.13.1",
+    "calls": 3000,
+    "models": {
+      "ridge": {
+        "p50_us": 4.6,
+        "p99_us": 8.400999999999977
+      },
+      "boosted_trees": {
+        "p50_us": 1238.85,
+        "p99_us": 4272.588999999995
+      },
+      "neural_network": {
+        "p50_us": 205.7,
+        "p99_us": 804.9139999999996
+      }
+    }
+  }
+}
