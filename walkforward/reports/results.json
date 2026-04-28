@@ -1,0 +1,24 @@
+{
+  "status": "Exploratory. Every date below was already used by release 1 or release 2 of the execution study, whose locked results are separate and unchanged. No setting here was chosen from a test week.",
+  "test_days": 56,
+  "first": "2026-10-12",
+  "last": "2026-12-12",
+  "scored_orders": 1933904,
+  "mean_cost_bp": {
+    "immediate": 1.026976091583752,
+    "delayed": 1.0273502557640923,
+    "equal_split": 1.0214736691738329,
+    "ridge": 0.9741449497721482,
+    "boosted_trees": 0.9751659683956017,
+    "neural_network": 0.9745489817073435
+  },
+  "mean_daily_worst_5pct_bp": {
+    "immediate": 1.8232633392646622,
+    "delayed": 3.669625297447379,
+    "equal_split": 2.503061086358144,
+    "ridge": 2.7372424264970694,
+    "boosted_trees": 2.7371774966050615,
+    "neural_network": 2.682050483279597
+  },
+  "worst_day_bp": {
+    "immediate": 1.1584475819790727,
