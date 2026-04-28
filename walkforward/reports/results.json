@@ -22,3 +22,105 @@
   },
   "worst_day_bp": {
     "immediate": 1.1584475819790727,
+    "delayed": 1.1614764207456885,
+    "equal_split": 1.1371053989465973,
+    "ridge": 1.1442769650420508,
+    "boosted_trees": 1.1299919134713505,
+    "neural_network": 1.137606144774916
+  },
+  "share_waiting": {
+    "ridge": 0.4978116804143329,
+    "boosted_trees": 0.480607103558398,
+    "neural_network": 0.47776001290653514
+  },
+  "saving_over_ridge": {
+    "boosted_trees": {
+      "mean_bp": -0.0010210186234534066,
+      "low_bp": -0.002507399959003964,
+      "high_bp": 0.0002203312466208705,
+      "p": 0.1454854514548545,
+      "days": 56,
+      "days_above_zero": 28,
+      "p_holm": 0.290970902909709
+    },
+    "neural_network": {
+      "mean_bp": -0.00040403193519522796,
+      "low_bp": -0.0015578221731275563,
+      "high_bp": 0.0004074822834091758,
+      "p": 0.43185681431856815,
+      "days": 56,
+      "days_above_zero": 28,
+      "p_holm": 0.43185681431856815
+    }
+  },
+  "saving_over_immediate": {
+    "ridge": {
+      "mean_bp": 0.05283114181160374,
+      "low_bp": 0.047589344008827965,
+      "high_bp": 0.058017976481970004,
+      "p": 9.999000099990002e-05,
+      "days": 56,
+      "days_above_zero": 56
+    },
+    "boosted_trees": {
+      "mean_bp": 0.05181012318815033,
+      "low_bp": 0.046557245412659334,
+      "high_bp": 0.05716680717095668,
+      "p": 9.999000099990002e-05,
+      "days": 56,
+      "days_above_zero": 56
+    },
+    "neural_network": {
+      "mean_bp": 0.052427109876408515,
+      "low_bp": 0.047019139348803855,
+      "high_bp": 0.057720809352094074,
+      "p": 9.999000099990002e-05,
+      "days": 56,
+      "days_above_zero": 56
+    }
+  },
+  "added_age_ms": {
+    "50": {
+      "ridge": {
+        "mean_cost_bp": 0.9798917308873392,
+        "saving_over_immediate_bp": {
+          "mean_bp": 0.047084360696412926,
+          "low_bp": 0.041483901771364,
+          "high_bp": 0.052281936625983086,
+          "p": 9.999000099990002e-05,
+          "days": 56,
+          "days_above_zero": 55
+        }
+      },
+      "boosted_trees": {
+        "mean_cost_bp": 0.9799111325015166,
+        "saving_over_immediate_bp": {
+          "mean_bp": 0.047064959082235513,
+          "low_bp": 0.04187699872447903,
+          "high_bp": 0.0520833321876739,
+          "p": 9.999000099990002e-05,
+          "days": 56,
+          "days_above_zero": 56
+        }
+      },
+      "neural_network": {
+        "mean_cost_bp": 0.9794427793027545,
+        "saving_over_immediate_bp": {
+          "mean_bp": 0.04753331228099763,
+          "low_bp": 0.042518475291324,
+          "high_bp": 0.05240281885757946,
+          "p": 9.999000099990002e-05,
+          "days": 56,
+          "days_above_zero": 56
+        }
+      }
+    },
+    "200": {
+      "ridge": {
+        "mean_cost_bp": 0.9880130292115392,
+        "saving_over_immediate_bp": {
+          "mean_bp": 0.038963062372212844,
+          "low_bp": 0.03399783016972535,
+          "high_bp": 0.04339622228281137,
+          "p": 9.999000099990002e-05,
+          "days": 56,
