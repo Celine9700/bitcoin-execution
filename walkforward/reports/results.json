@@ -1,0 +1,251 @@
+{
+  "status": "Exploratory. Every date below was already used by release 1 or release 2 of the execution study, whose locked results are separate and unchanged. No setting here was chosen from a test week.",
+  "test_days": 56,
+  "first": "2026-10-12",
+  "last": "2026-12-12",
+  "scored_orders": 1933904,
+  "mean_cost_bp": {
+    "immediate": 1.026976091583752,
+    "delayed": 1.0273502557640923,
+    "equal_split": 1.0214736691738329,
+    "ridge": 0.9741449497721482,
+    "boosted_trees": 0.9751659683956017,
+    "neural_network": 0.9745489817073435
+  },
+  "mean_daily_worst_5pct_bp": {
+    "immediate": 1.8232633392646622,
+    "delayed": 3.669625297447379,
+    "equal_split": 2.503061086358144,
+    "ridge": 2.7372424264970694,
+    "boosted_trees": 2.7371774966050615,
+    "neural_network": 2.682050483279597
+  },
+  "worst_day_bp": {
+    "immediate": 1.1584475819790727,
+    "delayed": 1.1614764207456885,
+    "equal_split": 1.1371053989465973,
+    "ridge": 1.1442769650420508,
+    "boosted_trees": 1.1299919134713505,
+    "neural_network": 1.137606144774916
+  },
+  "share_waiting": {
+    "ridge": 0.4978116804143329,
+    "boosted_trees": 0.480607103558398,
+    "neural_network": 0.47776001290653514
+  },
+  "saving_over_ridge": {
+    "boosted_trees": {
+      "mean_bp": -0.0010210186234534066,
+      "low_bp": -0.002507399959003964,
+      "high_bp": 0.0002203312466208705,
+      "p": 0.1454854514548545,
+      "days": 56,
+      "days_above_zero": 28,
+      "p_holm": 0.290970902909709
+    },
+    "neural_network": {
+      "mean_bp": -0.00040403193519522796,
+      "low_bp": -0.0015578221731275563,
+      "high_bp": 0.0004074822834091758,
+      "p": 0.43185681431856815,
+      "days": 56,
+      "days_above_zero": 28,
+      "p_holm": 0.43185681431856815
+    }
+  },
+  "saving_over_immediate": {
+    "ridge": {
+      "mean_bp": 0.05283114181160374,
+      "low_bp": 0.047589344008827965,
+      "high_bp": 0.058017976481970004,
+      "p": 9.999000099990002e-05,
+      "days": 56,
+      "days_above_zero": 56
+    },
+    "boosted_trees": {
+      "mean_bp": 0.05181012318815033,
+      "low_bp": 0.046557245412659334,
+      "high_bp": 0.05716680717095668,
+      "p": 9.999000099990002e-05,
+      "days": 56,
+      "days_above_zero": 56
+    },
+    "neural_network": {
+      "mean_bp": 0.052427109876408515,
+      "low_bp": 0.047019139348803855,
+      "high_bp": 0.057720809352094074,
+      "p": 9.999000099990002e-05,
+      "days": 56,
+      "days_above_zero": 56
+    }
+  },
+  "added_age_ms": {
+    "50": {
+      "ridge": {
+        "mean_cost_bp": 0.9798917308873392,
+        "saving_over_immediate_bp": {
+          "mean_bp": 0.047084360696412926,
+          "low_bp": 0.041483901771364,
+          "high_bp": 0.052281936625983086,
+          "p": 9.999000099990002e-05,
+          "days": 56,
+          "days_above_zero": 55
+        }
+      },
+      "boosted_trees": {
+        "mean_cost_bp": 0.9799111325015166,
+        "saving_over_immediate_bp": {
+          "mean_bp": 0.047064959082235513,
+          "low_bp": 0.04187699872447903,
+          "high_bp": 0.0520833321876739,
+          "p": 9.999000099990002e-05,
+          "days": 56,
+          "days_above_zero": 56
+        }
+      },
+      "neural_network": {
+        "mean_cost_bp": 0.9794427793027545,
+        "saving_over_immediate_bp": {
+          "mean_bp": 0.04753331228099763,
+          "low_bp": 0.042518475291324,
+          "high_bp": 0.05240281885757946,
+          "p": 9.999000099990002e-05,
+          "days": 56,
+          "days_above_zero": 56
+        }
+      }
+    },
+    "200": {
+      "ridge": {
+        "mean_cost_bp": 0.9880130292115392,
+        "saving_over_immediate_bp": {
+          "mean_bp": 0.038963062372212844,
+          "low_bp": 0.03399783016972535,
+          "high_bp": 0.04339622228281137,
+          "p": 9.999000099990002e-05,
+          "days": 56,
+          "days_above_zero": 54
+        }
+      },
+      "boosted_trees": {
+        "mean_cost_bp": 0.987426375386674,
+        "saving_over_immediate_bp": {
+          "mean_bp": 0.039549716197077985,
+          "low_bp": 0.03566290534318959,
+          "high_bp": 0.043543932974523275,
+          "p": 9.999000099990002e-05,
+          "days": 56,
+          "days_above_zero": 56
+        }
+      },
+      "neural_network": {
+        "mean_cost_bp": 0.9875653615997181,
+        "saving_over_immediate_bp": {
+          "mean_bp": 0.03941072998403389,
+          "low_bp": 0.03467917573420271,
+          "high_bp": 0.043754094826209323,
+          "p": 9.999000099990002e-05,
+          "days": 56,
+          "days_above_zero": 56
+        }
+      }
+    },
+    "450": {
+      "ridge": {
+        "mean_cost_bp": 0.9959742772116782,
+        "saving_over_immediate_bp": {
+          "mean_bp": 0.031001814372073822,
+          "low_bp": 0.027978803706942373,
+          "high_bp": 0.03376084927450978,
+          "p": 9.999000099990002e-05,
+          "days": 56,
+          "days_above_zero": 56
+        }
+      },
+      "boosted_trees": {
+        "mean_cost_bp": 0.9964125903491833,
+        "saving_over_immediate_bp": {
+          "mean_bp": 0.03056350123456884,
+          "low_bp": 0.026864306210964126,
+          "high_bp": 0.033740944042654764,
+          "p": 9.999000099990002e-05,
+          "days": 56,
+          "days_above_zero": 56
+        }
+      },
+      "neural_network": {
+        "mean_cost_bp": 0.99635773457081,
+        "saving_over_immediate_bp": {
+          "mean_bp": 0.03061835701294207,
+          "low_bp": 0.02690121962937536,
+          "high_bp": 0.03382387727164441,
+          "p": 9.999000099990002e-05,
+          "days": 56,
+          "days_above_zero": 55
+        }
+      }
+    }
+  },
+  "settings_by_fold": [
+    {
+      "ridge": 0.01,
+      "boosted_trees": 31,
+      "neural_network": 16
+    },
+    {
+      "ridge": 0.01,
+      "boosted_trees": 15,
+      "neural_network": 128
+    },
+    {
+      "ridge": 0.0001,
+      "boosted_trees": 31,
+      "neural_network": 128
+    },
+    {
+      "ridge": 0.01,
+      "boosted_trees": 7,
+      "neural_network": 128
+    },
+    {
+      "ridge": 0.0001,
+      "boosted_trees": 7,
+      "neural_network": 128
+    },
+    {
+      "ridge": 0.01,
+      "boosted_trees": 7,
+      "neural_network": 128
+    },
+    {
+      "ridge": 0.01,
+      "boosted_trees": 7,
+      "neural_network": 128
+    },
+    {
+      "ridge": 0.0001,
+      "boosted_trees": 7,
+      "neural_network": 16
+    }
+  ],
+  "protocol_sha256": "8e3c66a85408663c6c6ac54b673a401856675642e070f8eaf85d45cb0fbe2e86",
+  "decision_time": {
+    "machine": "Intel64 Family 6 Model 186 Stepping 2, GenuineIntel",
+    "python": "3.13.1",
+    "calls": 3000,
+    "models": {
+      "ridge": {
+        "p50_us": 4.6,
+        "p99_us": 8.400999999999977
+      },
+      "boosted_trees": {
+        "p50_us": 1238.85,
+        "p99_us": 4272.588999999995
+      },
+      "neural_network": {
+        "p50_us": 205.7,
+        "p99_us": 804.9139999999996
+      }
+    }
+  }
+}
