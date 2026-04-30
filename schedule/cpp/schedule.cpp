@@ -23,3 +23,29 @@ constexpr i64 kLimitBp = 1, kLastLimitBp = 10, kDay = 86'400'000;
 constexpr i64 kFirst = 300'000, kLast = kDay - 600'000;  // the first and last start within a day
 
 struct Scenario {
+    std::string name;
+    i64 size, delay, limit;
+};
+
+enum Policy { immediate, equal_slices, signal };
+constexpr std::array kPolicies{"immediate", "equal_slices", "signal"};
+
+struct Order {
+    std::size_t scenario;
+    Policy policy;
+    bool buy;
+    i64 start = 0, mid2 = 0, filled = 0, notional = 0;
+    i64 pending = 0, limit = 0;  // the child order on its way
+    i64 children = 0, partial = 0, halted = 0, limited = 0, last_fill = 0;
+    std::map<i64, i64> taken{};  // size this order used at each price
+};
+
+struct Seen {
+    bool ok;
+    i64 bid, ask;
+};
+
+class Simulator {
+public:
+    Simulator(std::vector<Scenario> s, std::unordered_map<i64, std::array<bool, 2>> waits) : scenarios_(std::move(s)), waits_(std::move(waits)) {
+        times_.push_back({-kFeedDelay, true});
