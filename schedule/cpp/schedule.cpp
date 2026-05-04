@@ -49,3 +49,26 @@ class Simulator {
 public:
     Simulator(std::vector<Scenario> s, std::unordered_map<i64, std::array<bool, 2>> waits) : scenarios_(std::move(s)), waits_(std::move(waits)) {
         times_.push_back({-kFeedDelay, true});
+        for (const auto& x : scenarios_)
+            if (std::ranges::find(times_, std::pair{x.delay, false}) == times_.end()) times_.push_back({x.delay, false});
+        std::ranges::sort(times_);
+        for (std::size_t i = 0; i < scenarios_.size(); ++i)
+            for (const Policy p : {immediate, equal_slices, signal})
+                for (const bool buy : {true, false}) orders_.push_back({i, p, buy});
+    }
+
+    void on_event(const Event& e) {
+        if (!started_) {
+            if (!e.snapshot) throw std::runtime_error("stream must start with a snapshot");
+            started_ = true;
+            slot_ = (e.ts + kFeedDelay + kSlot - 1) / kSlot * kSlot;
+        } else {
+            if (e.ts < ts_) throw std::runtime_error("time went backwards");
+            // Only a later message proves that the book at a moment is complete.
+            for (; slot_ + times_[next_].first < e.ts; ++next_ == times_.size() ? (next_ = 0, slot_ += kSlot) : 0) {
+                if (times_[next_].second) decide();
+                else arrive(times_[next_].first);
+            }
+        }
+        book_.apply(e);
+        ts_ = e.ts;
