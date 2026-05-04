@@ -72,3 +72,26 @@ public:
         }
         book_.apply(e);
         ts_ = e.ts;
+        for (Order& o : orders_) {
+            if (o.taken.empty()) continue;
+            if (e.snapshot) o.taken.clear();
+            else for (const auto& x : o.buy ? e.asks : e.bids) o.taken.erase(x.px);
+        }
+    }
+
+private:
+    void decide() {
+        const i64 since = (slot_ % kDay) % (kSlot * kSlots), n = since / kSlot, start = slot_ - since;
+        const Seen seen{book_.valid() && slot_ - kFeedDelay - ts_ <= kMaxAge, book_.valid() ? book_.bids.best().px : 0,
+                        book_.valid() ? book_.asks.best().px : 0};
+        const auto w = waits_.find(slot_);
+        for (Order& o : orders_) {
+            const Scenario& s = scenarios_[o.scenario];
+            if (n == 0) {
+                o = Order{o.scenario, o.policy, o.buy};
+                // An order needs a price to be measured against.
+                if (seen.ok && start % kDay >= kFirst && start % kDay <= kLast) o.start = start, o.mid2 = seen.bid + seen.ask;
+            }
+            if (o.start == 0) continue;
+            i64 slices = kSlices;
+            if (o.policy != immediate) {
