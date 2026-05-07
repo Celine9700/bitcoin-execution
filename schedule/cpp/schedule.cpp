@@ -145,3 +145,27 @@ private:
             return got < o.pending;
         });
         return got;
+    }
+
+    using ll = long long;
+    std::vector<Scenario> scenarios_;
+    std::unordered_map<i64, std::array<bool, 2>> waits_;
+    std::vector<std::pair<i64, bool>> times_;  // offset from the slot, and whether it is the decision
+    std::vector<Order> orders_;
+    Book<FlatSide> book_;
+    std::size_t next_ = 0;
+    i64 slot_ = 0, ts_ = 0;
+    bool started_ = false;
+};
+
+}  // namespace
+
+int main(int argc, char** argv) try {
+#ifdef _WIN32
+    _setmode(_fileno(stdin), _O_BINARY);
+#endif
+    if (argc < 4) throw std::runtime_error("usage: schedule <instrument> <signals file> <name:size:delay:limit>...");
+    std::vector<Scenario> scenarios;
+    for (int i = 3; i < argc; ++i) {
+        std::istringstream in(argv[i]);
+        std::string name, part;
