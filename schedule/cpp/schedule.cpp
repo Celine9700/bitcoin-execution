@@ -119,3 +119,29 @@ private:
         for (Order& o : orders_) {
             if (scenarios_[o.scenario].delay != delay || o.start == 0) continue;
             if (o.pending > 0) {
+                const i64 got = !book_.valid() ? 0 : o.buy ? take(book_.asks, o) : take(book_.bids, o);
+                o.partial += got > 0 && got < o.pending;
+                if (got > 0) o.last_fill = slot_ + delay - o.start;
+                o.filled += got;
+                o.pending = 0;
+            }
+            if (last) {
+                std::printf("%s,%s,%s,%lld,%lld,%lld,%lld,%lld,%lld,%lld,%lld,%lld,%lld\n", scenarios_[o.scenario].name.c_str(), kPolicies[o.policy],
+                            o.buy ? "buy" : "sell", ll(o.start), ll(scenarios_[o.scenario].size), ll(o.mid2), ll(o.filled), ll(o.notional),
+                            ll(o.children), ll(o.partial), ll(o.halted), ll(o.limited), ll(o.last_fill));
+                o.start = 0;
+            }
+        }
+    }
+
+    template <class Side>
+    static i64 take(const Side& side, Order& o) {
+        i64 got = 0;
+        side.visit([&](const Level& x) {
+            if (o.buy ? x.px > o.limit : x.px < o.limit) return false;
+            i64& used = o.taken[x.px];
+            const i64 n = std::min(std::max<i64>(x.qty - used, 0), o.pending - got);
+            used += n, got += n, o.notional += n * x.px;
+            return got < o.pending;
+        });
+        return got;
