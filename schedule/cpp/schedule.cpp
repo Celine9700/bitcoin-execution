@@ -169,3 +169,23 @@ int main(int argc, char** argv) try {
     for (int i = 3; i < argc; ++i) {
         std::istringstream in(argv[i]);
         std::string name, part;
+        std::vector<i64> numbers;
+        std::getline(in, name, ':');
+        while (std::getline(in, part, ':')) numbers.push_back(parse_decimal(part, 0));
+        if (numbers.size() != 3 || numbers[0] < kSlices || numbers[1] >= kSlot - kFeedDelay) throw std::runtime_error("bad scenario " + std::string(argv[i]));
+        scenarios.push_back({name, numbers[0], numbers[1], numbers[2]});
+    }
+    std::ifstream file(argv[2]);
+    if (!file) throw std::runtime_error("cannot read the signals");
+    std::unordered_map<i64, std::array<bool, 2>> waits;
+    for (i64 t, a, b; file >> t >> a >> b;) waits[t] = {a != 0, b != 0};
+    if (!file.eof()) throw std::runtime_error("bad signals line");
+    std::printf("scenario,policy,side,start,size,mid2,filled,notional,children,partial,halted,limited,last_fill_ms\n");
+    Simulator simulator(std::move(scenarios), std::move(waits));
+    LineParser parser(argv[1]);
+    Event event;
+    std::string line;
+    std::ios::sync_with_stdio(false);
+    while (std::getline(std::cin, line)) {
+        parser.parse(line, event);
+        simulator.on_event(event);
