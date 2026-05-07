@@ -95,3 +95,27 @@ private:
             if (o.start == 0) continue;
             i64 slices = kSlices;
             if (o.policy != immediate) {
+                slices = n / 2 + 1;
+                const bool fresh = n % 2 == 0;  // a new slice is due in this slot
+                if (o.policy == signal && fresh && w != waits_.end() && w->second[o.buy ? 0 : 1]) --slices;
+            }
+            const i64 due = slices == kSlices ? s.size : s.size / kSlices * slices;
+            i64 want = due - o.filled;
+            if (want <= 0) continue;
+            if (!seen.ok) {
+                ++o.halted;
+                continue;
+            }
+            if (want > s.limit - o.filled) want = s.limit - o.filled, ++o.limited;
+            if (want <= 0) continue;
+            const i64 touch = o.buy ? seen.ask : seen.bid, room = touch * (n == kSlots - 1 ? kLastLimitBp : kLimitBp) / 10'000;
+            o.pending = want, o.limit = o.buy ? touch + room : touch - room;
+            ++o.children;
+        }
+    }
+
+    void arrive(i64 delay) {
+        const bool last = (slot_ % kDay) / kSlot % kSlots == kSlots - 1;
+        for (Order& o : orders_) {
+            if (scenarios_[o.scenario].delay != delay || o.start == 0) continue;
+            if (o.pending > 0) {
