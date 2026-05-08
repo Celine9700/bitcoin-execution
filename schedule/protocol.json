@@ -1,0 +1,17 @@
+{
+  "question": "For the same five-minute orders, how do trading at once, equal slices and slices timed by a signal compare on cost, completion and bad outcomes?",
+  "status": "Exploratory simulation on a recorded order book. 5 to 11 October 2026 was already used by release 1 for a different question. Release 1's locked results are separate and unchanged.",
+  "data": "OKX BTC-USDT spot order book, the archives and digests recorded in execution/manifest.json",
+  "orders": {"every_seconds": 300, "duration_seconds": 300, "sides": ["buy", "sell"], "first_start": "00:05 UTC", "last_start": "23:50 UTC",
+             "independent": "each order is its own what-if. Buys and sells do not net"},
+  "slot_seconds": 5,
+  "slices": 30,
+  "policies": {
+    "immediate": "the whole size at the first slot, then whatever is missing at each later slot",
+    "equal_slices": "one thirtieth every ten seconds, plus whatever is missing",
+    "signal": "as equal_slices, but a new slice waits one slot (five seconds) when the model predicts that a later price will be better"
+  },
+  "child_order": {"feed_delay_ms": 50, "limit_bp": 1, "last_slot_limit_bp": 10, "type": "takes what is displayed within the limit, the rest is cancelled",
+                  "halt": "no order when the newest data is over 1000 ms old or the book is broken",
+                  "own_impact": "size this order took stays gone until the recording next changes that price"},
+  "fee_bp": 1,

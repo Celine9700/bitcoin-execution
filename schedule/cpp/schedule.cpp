@@ -189,3 +189,9 @@ int main(int argc, char** argv) try {
     while (std::getline(std::cin, line)) {
         parser.parse(line, event);
         simulator.on_event(event);
+    }
+    if (std::cin.bad() || std::fflush(stdout) != 0) throw std::runtime_error("read or write error");
+} catch (const std::exception& e) {
+    std::cerr << "schedule: " << e.what() << '\n';
+    return 1;
+}
