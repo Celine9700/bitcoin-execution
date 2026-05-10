@@ -21,3 +21,29 @@ import polars as pl
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE.parent / "walkforward"))
 import pipeline
+import walk
+
+PROTOCOL = json.loads((HERE / "protocol.json").read_text(encoding="utf-8"))
+CACHE, REPORTS = HERE / "cache", HERE / "reports"
+UNIT = 100_000_000
+SLOT = 1000 * PROTOCOL["slot_seconds"]
+POLICIES = list(PROTOCOL["policies"])
+GROUP = ["scenario", "policy", "side", "start"]
+
+
+def scenario_arguments():
+    return [f"{name}:{round(s['btc'] * UNIT)}:{s['order_delay_ms']}:{round(s['btc'] * s['position_limit'] * UNIT)}"
+            for name, s in PROTOCOL["scenarios"].items()]
+
+
+def program():
+    return next(p for p in (HERE / "build" / "schedule.exe", HERE / "build" / "schedule") if p.exists())
+
+
+def replay(stream, signals, scenarios, instrument="BTC-USDT"):
+    """Feed raw lines to the simulator. A failed read is an error even if the simulator ends cleanly."""
+    with tempfile.TemporaryDirectory() as folder:
+        out, err, file = (Path(folder) / n for n in ("out", "err", "signals"))
+        file.write_text("".join(f"{t} {int(a)} {int(b)}\n" for t, a, b in signals), encoding="ascii")
+        failure = None
+        with out.open("wb") as o, err.open("wb") as e, subprocess.Popen([program(), instrument, file, *scenarios], stdin=subprocess.PIPE, stdout=o, stderr=e) as p:
