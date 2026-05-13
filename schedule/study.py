@@ -71,3 +71,28 @@ def later_price(day, cache=pipeline.CACHE):
 
 
 def training_rows(day):
+    d = walk.Day(day)
+    later = later_price(day)
+    times = pl.DataFrame({"t": d.t})
+    y = np.concatenate([times.join(later[s], on="t", how="left", maintain_order="left")["change"].fill_null(np.nan).to_numpy() for s in ("buy", "sell")])
+    keep = np.isfinite(y) & ~np.tile(d.fallback, 2)
+    return d.x[keep], y[keep]
+
+
+def fit():
+    parts = [training_rows(d) for d in pipeline.between(*PROTOCOL["signal_model"]["train"])]
+    return walk.Ridge(np.concatenate([p[0] for p in parts]), np.concatenate([p[1] for p in parts]), PROTOCOL["signal_model"]["penalty"])
+
+
+def waiting(model, day):
+    d = walk.Day(day)
+    wait = walk.decide(model, d.x) & ~d.fallback
+    return list(zip(d.t.tolist(), wait[0], wait[1]))
+
+
+def simulate(day, model):
+    source = json.loads((HERE.parent / "execution" / "manifest.json").read_text(encoding="utf-8"))[f"{day} SPOT"]
+    path = HERE.parent / "execution" / "cache" / "raw" / source["url"].split("/")[-1]
+    with path.open("rb") as f:
+        if hashlib.file_digest(f, "sha256").hexdigest() != source["sha256"]:
+            raise ValueError(f"{path.name} is not the file release 1 used")
