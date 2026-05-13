@@ -47,3 +47,27 @@ def replay(stream, signals, scenarios, instrument="BTC-USDT"):
         file.write_text("".join(f"{t} {int(a)} {int(b)}\n" for t, a, b in signals), encoding="ascii")
         failure = None
         with out.open("wb") as o, err.open("wb") as e, subprocess.Popen([program(), instrument, file, *scenarios], stdin=subprocess.PIPE, stdout=o, stderr=e) as p:
+            try:
+                shutil.copyfileobj(stream, p.stdin, 1 << 20)
+                p.stdin.close()
+            except OSError as problem:
+                failure = problem
+        if p.returncode:
+            raise RuntimeError(err.read_text()) from failure
+        if failure:
+            raise failure
+        return pl.read_csv(out.read_bytes())
+
+
+def later_price(day, cache=pipeline.CACHE):
+    """Price paid one slot later minus price paid now, in bp of the price now. Buys first, NaN where unknown."""
+    at_once = pl.read_parquet(cache / "raw" / "fill" / f"{day}-SPOT.parquet").filter((pl.col("wait") == pipeline.WAITS[0]) & (pl.col("valid") == 1))
+    out = {}
+    for side, sign in (("buy", 1), ("sell", -1)):
+        price = at_once.filter(pl.col(f"{side}_filled") == pipeline.ORDER).select("t", price=pl.col(f"{side}_notional") / pl.col(f"{side}_filled"))
+        joined = price.join(price.with_columns(t=pl.col("t") - SLOT), on="t", suffix="_later").select("t", change=sign * 1e4 * (pl.col("price_later") / pl.col("price") - 1))
+        out[side] = joined
+    return out
+
+
+def training_rows(day):
