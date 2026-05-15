@@ -96,3 +96,28 @@ def simulate(day, model):
     with path.open("rb") as f:
         if hashlib.file_digest(f, "sha256").hexdigest() != source["sha256"]:
             raise ValueError(f"{path.name} is not the file release 1 used")
+    with tarfile.open(path, "r|gz") as tar:
+        frame = replay(tar.extractfile(tar.next()), waiting(model, day), scenario_arguments())
+    CACHE.mkdir(exist_ok=True)
+    frame.write_csv(CACHE / f"{day}.csv")
+    print(day, len(frame), "simulated orders", flush=True)
+
+
+def run():
+    model = fit()
+    with ThreadPoolExecutor(4) as pool:
+        list(pool.map(lambda d: simulate(d, model), pipeline.between(*PROTOCOL["test"])))
+
+
+def priced(frame):
+    """Cost of each order in bp of the price at its start, with fee and the penalty for what did not fill."""
+    sign = pl.when(pl.col("side") == "buy").then(1.0).otherwise(-1.0)
+    mid, share = pl.col("mid2") / 2, pl.col("filled") / pl.col("size")
+    slip = pl.when(pl.col("filled") > 0).then(sign * (pl.col("notional") / pl.col("filled") / mid - 1) * 1e4).otherwise(0.0)
+    fee = PROTOCOL["fee_bp"] * pl.when(pl.col("filled") > 0).then(pl.col("notional") / pl.col("filled") / mid).otherwise(0.0)
+    return frame.with_columns(share=share, slippage=slip, cost=share * (slip + fee) + (1 - share) * PROTOCOL["unfilled_penalty_bp"])
+
+
+def summary(orders):
+    cost = np.sort(orders["cost"].to_numpy())
+    worst = lambda q: float(cost[-max(1, int(len(cost) * q)):].mean())
