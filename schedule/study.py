@@ -163,3 +163,11 @@ def report():
             print(f"{name:13} {p:13} mean {s['mean_cost_bp']:7.4f}  worst 5% {s['worst_5pct_bp']:7.3f}  worst 1% {s['worst_1pct_bp']:7.3f}  "
                   f"filled {s['filled_share']:.4f}  partial {s['partial_fills_per_order']:.2f}  last fill {s['seconds_to_last_fill']:.0f} s")
         e = out["savings"][name]["signal over equal_slices"]
+        print(f"   signal over equal slices {e['mean_bp']:+.4f} ({e['low_bp']:+.4f} to {e['high_bp']:+.4f}), {e['days_above_zero']} of {len(e['daily_bp'])} days")
+
+
+if __name__ == "__main__":
+    if sys.argv[1:] in (["run"], ["report"]):
+        globals()[sys.argv[1]]()
+    else:
+        raise SystemExit(__doc__)
