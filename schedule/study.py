@@ -121,3 +121,26 @@ def priced(frame):
 def summary(orders):
     cost = np.sort(orders["cost"].to_numpy())
     worst = lambda q: float(cost[-max(1, int(len(cost) * q)):].mean())
+    return {"orders": len(cost), "mean_cost_bp": float(cost.mean()), "sd_bp": float(cost.std()), "p95_bp": float(np.quantile(cost, .95)),
+            "worst_5pct_bp": worst(.05), "worst_1pct_bp": worst(.01), "filled_share": float(orders["share"].mean()),
+            "orders_complete": float((orders["share"] == 1).mean()), "trades_per_order": float(orders["children"].mean()),
+            "partial_fills_per_order": float(orders["partial"].mean()), "halted_per_order": float(orders["halted"].mean()),
+            "limited_per_order": float(orders["limited"].mean()), "seconds_to_last_fill": float(orders["last_fill_ms"].mean() / 1000)}
+
+
+def hourly(orders, better, worse):
+    """Saving of `better` over `worse`, buy and sell averaged first, then by hour."""
+    pairs = orders.group_by("policy", "start").agg(pl.col("cost").mean(), pl.len())
+    if (pairs["len"] != 2).any():
+        raise ValueError("Every start needs one buy and one sell")
+    wide = pairs.pivot(on="policy", index="start", values="cost").drop_nulls()
+    return wide.with_columns(hour=pl.col("start") // 3_600_000, saving=pl.col(worse) - pl.col(better)).group_by("hour").agg(pl.col("saving").mean()).sort("hour")
+
+
+def report():
+    estimate, _ = walk.bootstrap()
+    frame = priced(pl.concat([pl.read_csv(CACHE / f"{d}.csv") for d in pipeline.between(*PROTOCOL["test"])]))
+    if frame.select(GROUP).is_duplicated().any():
+        raise ValueError("Duplicate orders")
+    out = {"status": PROTOCOL["status"], "scenarios": {}, "savings": {}}
+    for name in PROTOCOL["scenarios"]:
