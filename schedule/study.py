@@ -144,3 +144,22 @@ def report():
         raise ValueError("Duplicate orders")
     out = {"status": PROTOCOL["status"], "scenarios": {}, "savings": {}}
     for name in PROTOCOL["scenarios"]:
+        part = frame.filter(pl.col("scenario") == name)
+        if part.group_by("policy").len()["len"].n_unique() != 1:
+            raise ValueError("Policies saw different orders")
+        out["scenarios"][name] = {p: summary(part.filter(pl.col("policy") == p)) for p in POLICIES}
+        out["savings"][name] = {}
+        for better, worse in (("signal", "equal_slices"), ("equal_slices", "immediate"), ("signal", "immediate")):
+            hours = hourly(part, better, worse)
+            e = estimate(hours["saving"].to_numpy(), 24)
+            daily = hours.group_by(day=pl.col("hour") // 24).agg(pl.col("saving").mean()).sort("day")["saving"].to_list()
+            out["savings"][name][f"{better} over {worse}"] = {k: e[k] for k in ("mean_bp", "low_bp", "high_bp", "p")} | {
+                "hours": e["days"], "daily_bp": daily, "days_above_zero": sum(x > 0 for x in daily)}
+    out["protocol_sha256"] = hashlib.sha256((HERE / "protocol.json").read_bytes().replace(b"\r\n", b"\n")).hexdigest()
+    REPORTS.mkdir(exist_ok=True)
+    (REPORTS / "results.json").write_text(json.dumps(out, indent=2) + "\n", encoding="utf-8")
+    for name, policies in out["scenarios"].items():
+        for p, s in policies.items():
+            print(f"{name:13} {p:13} mean {s['mean_cost_bp']:7.4f}  worst 5% {s['worst_5pct_bp']:7.3f}  worst 1% {s['worst_1pct_bp']:7.3f}  "
+                  f"filled {s['filled_share']:.4f}  partial {s['partial_fills_per_order']:.2f}  last fill {s['seconds_to_last_fill']:.0f} s")
+        e = out["savings"][name]["signal over equal_slices"]
