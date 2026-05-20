@@ -14,3 +14,24 @@ def books(lines):
             bids, asks = {}, {}
         changed = {}
         for name, side in (("bids", bids), ("asks", asks)):
+            rows = {round(float(p) * 10): round(float(q) * 10**8) for p, q, _ in m[name]}
+            changed[name] = None if whole else set(rows)  # None means every price is new
+            side.update(rows)
+            for p in [p for p, q in side.items() if q == 0]:
+                del side[p]
+        out.append((int(m["ts"]), dict(bids), dict(asks), changed))
+    return out
+
+
+def order(states, start, policy, buy, size, delay, limit, waits):
+    """One parent order, start to finish. Returns the simulator's columns after `side` and `start`."""
+    def at(t):
+        return max((i for i, s in enumerate(states) if s[0] <= t), default=None)
+    ok = lambda s: bool(s[1] and s[2]) and max(s[1]) < min(s[2])
+    first = states[at(start - 50)]
+    if not ok(first) or start - 50 - first[0] > 1000:
+        return None
+    mid2 = max(first[1]) + min(first[2])
+    filled = notional = children = partial = halted = limited = last_fill = 0
+    used, when = {}, {}  # size used at a price, and the state in which it was used last
+    for n in range(60):
