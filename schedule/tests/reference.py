@@ -35,3 +35,23 @@ def order(states, start, policy, buy, size, delay, limit, waits):
     filled = notional = children = partial = halted = limited = last_fill = 0
     used, when = {}, {}  # size used at a price, and the state in which it was used last
     for n in range(60):
+        t = start + n * SLOT
+        done = 30 if policy == "immediate" else n // 2 + 1
+        if policy == "signal" and n % 2 == 0 and waits.get(t, (0, 0))[0 if buy else 1]:
+            done -= 1
+        want = (size if done == 30 else size // 30 * done) - filled
+        if want <= 0:
+            continue
+        seen = states[at(t - 50)]
+        if not ok(seen) or t - 50 - seen[0] > 1000:
+            halted += 1
+            continue
+        if want > limit - filled:
+            want, limited = limit - filled, limited + 1
+        if want <= 0:
+            continue
+        children += 1
+        touch = min(seen[2]) if buy else max(seen[1])
+        room = touch * (10 if n == 59 else 1) // 10000
+        worst = touch + room if buy else touch - room
+        now = at(t + delay)
