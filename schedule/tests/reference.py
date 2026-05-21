@@ -55,3 +55,21 @@ def order(states, start, policy, buy, size, delay, limit, waits):
         room = touch * (10 if n == 59 else 1) // 10000
         worst = touch + room if buy else touch - room
         now = at(t + delay)
+        _, bids, asks, _ = states[now]
+        got = 0
+        if ok(states[now]):
+            for p in sorted(asks) if buy else sorted(bids, reverse=True):
+                if (p > worst if buy else p < worst) or got == want:
+                    break
+                since = states[when.get(p, now) + 1:now + 1]
+                key = "asks" if buy else "bids"
+                if any(s[3][key] is None or p in s[3][key] for s in since):
+                    used[p] = 0
+                x = min(max((asks if buy else bids)[p] - used.get(p, 0), 0), want - got)
+                used[p], when[p] = used.get(p, 0) + x, now
+                got, notional = got + x, notional + x * p
+        partial += 0 < got < want
+        if got:
+            last_fill = t + delay - start
+        filled += got
+    return size, mid2, filled, notional, children, partial, halted, limited, last_fill
