@@ -52,3 +52,26 @@ def messy(seed):
             lines.append(message(t, "snapshot", levels(-1), levels(1)))
             last = mid
         else:  # change a few prices near the last snapshot, sometimes to zero, sometimes across the other side
+            side = [(last + 1 + 7 * rng.randrange(12), rng.randint(0, 3) * 10**6) for _ in range(2)]
+            under = [(last - 1 - 7 * rng.randrange(12), rng.randint(0, 3) * 10**6) for _ in range(2)]
+            if rng.random() < .03:
+                under.append((last + 30, 10**6))
+            lines.append(message(t, "update", list(dict(under).items()), list(dict(side).items())))
+        t += rng.choice([40, 200, 350, 900]) if rng.random() > .02 else 7000
+    return lines
+
+
+@pytest.mark.parametrize("seed", [1, 2, 3])
+def test_cpp_matches_the_python_version(seed):
+    lines, rng = messy(seed), random.Random(seed)
+    scenarios = {"a": (150_000_000, 50, 150_000_000), "b": (600_000_000, 250, 300_000_000)}
+    signals = [(t, rng.random() < .5, rng.random() < .5) for t in range(0, 1_000_000, 5000) if rng.random() < .9]
+    frame = run(lines, [f"{k}:{':'.join(map(str, v))}" for k, v in scenarios.items()], signals)
+    states, waits = reference.books(lines), {t: (a, b) for t, a, b in signals}
+    assert len(frame) >= 12 and frame["partial"].sum() > 10 and frame["halted"].sum() > 0 and frame["limited"].sum() > 0
+    for row in frame.iter_rows():
+        scenario, policy, side, start, *rest = row
+        assert tuple(rest) == reference.order(states, start, policy, side == "buy", *scenarios[scenario], waits), row[:4]
+
+
+def test_quiet_market_by_hand():
