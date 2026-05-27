@@ -75,3 +75,26 @@ def test_cpp_matches_the_python_version(seed):
 
 
 def test_quiet_market_by_hand():
+    frame = run(flat(), ["x:30000000:50:30000000"], [(START, True, False)])
+    buy = lambda p: one(frame, policy=p, side="buy", start=START)
+    # 0.3 BTC against 0.1 displayed at each of five prices, all within one basis point (99 ticks).
+    assert (buy("immediate")["children"], buy("immediate")["notional"]) == (1, 10**7 * (999_010 + 999_020 + 999_030))
+    slices = buy("equal_slices")
+    assert (slices["children"], slices["partial"], slices["last_fill_ms"]) == (30, 0, 290_050) and slices["notional"] == 3 * 10**7 * 999_010
+    # The signal delays the first buy by one slot and leaves the sell alone.
+    assert buy("signal")["notional"] == slices["notional"] and buy("signal")["children"] == 30
+    priced = study.priced(frame)
+    half_spread = 1e4 * 5 / 999_005
+    assert one(priced, policy="equal_slices", side="sell", start=START)["cost"] == pytest.approx(half_spread + 1 - half_spread / 1e4)
+
+
+def test_position_limit_and_shortfall():
+    frame = study.priced(run(flat(), ["x:30000000:50:24000000"]))
+    for row in frame.filter(pl.col("start") == START).iter_rows(named=True):
+        assert row["share"] == pytest.approx(0.8) and row["limited"] > 0
+        assert row["cost"] == pytest.approx(0.8 * (row["slippage"] + 1) + 0.2 * 10, abs=1e-3)
+
+
+def test_displayed_size_is_used_once():
+    # One snapshot, then updates far from the best price. Only 0.5 BTC is ever for sale.
+    lines = [flat(1)[0]] + [message(t, "update", [(900_000, t)], []) for t in range(500, 700_000, 500)]
