@@ -98,3 +98,29 @@ def test_position_limit_and_shortfall():
 def test_displayed_size_is_used_once():
     # One snapshot, then updates far from the best price. Only 0.5 BTC is ever for sale.
     lines = [flat(1)[0]] + [message(t, "update", [(900_000, t)], []) for t in range(500, 700_000, 500)]
+    row = one(run(lines, ["x:90000000:50:90000000"]), policy="immediate", side="buy", start=START)
+    assert row["filled"] == 5 * 10**7 and row["partial"] == 1 and row["children"] == 60
+
+
+def test_no_trade_on_old_data():
+    lines = [x for i, x in enumerate(flat()) if not 330_000 <= 500 * i < 400_000]
+    row = one(run(lines, ["x:30000000:50:30000000"]), policy="equal_slices", side="buy", start=START)
+    # Nothing is due at 335 s, because the slice of 330 s went through on data that was still fresh.
+    assert row["halted"] == 13 and row["filled"] == row["size"]
+
+
+def test_later_data_cannot_change_a_finished_order():
+    lines = messy(4)
+    cut = next(i for i, x in enumerate(lines) if int(json.loads(x)["ts"]) > 610_000)
+    scenario = ["x:30000000:50:30000000"]
+    whole = run(lines, scenario).filter(pl.col("start") == START)
+    changed = run(lines[:cut] + [message(620_000 + 100 * i, "snapshot", [(1, 1)], [(2, 1)]) for i in range(3)], scenario).filter(pl.col("start") == START)
+    assert whole.equals(changed) and len(whole) == 6
+
+
+def test_bad_input_is_an_error():
+    for arguments in (["x:30000000:50"], ["x:10:50:10"], ["x:30000000:4990:30000000"]):
+        with pytest.raises(RuntimeError, match="bad scenario"):
+            run(flat(2000), arguments)
+    with pytest.raises(RuntimeError, match="layout"):
+        run([*flat(2000), b"garbage\n"], ["x:30000000:50:30000000"])
