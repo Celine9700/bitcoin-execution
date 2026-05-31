@@ -50,3 +50,16 @@ cmake -S . -B build -DCMAKE_CXX_COMPILER=g++ -G Ninja
 cmake --build build
 python -m pytest -q
 ~~~
+
+The full run also needs the [Parquet inputs](../walkforward/README.md#run-it) and the seven raw archives from OKX, which aren't in the repository.
+
+~~~powershell
+python study.py run
+python study.py report
+~~~
+
+## Limits
+
+- Seven days. The interval rests on few independent stretches, so treat it as a rough guide.
+- Nobody reacts to my orders. That flatters the 10 BTC case most.
+- Every slice takes the price on offer. I didn't test resting orders, which can't be judged without knowing the queue.

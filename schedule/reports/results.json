@@ -1,0 +1,10 @@
+{
+  "status": "Exploratory simulation on a recorded order book. 5 to 11 October 2026 was already used by release 1 for a different question. Release 1's locked results are separate and unchanged.",
+  "scenarios": {
+    "base": {
+      "immediate": {
+        "orders": 4004,
+        "mean_cost_bp": 1.2033788637956642,
+        "sd_bp": 0.46196576851084015,
+        "p95_bp": 1.8349597135520987,
+        "worst_5pct_bp": 2.573591349268196,
