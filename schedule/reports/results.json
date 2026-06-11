@@ -108,3 +108,23 @@
         "trades_per_order": 1.286963036963037,
         "partial_fills_per_order": 0.25774225774225773,
         "halted_per_order": 0.0,
+        "limited_per_order": 0.0,
+        "seconds_to_last_fill": 1.6848151848151849
+      },
+      "equal_slices": {
+        "orders": 4004,
+        "mean_cost_bp": 1.0229178381413404,
+        "sd_bp": 5.320606712062629,
+        "p95_bp": 9.126086210502073,
+        "worst_5pct_bp": 13.411345564574514,
+        "worst_1pct_bp": 22.405668930592206,
+        "filled_share": 1.0,
+        "orders_complete": 1.0,
+        "trades_per_order": 30.47827172827173,
+        "partial_fills_per_order": 0.18506493506493507,
+        "halted_per_order": 0.017982017982017984,
+        "limited_per_order": 0.0,
+        "seconds_to_last_fill": 290.3174325674326
+      },
+      "signal": {
+        "orders": 4004,
