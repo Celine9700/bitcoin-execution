@@ -228,3 +228,24 @@
         "worst_5pct_bp": 11.786325172191042,
         "worst_1pct_bp": 18.198528050668784,
         "filled_share": 0.7999999999999996,
+        "orders_complete": 0.0,
+        "trades_per_order": 25.212537462537462,
+        "partial_fills_per_order": 0.17007992007992007,
+        "halted_per_order": 0.028971028971028972,
+        "limited_per_order": 11.50124875124875,
+        "seconds_to_last_fill": 242.5162837162837
+      }
+    }
+  },
+  "savings": {
+    "base": {
+      "signal over equal_slices": {
+        "mean_bp": 0.0859937282410283,
+        "low_bp": 0.06343125050985386,
+        "high_bp": 0.1062809197470597,
+        "p": 9.999000099990002e-05,
+        "hours": 168,
+        "daily_bp": [
+          0.10309398111597838,
+          0.09271294594966334,
+          0.09290190277112324,
