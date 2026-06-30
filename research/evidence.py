@@ -18,3 +18,25 @@ SOURCES = Path(__file__).with_name("sources.json")
 TOPICS = ("execution", "methods")
 STOP = set("a an and are as at be by can do does for from how in is it of on or the to what with".split())
 ALIASES = {"perp": "perpetual", "perps": "perpetual", "btc": "bitcoin",
+           "costs": "cost", "fees": "fee", "bounds": "bound", "markouts": "markout"}
+
+
+def tokens(text):
+    words = re.findall(r"\w+", text.casefold().replace("re-entry", "reentry"))
+    return [ALIASES.get(word, word) for word in words if word not in STOP]
+
+
+def search(query, *, topic=None, limit=5):
+    """Return matching sources in descending BM25 order, breaking ties by citation ID."""
+    if topic is not None and topic not in TOPICS:
+        raise ValueError("unknown topic")
+    if limit < 1:
+        raise ValueError("limit must be positive")
+    terms = sorted(set(tokens(query)))
+    if not terms:
+        return []
+
+    papers = json.loads(SOURCES.read_text(encoding="utf-8"))
+    fields = ("id", "title", "authors", "year", "venue", "evidence", "application", "limitation")
+    docs = []
+    for paper in papers:
