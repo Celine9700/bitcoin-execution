@@ -40,3 +40,20 @@ def search(query, *, topic=None, limit=5):
     fields = ("id", "title", "authors", "year", "venue", "evidence", "application", "limitation")
     docs = []
     for paper in papers:
+        parts = [str(paper[key]) for key in fields] + paper["topics"]
+        docs.append(Counter(tokens(" ".join(parts))))
+    # Estimate document frequencies across all papers so filtering keeps scores comparable.
+    df = Counter(term for doc in docs for term in doc)
+    n = len(docs)
+    average = sum(doc.total() for doc in docs) / n
+    k1, b = 1.2, 0.75
+    hits = []
+    for paper, doc in zip(papers, docs):
+        if topic and topic not in paper["topics"]:
+            continue
+        norm = k1 * (1 - b + b * doc.total() / average)
+        score = sum(math.log1p((n - df[t] + 0.5) / (df[t] + 0.5))
+                    * doc[t] * (k1 + 1) / (doc[t] + norm) for t in terms if t in doc)
+        if score:
+            hits.append({**paper, "score": score})
+    return sorted(hits, key=lambda p: (-p["score"], p["id"]))[:limit]
