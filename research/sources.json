@@ -1,0 +1,22 @@
+[
+  {
+    "id": "alexander-discovery",
+    "topics": [
+      "execution"
+    ],
+    "title": "Price discovery in Bitcoin: The impact of unregulated markets",
+    "authors": "Carol Alexander and Daniel F. Heck",
+    "year": 2020,
+    "venue": "Journal of Financial Stability 50, 100776",
+    "url": "https://doi.org/10.1016/j.jfs.2020.100776",
+    "location": "Abstract",
+    "evidence": "In a minute-level study of BTC spot and derivatives markets, perpetual swaps and futures on Huobi, OKEx and BitMEX are prominent sources of price discovery.",
+    "limitation": "Minute-level leadership leaves open whether a subsecond lead survives a particular feed delay or changes the execution cost of a required order.",
+    "application": "Treat the perpetual lead as a hypothesis. Compare paired spot-only and spot-plus-perpetual actions at the same latency and order size."
+  },
+  {
+    "id": "albers-cross",
+    "topics": [
+      "execution"
+    ],
+    "title": "Fragmentation, Price Formation and Cross-Impact in Bitcoin Markets",
