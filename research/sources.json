@@ -20,3 +20,23 @@
       "execution"
     ],
     "title": "Fragmentation, Price Formation and Cross-Impact in Bitcoin Markets",
+    "authors": "Jakob Albers, Mihai Cucuringu, Sam Howison and Alexander Y. Shestopaloff",
+    "year": 2021,
+    "venue": "Applied Mathematical Finance 28(5), 395-448, published online in 2022",
+    "url": "https://doi.org/10.1080/1350486X.2022.2080083",
+    "location": "Abstract and summary of main contributions",
+    "evidence": "The researchers trace lead-lag relationships across Bitcoin spot, perpetual and futures markets using order books and trades. They evaluate 500 ms return prediction and show that taker profitability depends on fees.",
+    "limitation": "Directional trading can skip weak signals. A required spot order must execute even when the model has little information.",
+    "application": "Hold parent orders and fee assumptions fixed. Measure how often the perpetual feed changes a decision and whether those changes save cost after latency."
+  },
+  {
+    "id": "albers-latency",
+    "topics": [
+      "execution"
+    ],
+    "title": "The good, the bad, and latency: exploratory trading on Bybit and Binance",
+    "authors": "Jakob Albers, Mihai Cucuringu, Sam Howison and Alexander Y. Shestopaloff",
+    "year": 2025,
+    "venue": "Quantitative Finance 25(6), 919-947",
+    "url": "https://doi.org/10.1080/14697688.2025.2515933",
+    "location": "Sections 6.2 and 7",
