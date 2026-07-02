@@ -1,0 +1,11 @@
+{
+  "question": "Can a required 0.01 BTC spot order wait or split while limiting the increase in the mean of the worst 5% of total order costs?",
+  "scope": "Exploratory reuse of development days only. No testing or model selection on either release's protected dates.",
+  "fit": ["2026-10-05", "2026-10-06"],
+  "calibrate": ["2026-10-07", "2026-10-08"],
+  "inspect": ["2026-10-09"],
+  "scenarios": [
+    {"spot_ms": 50, "swap_ms": 50, "strict": false},
+    {"spot_ms": 50, "swap_ms": 500, "strict": false},
+    {"spot_ms": 250, "swap_ms": 250, "strict": false},
+    {"spot_ms": 50, "swap_ms": 50, "strict": true}

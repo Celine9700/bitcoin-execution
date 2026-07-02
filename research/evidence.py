@@ -76,3 +76,12 @@ def main(argv=None):
     else:
         for p in hits:
             print(f"[{p['id']}] {p['title']}  (BM25 {p['score']:.3f})")
+            print(f"{p['authors']} ({p['year']}). {p['venue']}. {p['location']}.")
+            print(p["url"])
+            print(f"  Evidence     {p['evidence']}")
+            print(f"  Limitation   {p['limitation']}")
+            print(f"  Application  {p['application']}\n")
+
+
+if __name__ == "__main__":
+    main()
