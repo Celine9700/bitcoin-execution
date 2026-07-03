@@ -40,3 +40,25 @@
     "venue": "Quantitative Finance 25(6), 919-947",
     "url": "https://doi.org/10.1080/14697688.2025.2515933",
     "location": "Sections 6.2 and 7",
+    "evidence": "Live orders expose slippage and missed fills between a displayed quote and execution. Latency, volatility and book liquidity matter, and favorable signals can face worse execution. The authors examine lagged signals and order book imbalance.",
+    "limitation": "The lead-lag illustration uses a Bybit Bitcoin inverse perpetual. Its slippage estimates cannot calibrate OKX spot fills directly.",
+    "application": "Separate market-data delay from order transit. Stress delayed orders with asymmetric slippage and report residual size for every policy."
+  },
+  {
+    "id": "shynkevich-clock",
+    "topics": [
+      "execution"
+    ],
+    "title": "Price discovery in cryptocurrency markets: sub-second evidence",
+    "authors": "Andrei Shynkevich",
+    "year": 2026,
+    "venue": "Economics Letters 266, 113026",
+    "url": "https://doi.org/10.1016/j.econlet.2026.113026",
+    "location": "Abstract and highlights",
+    "evidence": "Spot and perpetual futures trading concentrates in the first 100 milliseconds of each second. Trades in that interval contribute to lasting price changes even after adjusting for activity.",
+    "limitation": "This evidence of periodicity cannot determine the direction of a BTC lead-lag effect or the cost savings at a different venue.",
+    "application": "Check whether a five-second decision grid locks onto one clock phase. Predefine multiple within-second offsets and aggregate by day."
+  },
+  {
+    "id": "rockafellar-cvar",
+    "topics": [
