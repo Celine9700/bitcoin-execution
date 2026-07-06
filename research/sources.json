@@ -83,3 +83,23 @@
     ],
     "title": "Risk-Sensitive Optimal Execution via a Conditional Value-at-Risk Objective",
     "authors": "Seungki Min, Ciamac C. Moallemi and Costis Maglaras",
+    "year": 2022,
+    "venue": "arXiv working paper 2201.11962",
+    "url": "https://arxiv.org/abs/2201.11962",
+    "location": "Abstract and model formulation",
+    "evidence": "The authors optimize CVaR of implementation shortfall for adaptive liquidation under market impact and compare the resulting execution policy with static schedules.",
+    "limitation": "Their continuous-time model has an infinite horizon. Its results cannot establish the benefit of a one-second wait or split in a discrete order book.",
+    "application": "Compare immediate, split and delayed choices against a calibrated policy under a common tail budget. Distinguish an objective on total shortfall from a constraint on extra loss relative to immediate execution."
+  },
+  {
+    "id": "brown-bounds",
+    "topics": [
+      "methods",
+      "execution"
+    ],
+    "title": "Information Relaxations and Duality in Stochastic Dynamic Programs",
+    "authors": "David B. Brown, James E. Smith and Peng Sun",
+    "year": 2010,
+    "venue": "Operations Research 58(4), 785-801",
+    "url": "https://doi.org/10.1287/opre.1090.0796",
+    "location": "Section 2, weak duality and perfect information",
