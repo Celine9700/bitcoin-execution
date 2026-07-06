@@ -62,3 +62,24 @@
   {
     "id": "rockafellar-cvar",
     "topics": [
+      "methods",
+      "execution"
+    ],
+    "title": "Conditional value-at-risk for general loss distributions",
+    "authors": "R. Tyrrell Rockafellar and Stanislav Uryasev",
+    "year": 2002,
+    "venue": "Journal of Banking & Finance 26(7), 1443-1471",
+    "url": "https://doi.org/10.1016/S0378-4266(02)00271-6",
+    "location": "Proposition 8 and Theorem 10",
+    "evidence": "For a discrete loss distribution, conditional value at risk (CVaR or expected shortfall, ES) averages the chosen worst probability mass. A fractional weight at the threshold handles ties. A minimization over a threshold gives an equivalent formulation.",
+    "limitation": "An empirical CVaR budget describes the calibration sample. It provides no automatic guarantee on later dependent observations.",
+    "application": "Specify the loss variable before fitting. The expected shortfall of paired extra cost and the difference of two expected shortfalls generally select different tail observations."
+  },
+  {
+    "id": "min-execution",
+    "topics": [
+      "methods",
+      "execution"
+    ],
+    "title": "Risk-Sensitive Optimal Execution via a Conditional Value-at-Risk Objective",
+    "authors": "Seungki Min, Ciamac C. Moallemi and Costis Maglaras",
