@@ -103,3 +103,8 @@
     "venue": "Operations Research 58(4), 785-801",
     "url": "https://doi.org/10.1287/opre.1090.0796",
     "location": "Section 2, weak duality and perfect information",
+    "evidence": "Relaxing nonanticipativity allows a decision maker to observe the future. Perfect information with zero penalty gives an upper bound on maximal reward and a lower bound on minimal cost. Valid penalties can tighten those bounds.",
+    "limitation": "A perfect foresight oracle cannot be deployed. A gap to its hindsight reward can reflect unpredictable variation even when the best feasible policy has no remaining edge.",
+    "application": "Use identical initial exposure, effective delay, switch costs, re-entry inventory and terminal rules for the oracle and each deployable policy. Check pathwise dominance within that feasible set."
+  }
+]
