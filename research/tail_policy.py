@@ -58,3 +58,23 @@ def coefficients(panel, size, mass):
         diff[panel.forced] = 0
         np.add.at(out, panel.cells, diff)
         return out.ravel() / len(values)
+
+    return delta(cost), delta(np.maximum(cost - z, 0)) / mass
+
+
+def solve(panels, size, mass, budget, min_count):
+    """Maximize the worst paired mean saving across all calibration scenarios."""
+    if not panels or size < 1 or not 0 < mass <= 1 or budget < 0 or min_count < 1:
+        raise ValueError("Invalid calibration design")
+    constraints, limits = [], []
+    supported = np.ones(size, dtype=bool)
+    for panel in panels:
+        if panel.cells.max() >= size:
+            raise ValueError("Unknown cell")
+        count = np.bincount(panel.cells[~panel.forced], minlength=size)
+        supported &= count >= min_count
+        cost, tail = coefficients(panel, size, mass)
+        constraints.extend((np.r_[cost, 1], np.r_[tail, 0]))
+        limits.extend((0, budget))
+    # A policy exists even at zero budget. The immediate action has zero deltas.
+    bounds = [(0, None if ok or a == 0 else 0) for ok in supported for a in range(3)]
