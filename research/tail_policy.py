@@ -37,3 +37,24 @@ def expected_shortfall(cost, weights, mass=0.05):
     if (not 0 < mass <= 1 or cost.shape != weights.shape or (weights < 0).any()
             or not np.isfinite(cost).all() or not np.isfinite(weights).all() or weights.sum() <= 0):
         raise ValueError("Invalid cost distribution")
+    order = np.argsort(-cost)
+    w = weights[order] / weights.sum()
+    shares = np.diff(np.minimum(np.cumsum(w), mass), prepend=0.0)
+    return float(shares @ cost[order] / mass)
+
+
+def coefficients(panel, size, mass):
+    """Affine incremental cost and ES upper bound relative to immediate.
+
+    The anchor is the immediate order's empirical (1-mass) quantile. At that
+    anchor its own ES bound is exact, including in the presence of ties.
+    """
+    cost = panel.costs
+    z = np.quantile(cost[:, 0], 1 - mass, method="inverted_cdf")
+
+    def delta(values):
+        out = np.zeros((size, 3))
+        diff = values - values[:, :1]
+        diff[panel.forced] = 0
+        np.add.at(out, panel.cells, diff)
+        return out.ravel() / len(values)
