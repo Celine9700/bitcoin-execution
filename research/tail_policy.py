@@ -78,3 +78,20 @@ def solve(panels, size, mass, budget, min_count):
         limits.extend((0, budget))
     # A policy exists even at zero budget. The immediate action has zero deltas.
     bounds = [(0, None if ok or a == 0 else 0) for ok in supported for a in range(3)]
+    simplex = np.column_stack([np.repeat(np.eye(size), 3, axis=1), np.zeros(size)])
+    fit = linprog(np.r_[np.zeros(size * 3), -1], A_ub=constraints, b_ub=limits,
+                  A_eq=simplex, b_eq=np.ones(size), bounds=bounds + [(None, None)],
+                  method="highs", options={"primal_feasibility_tolerance": 1e-9,
+                                           "dual_feasibility_tolerance": 1e-9})
+    if not fit.success:
+        raise RuntimeError(fit.message)
+    weights = np.clip(fit.x[:-1].reshape(size, 3), 0, 1)
+    weights /= weights.sum(axis=1, keepdims=True)
+    # Verify feasibility on the actual weights returned, after roundoff cleanup.
+    achieved = np.asarray(constraints)[:, :-1] @ weights.ravel()
+    if np.max(achieved[1::2]) > budget + 1e-8 or np.max(achieved[::2]) > fit.fun + 1e-8:
+        raise ArithmeticError("Policy violates a scenario constraint")
+    # Price the budget and the adverse calibration scenarios. Any simplex
+    # weights lambda and nonnegative mu give a dual upper bound. Recompute it
+    # independently by maximizing the priced gain in each allowed state.
+    dual = np.maximum(-fit.ineqlin.marginals, 0)
