@@ -95,3 +95,22 @@ def solve(panels, size, mass, budget, min_count):
     # weights lambda and nonnegative mu give a dual upper bound. Recompute it
     # independently by maximizing the priced gain in each allowed state.
     dual = np.maximum(-fit.ineqlin.marginals, 0)
+    lam, mu = dual[::2], dual[1::2]
+    if lam.sum() <= 0:
+        raise ArithmeticError("Missing scenario weights")
+    lam /= lam.sum()
+    priced = -(dual @ np.asarray(constraints)[:, :-1]).reshape(size, 3)
+    upper = float(budget * mu.sum() + priced[supported].max(axis=1).sum())
+    lower = float(-max(achieved[::2]))
+    if abs(upper - lower) > 1e-8:
+        raise ArithmeticError("Nonzero primal-dual gap")
+    return weights, {"worst_saving_bp": lower, "dual_upper_bp": upper,
+                     "scenario_weights": lam.tolist(), "tail_prices": mu.tolist(),
+                     "max_extra_es_bound_bp": float(max(achieved[1::2])),
+                     "unsupported_cells": np.flatnonzero(~supported).tolist()}
+
+
+def evaluate(panel, weights, mass):
+    """Actual empirical ES and mean under a policy, without simulated coin flips."""
+    if (weights.shape != panel.costs.shape or (weights < 0).any()
+            or not np.allclose(weights.sum(axis=1), 1, atol=1e-10, rtol=0)):
