@@ -114,3 +114,13 @@ def evaluate(panel, weights, mass):
     """Actual empirical ES and mean under a policy, without simulated coin flips."""
     if (weights.shape != panel.costs.shape or (weights < 0).any()
             or not np.allclose(weights.sum(axis=1), 1, atol=1e-10, rtol=0)):
+        raise ValueError("Invalid action probabilities")
+    if np.any(weights[panel.forced, 0] != 1):
+        raise ValueError("Forced orders must execute immediately")
+    mean = np.sum(weights * panel.costs, axis=1)
+    es = expected_shortfall(panel.costs, weights, mass)
+    now = panel.costs[:, 0]
+    return {"mean_bp": float(mean.mean()), "es_bp": es,
+            "saving_bp": float((now - mean).mean()),
+            "extra_es_bp": es - expected_shortfall(now, np.ones_like(now), mass),
+            "action_share": weights.mean(axis=0).tolist()}
