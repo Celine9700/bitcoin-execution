@@ -26,3 +26,22 @@ class EvidenceTests(unittest.TestCase):
     def test_domain_queries(self):
         for query, topic, top in [
             ("BTC latency slippage", "execution", "albers-latency"),
+            ("expected shortfall ties CVaR", "methods", "rockafellar-cvar"),
+            ("perfect foresight bounds", "methods", "brown-bounds"),
+        ]:
+            with self.subTest(query=query):
+                hits = evidence.search(query, topic=topic, limit=2)
+                self.assertEqual(hits[0]["id"], top)
+                self.assertLessEqual(len(hits), 2)
+                self.assertTrue(all(topic in hit["topics"] and hit["score"] > 0 for hit in hits))
+
+    def test_order_case_repetition_and_aliases(self):
+        a = evidence.search("BTC perp, lead-lag PERP")
+        b = evidence.search("perpetual lag bitcoin lead")
+        self.assertEqual(a, b)
+        self.assertEqual(a[:1], evidence.search("BTC perp lead lag", limit=1))
+        self.assertEqual(evidence.search("re-entry"), evidence.search("reentry"))
+
+    def test_bm25_frequency_and_ties(self):
+        # Three equally long passages give identical length normalization.
+        papers = json.loads(evidence.SOURCES.read_text(encoding="utf-8"))
