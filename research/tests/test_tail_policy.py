@@ -55,3 +55,24 @@ def test_price_of_a_binding_tail_budget():
 def test_minimum_count_and_forced_orders():
     a = panel([[1, 0, -1]] * 4, [0, 0, 1, 1], [0, 0, 1, 0])
     p, info = solve([a], 3, .05, 0, 2)
+    assert info["unsupported_cells"] == [1, 2]
+    assert a.weights(p)[:, 0].tolist() == [0, 0, 1, 1]
+    assert info["worst_saving_bp"] == pytest.approx(1)
+    with pytest.raises(ValueError, match="Forced"):
+        evaluate(a, np.tile([0., 0., 1.], (4, 1)), .05)
+
+
+def test_fixed_anchor_is_conservative_for_discrete_orders():
+    rng = np.random.default_rng(379)
+    for mass in (.05, .2, .5):
+        for n in (11, 37, 150):
+            a = panel(rng.integers(-2, 4, (n, 3)), rng.integers(0, 3, n), rng.random(n) < .2)
+            p = rng.dirichlet([1, 1, 1], 3)
+            actual = evaluate(a, a.weights(p), mass)
+            delta, bound = coefficients(a, 3, mass)
+            assert actual["saving_bp"] == pytest.approx(-delta @ p.ravel())
+            assert actual["extra_es_bp"] <= bound @ p.ravel() + 1e-10
+
+
+def test_certificate_only_covers_restricted_program():
+    a = panel([[0, 0, -20], [0, 0, 8], [10, 10, 8], [10, 10, 8]])
