@@ -64,3 +64,13 @@ class EvidenceTests(unittest.TestCase):
 
     def test_cli_returns_citations_and_handles_no_matches(self):
         for query in ("slippage", "xyzzy"):
+            with redirect_stdout(io.StringIO()) as output:
+                evidence.main([query, "--limit", "1", "--json"])
+            self.assertEqual(json.loads(output.getvalue()), evidence.search(query, limit=1))
+        with redirect_stdout(io.StringIO()) as output:
+            evidence.main(["hindsight", "--limit", "1"])
+        self.assertIn("https://doi.org/10.1287/opre.1090.0796", output.getvalue())
+
+
+if __name__ == "__main__":
+    unittest.main()
