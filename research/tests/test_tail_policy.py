@@ -34,3 +34,24 @@ def test_mixture_hedges_opposite_scenarios_and_matches_dual_bound():
     a, b = panel([[0, -2, 1]]), panel([[0, 1, -2]])
     # Tail charge is exactly 10 at the optimum. Use a slack limit so the
     # scenario multipliers are unique, even though the optimizer is indifferent.
+    p, info = solve([a, b], size=1, mass=.05, budget=11, min_count=1)
+    np.testing.assert_allclose(p[0], [0, .5, .5], atol=1e-10)
+    assert info["worst_saving_bp"] == pytest.approx(.5)
+    assert info["dual_upper_bp"] == pytest.approx(.5)
+    assert info["scenario_weights"] == pytest.approx([.5, .5])
+
+
+def test_price_of_a_binding_tail_budget():
+    # One bad delayed outcome (+1) and one good (-3). Split is dominated.
+    a = panel([[0, 2, 1], [0, 2, -3]])
+    p, info = solve([a], size=1, mass=.5, budget=.25, min_count=1)
+    np.testing.assert_allclose(p[0], [.75, 0, .25], atol=1e-10)
+    assert info["tail_prices"] == pytest.approx([1.])
+    assert info["worst_saving_bp"] == pytest.approx(.25)
+    assert info["dual_upper_bp"] == pytest.approx(.25)
+    assert evaluate(a, a.weights(p), .5)["extra_es_bp"] == pytest.approx(.25)
+
+
+def test_minimum_count_and_forced_orders():
+    a = panel([[1, 0, -1]] * 4, [0, 0, 1, 1], [0, 0, 1, 0])
+    p, info = solve([a], 3, .05, 0, 2)
