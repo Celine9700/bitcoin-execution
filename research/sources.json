@@ -1,0 +1,110 @@
+[
+  {
+    "id": "alexander-discovery",
+    "topics": [
+      "execution"
+    ],
+    "title": "Price discovery in Bitcoin: The impact of unregulated markets",
+    "authors": "Carol Alexander and Daniel F. Heck",
+    "year": 2020,
+    "venue": "Journal of Financial Stability 50, 100776",
+    "url": "https://doi.org/10.1016/j.jfs.2020.100776",
+    "location": "Abstract",
+    "evidence": "In a minute-level study of BTC spot and derivatives markets, perpetual swaps and futures on Huobi, OKEx and BitMEX are prominent sources of price discovery.",
+    "limitation": "Minute-level leadership leaves open whether a subsecond lead survives a particular feed delay or changes the execution cost of a required order.",
+    "application": "Treat the perpetual lead as a hypothesis. Compare paired spot-only and spot-plus-perpetual actions at the same latency and order size."
+  },
+  {
+    "id": "albers-cross",
+    "topics": [
+      "execution"
+    ],
+    "title": "Fragmentation, Price Formation and Cross-Impact in Bitcoin Markets",
+    "authors": "Jakob Albers, Mihai Cucuringu, Sam Howison and Alexander Y. Shestopaloff",
+    "year": 2021,
+    "venue": "Applied Mathematical Finance 28(5), 395-448, published online in 2022",
+    "url": "https://doi.org/10.1080/1350486X.2022.2080083",
+    "location": "Abstract and summary of main contributions",
+    "evidence": "The researchers trace lead-lag relationships across Bitcoin spot, perpetual and futures markets using order books and trades. They evaluate 500 ms return prediction and show that taker profitability depends on fees.",
+    "limitation": "Directional trading can skip weak signals. A required spot order must execute even when the model has little information.",
+    "application": "Hold parent orders and fee assumptions fixed. Measure how often the perpetual feed changes a decision and whether those changes save cost after latency."
+  },
+  {
+    "id": "albers-latency",
+    "topics": [
+      "execution"
+    ],
+    "title": "The good, the bad, and latency: exploratory trading on Bybit and Binance",
+    "authors": "Jakob Albers, Mihai Cucuringu, Sam Howison and Alexander Y. Shestopaloff",
+    "year": 2025,
+    "venue": "Quantitative Finance 25(6), 919-947",
+    "url": "https://doi.org/10.1080/14697688.2025.2515933",
+    "location": "Sections 6.2 and 7",
+    "evidence": "Live orders expose slippage and missed fills between a displayed quote and execution. Latency, volatility and book liquidity matter, and favorable signals can face worse execution. The authors examine lagged signals and order book imbalance.",
+    "limitation": "The lead-lag illustration uses a Bybit Bitcoin inverse perpetual. Its slippage estimates cannot calibrate OKX spot fills directly.",
+    "application": "Separate market-data delay from order transit. Stress delayed orders with asymmetric slippage and report residual size for every policy."
+  },
+  {
+    "id": "shynkevich-clock",
+    "topics": [
+      "execution"
+    ],
+    "title": "Price discovery in cryptocurrency markets: sub-second evidence",
+    "authors": "Andrei Shynkevich",
+    "year": 2026,
+    "venue": "Economics Letters 266, 113026",
+    "url": "https://doi.org/10.1016/j.econlet.2026.113026",
+    "location": "Abstract and highlights",
+    "evidence": "Spot and perpetual futures trading concentrates in the first 100 milliseconds of each second. Trades in that interval contribute to lasting price changes even after adjusting for activity.",
+    "limitation": "This evidence of periodicity cannot determine the direction of a BTC lead-lag effect or the cost savings at a different venue.",
+    "application": "Check whether a five-second decision grid locks onto one clock phase. Predefine multiple within-second offsets and aggregate by day."
+  },
+  {
+    "id": "rockafellar-cvar",
+    "topics": [
+      "methods",
+      "execution"
+    ],
+    "title": "Conditional value-at-risk for general loss distributions",
+    "authors": "R. Tyrrell Rockafellar and Stanislav Uryasev",
+    "year": 2002,
+    "venue": "Journal of Banking & Finance 26(7), 1443-1471",
+    "url": "https://doi.org/10.1016/S0378-4266(02)00271-6",
+    "location": "Proposition 8 and Theorem 10",
+    "evidence": "For a discrete loss distribution, conditional value at risk (CVaR or expected shortfall, ES) averages the chosen worst probability mass. A fractional weight at the threshold handles ties. A minimization over a threshold gives an equivalent formulation.",
+    "limitation": "An empirical CVaR budget describes the calibration sample. It provides no automatic guarantee on later dependent observations.",
+    "application": "Specify the loss variable before fitting. The expected shortfall of paired extra cost and the difference of two expected shortfalls generally select different tail observations."
+  },
+  {
+    "id": "min-execution",
+    "topics": [
+      "methods",
+      "execution"
+    ],
+    "title": "Risk-Sensitive Optimal Execution via a Conditional Value-at-Risk Objective",
+    "authors": "Seungki Min, Ciamac C. Moallemi and Costis Maglaras",
+    "year": 2022,
+    "venue": "arXiv working paper 2201.11962",
+    "url": "https://arxiv.org/abs/2201.11962",
+    "location": "Abstract and model formulation",
+    "evidence": "The authors optimize CVaR of implementation shortfall for adaptive liquidation under market impact and compare the resulting execution policy with static schedules.",
+    "limitation": "Their continuous-time model has an infinite horizon. Its results cannot establish the benefit of a one-second wait or split in a discrete order book.",
+    "application": "Compare immediate, split and delayed choices against a calibrated policy under a common tail budget. Distinguish an objective on total shortfall from a constraint on extra loss relative to immediate execution."
+  },
+  {
+    "id": "brown-bounds",
+    "topics": [
+      "methods",
+      "execution"
+    ],
+    "title": "Information Relaxations and Duality in Stochastic Dynamic Programs",
+    "authors": "David B. Brown, James E. Smith and Peng Sun",
+    "year": 2010,
+    "venue": "Operations Research 58(4), 785-801",
+    "url": "https://doi.org/10.1287/opre.1090.0796",
+    "location": "Section 2, weak duality and perfect information",
+    "evidence": "Relaxing nonanticipativity allows a decision maker to observe the future. Perfect information with zero penalty gives an upper bound on maximal reward and a lower bound on minimal cost. Valid penalties can tighten those bounds.",
+    "limitation": "A perfect foresight oracle cannot be deployed. A gap to its hindsight reward can reflect unpredictable variation even when the best feasible policy has no remaining edge.",
+    "application": "Use identical initial exposure, effective delay, switch costs, re-entry inventory and terminal rules for the oracle and each deployable policy. Check pathwise dominance within that feasible set."
+  }
+]
