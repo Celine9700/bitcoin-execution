@@ -97,3 +97,25 @@ def test_missing_record_is_not_a_zero_fill():
 def test_phase_pairing_uses_common_warm_origins():
     a = SimpleNamespace(t=np.array([5000, 10000]), scorable=np.array([True, True]))
     b = SimpleNamespace(t=np.array([250, 5250, 10250]), scorable=np.array([True, True, True]))
+    assert align_phases({0: a, 250: b}) == {"common_origins": 2, "excluded": {0: 0, 250: 1}}
+    assert b.scorable.tolist() == [False, True, True]
+
+
+def test_unseen_outcomes_cannot_change_decisions():
+    score, vol = np.array([1., 2., 3.]), np.array([.01, .02, .04])
+    bins = classify(score, vol, np.array([1.5]), .025)
+    assert bins.tolist() == [0, 2, 3]
+    a, b = (panel(np.full((3, 3), cost), bins) for cost in (-1e6, 1e6))
+    p = np.random.default_rng(2).dirichlet([1, 1, 1], 4)
+    np.testing.assert_array_equal(a.weights(p), b.weights(p))
+
+
+def test_forbidden_dates_rejected_before_io():
+    cfg = json.loads(DESIGN.read_text(encoding="utf-8"))
+    check_dates(cfg)
+    with pytest.raises(ValueError):
+        check_dates({**cfg, "inspect": ["2026-10-10"]})
+    with pytest.raises(ValueError):
+        load(None, "2026-10-10", {}, {})
+    with pytest.raises(ValueError):
+        load(None, "2026-10-05", {}, {}, phase=500)
