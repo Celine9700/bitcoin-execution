@@ -76,3 +76,24 @@ def test_fixed_anchor_is_conservative_for_discrete_orders():
 
 def test_certificate_only_covers_restricted_program():
     a = panel([[0, 0, -20], [0, 0, 8], [10, 10, 8], [10, 10, 8]])
+    _, cert = solve([a], 1, .5, 0, 1)
+    assert cert["dual_upper_bp"] == pytest.approx(0)
+    # Waiting on all orders passes exact ES, but fails the sufficient bound.
+    exact = evaluate(a, np.tile([0., 0., 1.], (4, 1)), .5)
+    assert exact["extra_es_bp"] == pytest.approx(-2)
+    assert exact["saving_bp"] == pytest.approx(4)
+
+
+def test_missing_record_is_not_a_zero_fill():
+    t = np.array([65000, 70000, 75000, 80000])
+    signals = [{"t": t, "warm": np.ones_like(t)}] * 2
+    fills = {50: {"t": t[:3]}, 1050: {"t": t[:3]}}
+    np.testing.assert_array_equal(check_grid(signals, fills, 80000, 5000), t[:3])
+    fills[1050]["t"] = t[[0, 2]]
+    with pytest.raises(ValueError, match="Missing arrival"):
+        check_grid(signals, fills, 80000, 5000)
+
+
+def test_phase_pairing_uses_common_warm_origins():
+    a = SimpleNamespace(t=np.array([5000, 10000]), scorable=np.array([True, True]))
+    b = SimpleNamespace(t=np.array([250, 5250, 10250]), scorable=np.array([True, True, True]))
