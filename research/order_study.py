@@ -41,3 +41,24 @@ def digest(path):
 
 
 def check_dates(cfg):
+    if tuple(cfg["fit"] + cfg["calibrate"] + cfg["inspect"]) != DEV or any(
+            not cfg[k] for k in ("fit", "calibrate", "inspect")):
+        raise ValueError("Only the five ordered development days are allowed")
+
+
+def check_grid(signals, fills, day_end, stride):
+    """Reject silent sample truncation before Day intersects the replay tables."""
+    for table in signals:
+        if np.any(np.diff(table["t"]) != stride):
+            raise ValueError("Nonconsecutive decision grid")
+    warm = [s["t"][s["warm"] == 1] for s in signals]
+    expected = np.intersect1d(*warm)
+    expected = expected[expected + max(fills) < day_end]
+    for wait, x in fills.items():
+        if not np.isin(expected, x["t"]).all():
+            raise ValueError(f"Missing arrival record at wait {wait} ms")
+    return expected
+
+
+def load(study, date, scenario, inputs, phase=None):
+    if date not in DEV or (phase is not None and date != DEV[-1]):
