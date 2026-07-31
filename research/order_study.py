@@ -80,3 +80,20 @@ def load(study, date, scenario, inputs, phase=None):
             if np.any(s["source_ts"] > s["t"] - delay - int(strict)) or np.any(np.diff(s["t"]) <= 0):
                 raise ValueError(f"Signal clock or key violation in {path.name}")
             if market == "SPOT":
+                for wait in data.WAITS:
+                    x = fills[wait]
+                    if np.any(x["source_ts"] > x["t"] + wait - int(strict)) or np.any(np.diff(x["t"]) <= 0):
+                        raise ValueError(f"Arrival clock or key violation in {path.name}")
+            pairs.append((signals, fills))
+        midnight = np.datetime64(date, "ms").astype(np.int64)
+        expected = check_grid([pairs[0][0][scenario["spot_ms"]], pairs[1][0][scenario["swap_ms"]]],
+                              pairs[0][1], midnight + 86_400_000, data.T["decision_stride"])
+        day = study.model.Day(*pairs, date, spot_delay=scenario["spot_ms"], swap_delay=scenario["swap_ms"])
+        if not np.array_equal(day.t, expected):
+            raise ValueError("Common decision grid mismatch")
+        if (not day.scorable.any() or day.t.min() < midnight
+                or day.t.max() + max(data.WAITS) >= midnight + 86_400_000):
+            raise ValueError("No scorable rows or the label crosses midnight")
+        return day
+    finally:
+        data.SAMPLES = previous
