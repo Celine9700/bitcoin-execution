@@ -62,3 +62,21 @@ def check_grid(signals, fills, day_end, stride):
 
 def load(study, date, scenario, inputs, phase=None):
     if date not in DEV or (phase is not None and date != DEV[-1]):
+        raise ValueError("Outside the exploratory sample")
+    data = study.data
+    previous = data.SAMPLES
+    if phase is not None:
+        data.SAMPLES = ROOT / ".tmp-research" / "phase" / str(phase)
+    try:
+        pairs = []
+        strict = scenario["strict"]
+        for market, delay in (("SPOT", scenario["spot_ms"]), ("SWAP", scenario["swap_ms"])):
+            path = data.sample_path(date, market, strict)
+            name = str(path.relative_to(ROOT).as_posix())
+            if name not in inputs:
+                inputs[name] = digest(path)
+            signals, fills = data.load(date, market, strict)
+            s = signals[delay]
+            if np.any(s["source_ts"] > s["t"] - delay - int(strict)) or np.any(np.diff(s["t"]) <= 0):
+                raise ValueError(f"Signal clock or key violation in {path.name}")
+            if market == "SPOT":
