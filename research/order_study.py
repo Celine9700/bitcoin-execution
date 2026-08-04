@@ -141,3 +141,24 @@ def prepare(model, day, fitted, bins, cfg):
     for action in cfg["actions"]:
         cost, filled = model.outcome(day, action)
         if np.any((filled < 0) | (filled > 1)):
+            raise ValueError("Invalid fill fraction")
+        costs.append(keep(filled * (cost + model.FEE) + (1 - filled) * cfg["unfilled_cost_bp"]))
+        incomplete.append(int((keep(filled) < 1).sum()))
+    base = np.column_stack(costs)
+    stress = base + np.outer(~forced, FRACTION * cfg["delayed_surcharge_bp"])
+    info = {"origins": len(day.t), "scored_parents": len(base), "forced_parents": int(forced.sum()),
+            "unscored_parents": int(2 * (~day.scorable).sum()), "partial_or_missing": incomplete,
+            "stale_arrival_parents": int(2 * ((day.arrival_age > model.MAX_AGE) & day.scorable).sum())}
+    return Panel(stress, keep(cells), forced), base, keep(score), info
+
+
+def inspect(model, day, fitted, bins, policies, cfg):
+    stress, base, score, coverage = prepare(model, day, fitted, bins, cfg)
+    nominal = Panel(base, stress.cells, stress.forced)
+    mass = cfg["tail_mass"]
+
+    def summarize(weights):
+        out = evaluate(stress, weights, mass)
+        plain = evaluate(nominal, weights, mass)
+        delayed = float(np.dot(out["action_share"], FRACTION))
+        out.update(nominal_saving_bp=plain["saving_bp"], nominal_extra_es_bp=plain["extra_es_bp"],
