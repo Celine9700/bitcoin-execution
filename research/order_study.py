@@ -122,3 +122,22 @@ def align_phases(days):
     """Pair origins across phases. A later cutoff can admit an extra warmup row."""
     keys = [d.t[d.scorable] - offset for offset, d in days.items()]
     common = keys[0]
+    for key in keys[1:]:
+        common = np.intersect1d(common, key)
+    if not len(common):
+        raise ValueError("No common phase origins")
+    for offset, d in days.items():
+        d.scorable = d.scorable & np.isin(d.t - offset, common)
+    return {"common_origins": len(common),
+            "excluded": {p: len(k) - len(common) for p, k in zip(days, keys)}}
+
+
+def prepare(model, day, fitted, bins, cfg):
+    score, vol = features(day, fitted)
+    cells = classify(score, vol, *bins)
+    keep = lambda a: a[:, day.scorable].ravel()
+    forced = np.tile(day.fallback[day.scorable], 2)
+    costs, incomplete = [], []
+    for action in cfg["actions"]:
+        cost, filled = model.outcome(day, action)
+        if np.any((filled < 0) | (filled > 1)):
