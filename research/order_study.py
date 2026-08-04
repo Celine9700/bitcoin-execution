@@ -97,3 +97,28 @@ def load(study, date, scenario, inputs, phase=None):
         return day
     finally:
         data.SAMPLES = previous
+
+
+def features(day, fitted):
+    x = day.x[fitted["policy"]]
+    design = np.stack([x[k] for k in fitted["features"]], axis=-1)
+    score = fitted["intercept"] + ((design - fitted["centre"]) / fitted["scale"]) @ fitted["slopes"]
+    return score, x["volatility_60s"]
+
+
+def partition(train, fitted, cfg):
+    def values(i):
+        return np.concatenate([features(d, fitted)[i][:, d.usable].ravel() for d in train])
+    return np.quantile(values(0), cfg["score_quantiles"]), np.quantile(values(1), cfg["volatility_quantile"])
+
+
+def classify(score, vol, edges, high):
+    if not np.isfinite(score).all() or not np.isfinite(vol).all():
+        raise ValueError("Non-finite state")
+    return 2 * np.searchsorted(edges, score, side="right") + (vol > high).astype(int)
+
+
+def align_phases(days):
+    """Pair origins across phases. A later cutoff can admit an extra warmup row."""
+    keys = [d.t[d.scorable] - offset for offset, d in days.items()]
+    common = keys[0]
