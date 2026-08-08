@@ -162,3 +162,24 @@ def inspect(model, day, fitted, bins, policies, cfg):
         plain = evaluate(nominal, weights, mass)
         delayed = float(np.dot(out["action_share"], FRACTION))
         out.update(nominal_saving_bp=plain["saving_bp"], nominal_extra_es_bp=plain["extra_es_bp"],
+                   break_even_surcharge_bp=plain["saving_bp"] / delayed if delayed > 1e-12 else None)
+        return out
+
+    def fixed(action):
+        return summarize(np.eye(3)[np.where(stress.forced, 0, action)])
+
+    metrics = {name: fixed(i) for i, name in enumerate(cfg["actions"])}
+    metrics["raw_ridge"] = fixed(np.where(score < 0, 2, 0))
+    metrics["hindsight_only"] = fixed(stress.costs.argmin(axis=1))
+    for budget, policy in policies.items():
+        m = summarize(stress.weights(policy))
+        m["within_budget"] = bool(m["extra_es_bp"] <= budget + 1e-8)
+        metrics[f"budget_{budget}"] = m
+    return {"coverage": coverage, "policies": metrics}
+
+
+def main(phase=False):
+    cfg = json.loads(DESIGN.read_text(encoding="utf-8"))
+    check_dates(cfg)
+    inputs, output = {}, {}
+    with original_study() as study, threadpool_limits(limits=1):
