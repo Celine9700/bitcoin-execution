@@ -183,3 +183,20 @@ def main(phase=False):
     check_dates(cfg)
     inputs, output = {}, {}
     with original_study() as study, threadpool_limits(limits=1):
+        lock = study.check_frozen()
+        if tuple(study.TRAIN + study.VALIDATION) != DEV:
+            raise ValueError("Development dates changed")
+        if cfg["actions"] != ["immediate", "equal_split", "delayed"]:
+            raise ValueError("Unexpected action order")
+        scenarios = cfg["scenarios"]
+        train = [load(study, d, scenarios[0], inputs) for d in cfg["fit"]]
+        models = {name: study.model.fit(train, name, cfg["ridge_penalty"]) for name in cfg["scores"]}
+        cal = [(d, i, load(study, d, s, inputs)) for d in cfg["calibrate"] for i, s in enumerate(scenarios)]
+        plans = {}
+        for name, fitted in models.items():
+            bins = partition(train, fitted, cfg)
+            panels = [prepare(study.model, day, fitted, bins, cfg)[0] for _, _, day in cal]
+            policies, summary = {}, {}
+            for budget in cfg["extra_es_budgets_bp"]:
+                weights, info = solve(panels, 2 * (len(bins[0]) + 1), cfg["tail_mass"], budget,
+                                      cfg["min_parents_per_cell"])
