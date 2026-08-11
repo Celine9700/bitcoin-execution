@@ -218,3 +218,21 @@ def main(phase=False):
                 for name, fitted in models.items():
                     result = inspect(study.model, day, fitted, *plans[name], cfg)
                     output[name]["inspection"][date + "/" + key] = result
+                    focus = result["policies"][f"budget_{cfg['focus_budget_bp']}"]
+                    print(f"{name:16} {key:12} gain {focus['saving_bp']:+.6f} bp, "
+                          f"extra ES {focus['extra_es_bp']:+.6f} bp, passes {focus['within_budget']}")
+        if phase:
+            for result in output.values():
+                for date in cfg["inspect"]:
+                    if result["inspection"][date + "/phase_0"] != result["inspection"][date + "/scenario_0"]:
+                        raise ArithmeticError("Zero-phase replay did not match the original")
+        if any(digest(ROOT / p) != expected for p, expected in inputs.items()) or study.check_frozen() != lock:
+            raise RuntimeError("Study inputs changed during replay")
+        sources = [DESIGN, HERE / "order_study.py", HERE / "tail_policy.py"]
+        if phase:
+            sources.extend(sorted(HERE.glob("phase*.*")))
+        report = {"design": cfg, "input_sha256": inputs, "code_sha256": {p.name: digest(p) for p in sources},
+                  "phase_matching": matching,
+                  "calibration_order": [f"{d}/scenario_{i}" for d, i, _ in cal],
+                  "frozen_execution_sha256": lock["files"], "results": output,
+                  "versions": {"python": platform.python_version(), "numpy": np.__version__, "scipy": scipy.__version__}}
