@@ -200,3 +200,21 @@ def main(phase=False):
             for budget in cfg["extra_es_budgets_bp"]:
                 weights, info = solve(panels, 2 * (len(bins[0]) + 1), cfg["tail_mass"], budget,
                                       cfg["min_parents_per_cell"])
+                policies[budget] = weights
+                summary[budget] = {**info, "probabilities": weights.tolist()}
+            plans[name] = bins, policies
+            output[name] = {"ridge": fitted, "score_edges": bins[0].tolist(), "high_vol": float(bins[1]),
+                            "calibration": summary, "inspection": {}}
+
+        # No inspection-day values are loaded until all policies have been fixed.
+        matching = {}
+        for date in cfg["inspect"]:
+            jobs = {f"scenario_{i}": load(study, date, s, inputs) for i, s in enumerate(scenarios)}
+            if phase:
+                shifted = {p: load(study, date, scenarios[0], inputs, p) for p in (0, 250, 500, 750)}
+                matching[date] = align_phases(shifted)
+                jobs.update({f"phase_{p}": d for p, d in shifted.items()})
+            for key, day in jobs.items():
+                for name, fitted in models.items():
+                    result = inspect(study.model, day, fitted, *plans[name], cfg)
+                    output[name]["inspection"][date + "/" + key] = result
