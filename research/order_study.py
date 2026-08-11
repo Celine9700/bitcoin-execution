@@ -236,3 +236,12 @@ def main(phase=False):
                   "calibration_order": [f"{d}/scenario_{i}" for d, i, _ in cal],
                   "frozen_execution_sha256": lock["files"], "results": output,
                   "versions": {"python": platform.python_version(), "numpy": np.__version__, "scipy": scipy.__version__}}
+    path = HERE / "results" / "orders.json"
+    path.parent.mkdir(exist_ok=True)
+    path.write_text(json.dumps(report, indent=2, allow_nan=False) + "\n", encoding="utf-8")
+
+
+if __name__ == "__main__":
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--phase", action="store_true", help="Also use the alternative clocks from research.phase_replay")
+    main(parser.parse_args().phase)
