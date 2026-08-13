@@ -30,3 +30,23 @@ int main(int argc, char** argv) try {
     Config config;
     config.order = parse_decimal(argv[2], 0);
     for (int i = 6; i < argc; ++i) {
+        const i64 phase = parse_decimal(argv[i], 0);
+        config.delays.push_back(parse_decimal(argv[3], 0) - phase);
+        for (int j : {4, 5}) config.waits.push_back(parse_decimal(argv[j], 0) + phase);
+    }
+    auto signal = [](const Signal& s) {
+        row('S', s.t, s.delay, s.source_ts, s.valid, s.warm, s.bid, s.ask, s.bid_qty, s.ask_qty,
+            s.bid_depth, s.ask_depth, s.mid2, s.mid2_100ms, s.mid2_1s, s.vol_bp);
+    };
+    auto fill = [](const Execution& x) {
+        row('X', x.t, x.wait, x.source_ts, x.valid, x.buy[0].filled, x.buy[0].notional,
+            x.sell[0].filled, x.sell[0].notional, x.buy[1].filled, x.buy[1].notional,
+            x.sell[1].filled, x.sell[1].notional);
+    };
+    Sampler<FlatSide, decltype(signal), decltype(fill)> sampler(config, signal, fill);
+    LineParser parser(argv[1]);
+    std::string line;
+    Event event;
+    while (std::getline(std::cin, line)) {
+        parser.parse(line, event);
+        sampler.on_event(event);
