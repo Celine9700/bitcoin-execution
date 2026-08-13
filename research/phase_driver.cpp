@@ -50,3 +50,13 @@ int main(int argc, char** argv) try {
     while (std::getline(std::cin, line)) {
         parser.parse(line, event);
         sampler.on_event(event);
+    }
+    if (std::cin.bad() || !std::cin.eof()) throw std::runtime_error("input failure");
+    const auto& q = sampler.quality();
+    if (!q.messages) throw std::runtime_error("empty stream");
+    row('Q', q.messages, q.snapshots, q.first_ts, q.last_ts, q.max_gap, q.invalid_books);
+    if (!std::cout.flush()) throw std::runtime_error("output failure");
+} catch (const std::exception& e) {
+    std::cerr << e.what() << '\n';
+    return 1;
+}
