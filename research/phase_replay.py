@@ -33,3 +33,22 @@ def build(directory):
 
 def replay(binary, stream, market):
     order = data.ORDER if market == "SPOT" else 0
+    args = [binary, data.INSTRUMENTS[market], *map(str, (order, DELAY, *WAITS, *PHASES))]
+    with tempfile.TemporaryFile() as output, tempfile.TemporaryFile() as err:
+        copy_error = None
+        with subprocess.Popen(args, stdin=subprocess.PIPE, stdout=output, stderr=err) as proc:
+            try:
+                shutil.copyfileobj(stream, proc.stdin, 1 << 20)
+                proc.stdin.close()
+            except OSError as exc:
+                copy_error = exc
+        if proc.returncode:
+            err.seek(0)
+            raise RuntimeError(err.read().decode().strip()) from copy_error
+        if copy_error is not None:
+            raise copy_error
+        output.seek(0)
+        return data.parse(output.read().decode("ascii"))
+
+
+class HashReader:
