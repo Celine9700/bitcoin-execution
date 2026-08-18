@@ -52,3 +52,23 @@ def replay(binary, stream, market):
 
 
 class HashReader:
+    def __init__(self, stream):
+        self.stream = stream
+        self.digest = hashlib.sha256()
+
+    def read(self, size):
+        chunk = self.stream.read(size)
+        self.digest.update(chunk)
+        return chunk
+
+
+def read_archive(binary, market):
+    entry = data.read_manifest()[f"{DAY} {market}"]
+    url = data.source(DAY, market)["url"]
+    path = data.RAW / url.split("/")[-1]
+    if entry["url"] != url or path.stat().st_size != entry["bytes"]:
+        raise ValueError(f"{market} archive metadata mismatch")
+    with path.open("rb") as source:
+        reader = HashReader(source)
+        with tarfile.open(fileobj=reader, mode="r|gz", bufsize=1 << 20) as tar:
+            member = tar.next()
