@@ -115,3 +115,20 @@ def verify_zero(market, s, x):
 
 def run(binary, market):
     signals, fills, last_ts = read_archive(binary, market)
+    zero = extract(signals, fills, 0)
+    verify_zero(market, *zero)
+    print(market, "phase 0 matches all reference columns", flush=True)
+    for phase in PHASES:
+        s, x = extract(signals, fills, phase)
+        # The final midnight observation can have a pre-midnight cutoff and
+        # no fills. Match the original sampler's end-of-stream rule per clock.
+        grid = zero[0]["t"] + phase
+        if not np.array_equal(s["t"], grid[grid - DELAY < last_ts]):
+            raise ValueError("Incomplete observation grid")
+        if market == "SPOT":
+            for w in WAITS:
+                if not np.array_equal(x["t"][x["wait"] == w], grid[grid + w < last_ts]):
+                    raise ValueError(f"Missing fills for {w} ms")
+        directory = DEST / str(phase)
+        directory.mkdir(parents=True, exist_ok=True)
+        np.savez_compressed(directory / f"{DAY}-{market}.npz", **{f"S_{k}": v for k, v in s.items()},
