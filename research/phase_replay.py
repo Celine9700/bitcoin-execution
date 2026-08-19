@@ -72,3 +72,23 @@ def read_archive(binary, market):
         reader = HashReader(source)
         with tarfile.open(fileobj=reader, mode="r|gz", bufsize=1 << 20) as tar:
             member = tar.next()
+            if not member or not member.isfile() or not member.name.endswith(".data"):
+                raise ValueError("Unexpected archive structure")
+            with tar.extractfile(member) as stream:
+                signals, fills, quality = replay(binary, stream, market)
+        while reader.read(1 << 20):  # include padding and any compressed trailer
+            pass
+    if reader.digest.hexdigest() != entry["sha256"]:
+        raise ValueError(f"{market} digest mismatch")
+    if quality != {k: entry[k] for k in data.QUALITY}:
+        raise ValueError(f"{market} replay quality mismatch")
+    print(market, quality["messages"], "messages, SHA-256 and replay quality verified", flush=True)
+    return signals, fills, quality["last_ts"]
+
+
+def extract(signals, fills, phase):
+    """Return the standard tables, with t set to the actual shifted decision."""
+    s = {k: v[signals["delay"] == DELAY - phase] for k, v in signals.items()}
+    take = np.isin(fills["wait"], [w + phase for w in WAITS])
+    x = {k: v[take] for k, v in fills.items()}
+    s["t"] += phase
