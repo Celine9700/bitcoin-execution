@@ -92,3 +92,26 @@ def extract(signals, fills, phase):
     take = np.isin(fills["wait"], [w + phase for w in WAITS])
     x = {k: v[take] for k, v in fills.items()}
     s["t"] += phase
+    s["delay"] += phase
+    x["t"] += phase
+    x["wait"] -= phase
+    if np.any(s["source_ts"] > s["t"] - DELAY) or np.any(x["source_ts"] > x["t"] + x["wait"]):
+        raise ValueError("Future source timestamp")
+    return s, x
+
+
+def verify_zero(market, s, x):
+    signals, fills = data.load(DAY, market)
+
+    def compare(expected, actual):
+        for name, values in expected.items():
+            if not np.array_equal(values, actual[name]):
+                raise ValueError(f"{market} phase 0 differs in {name}")
+
+    compare(signals[DELAY], s)
+    for w, table in fills.items():
+        compare(table, {k: a[x["wait"] == w] for k, a in x.items()})
+
+
+def run(binary, market):
+    signals, fills, last_ts = read_archive(binary, market)
