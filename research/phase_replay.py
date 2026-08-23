@@ -132,3 +132,12 @@ def run(binary, market):
         directory = DEST / str(phase)
         directory.mkdir(parents=True, exist_ok=True)
         np.savez_compressed(directory / f"{DAY}-{market}.npz", **{f"S_{k}": v for k, v in s.items()},
+                            **{f"X_{k}": v for k, v in x.items()})
+        print(market, phase, len(s["t"]), "signals,", len(x["t"]), "fills", flush=True)
+
+
+if __name__ == "__main__":
+    with tempfile.TemporaryDirectory() as tmp:
+        driver = build(tmp)
+        for name in ("SPOT", "SWAP"):
+            run(driver, name)
