@@ -34,3 +34,22 @@ def expected(market, shift):
                  for i, k in enumerate(fields)}
         table["t"] += shift
         table["source_ts"] += shift
+        tables.append(table)
+    return tables
+
+
+def archive(tmp_path, monkeypatch, market):
+    raw = b"".join(stream(market))
+    path = tmp_path / "sample.tar.gz"
+    with tarfile.open(path, "w:gz") as tar:
+        info = tarfile.TarInfo("sample.data")
+        info.size = len(raw)
+        tar.addfile(info, io.BytesIO(raw))
+    count = len(raw.splitlines())
+    entry = dict(url=path.name, sha256=hashlib.sha256(path.read_bytes()).hexdigest(), bytes=path.stat().st_size,
+                 messages=count, snapshots=count, first_ts=1000, last_ts=69991, max_gap=63000, invalid_books=0)
+    monkeypatch.setattr(data, "RAW", tmp_path)
+    monkeypatch.setattr(data, "source", lambda d, m: entry)
+    monkeypatch.setattr(data, "read_manifest", lambda: {f"{phase.DAY} {market}": entry})
+    monkeypatch.setattr(phase, "DEST", tmp_path / "phase")
+    return entry
