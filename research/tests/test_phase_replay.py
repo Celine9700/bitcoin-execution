@@ -72,3 +72,26 @@ def test_all_phases_match_independent_replays(driver, tmp_path, monkeypatch, mar
                     target = values[table[key] == clock]
                     if field == "vol_bp":
                         np.testing.assert_allclose(actual[field], target, atol=1e-9, rtol=0)
+                    else:
+                        np.testing.assert_array_equal(actual[field], target)
+
+
+def test_rejects_changed_archive_before_writing(driver, tmp_path, monkeypatch):
+    entry = archive(tmp_path, monkeypatch, "SPOT")
+    entry["sha256"] = "0" * 64
+    with pytest.raises(ValueError, match="digest mismatch"):
+        phase.run(driver, "SPOT")
+    assert not phase.DEST.exists()
+
+
+def test_stream_and_parser_failures_are_loud(driver):
+    class Broken(io.BytesIO):
+        def read(self, size=-1):
+            if self.tell():
+                raise OSError("read failed")
+            return super().read(size)
+
+    with pytest.raises(OSError, match="read failed"):
+        phase.replay(driver, Broken(next(stream("SPOT"))), "SPOT")
+    with pytest.raises(RuntimeError, match="unexpected layout"):
+        phase.replay(driver, io.BytesIO(b"malformed\n"), "SPOT")
