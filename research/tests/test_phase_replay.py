@@ -53,3 +53,22 @@ def archive(tmp_path, monkeypatch, market):
     monkeypatch.setattr(data, "read_manifest", lambda: {f"{phase.DAY} {market}": entry})
     monkeypatch.setattr(phase, "DEST", tmp_path / "phase")
     return entry
+
+
+@pytest.mark.parametrize("market", ["SPOT", "SWAP"])
+def test_all_phases_match_independent_replays(driver, tmp_path, monkeypatch, market):
+    archive(tmp_path, monkeypatch, market)
+    monkeypatch.setattr(data, "SAMPLES", tmp_path / "original")
+    data.save_samples(phase.DAY, market, False, *expected(market, 0))
+    phase.run(driver, market)
+    for p in phase.PHASES:
+        monkeypatch.setattr(data, "SAMPLES", phase.DEST / str(p))
+        s, x = data.load(phase.DAY, market)
+        assert set(s) == {50}
+        assert set(x) == ({50, 1050} if market == "SPOT" else set())
+        for groups, key, table in zip((s, x), ("delay", "wait"), expected(market, p)):
+            for clock, actual in groups.items():
+                for field, values in table.items():
+                    target = values[table[key] == clock]
+                    if field == "vol_bp":
+                        np.testing.assert_allclose(actual[field], target, atol=1e-9, rtol=0)
