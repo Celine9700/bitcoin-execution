@@ -1,0 +1,119 @@
+{
+  "design": {
+    "question": "Can a required 0.01 BTC spot order wait or split while limiting the increase in the mean of the worst 5% of total order costs?",
+    "scope": "Exploratory reuse of development days only. No testing or model selection on either release's protected dates.",
+    "fit": [
+      "2026-10-05",
+      "2026-10-06"
+    ],
+    "calibrate": [
+      "2026-10-07",
+      "2026-10-08"
+    ],
+    "inspect": [
+      "2026-10-09"
+    ],
+    "scenarios": [
+      {
+        "spot_ms": 50,
+        "swap_ms": 50,
+        "strict": false
+      },
+      {
+        "spot_ms": 50,
+        "swap_ms": 500,
+        "strict": false
+      },
+      {
+        "spot_ms": 250,
+        "swap_ms": 250,
+        "strict": false
+      },
+      {
+        "spot_ms": 50,
+        "swap_ms": 50,
+        "strict": true
+      }
+    ],
+    "actions": [
+      "immediate",
+      "equal_split",
+      "delayed"
+    ],
+    "scores": [
+      "spot_ridge",
+      "spot_swap_ridge"
+    ],
+    "ridge_penalty": 0.01,
+    "score_quantiles": [
+      0.1,
+      0.25,
+      0.5,
+      0.75,
+      0.9
+    ],
+    "volatility_quantile": 0.75,
+    "min_parents_per_cell": 50,
+    "tail_mass": 0.05,
+    "extra_es_budgets_bp": [
+      0.0,
+      0.025,
+      0.05,
+      0.1
+    ],
+    "focus_budget_bp": 0.025,
+    "delayed_surcharge_bp": 0.005,
+    "unfilled_cost_bp": 10.0,
+    "assumptions": "The surcharge applies per unit of intended delayed size, including attempts that fail, in addition to a fixed penalty for unfilled size. The surcharge and per-day, per-scenario ES budgets are research assumptions. Each scorable origin has equal buy and sell weights. Stale inputs force immediate execution. All actions use the same eligible origins."
+  },
+  "input_sha256": {
+    "execution/cache/samples/2026-10-05-SPOT.npz": "36f22ddc0276009363488d27a86399bff350d94fb29e8c4ff119339d83c6b818",
+    "execution/cache/samples/2026-10-05-SWAP.npz": "271d9ac17d0232fbb486e44d625bf8380179faad62365e4fd9059d12802f5c53",
+    "execution/cache/samples/2026-10-06-SPOT.npz": "b625172a2a76010cbd8002cf44d2eef4c366c5e358e5fbd85fa144b53731e455",
+    "execution/cache/samples/2026-10-06-SWAP.npz": "9927942499ca38fab7ed96a46e398e00ca68d65c61a6242b8f00887f4bd30cca",
+    "execution/cache/samples/2026-10-07-SPOT.npz": "4cb1ac4dd380753bc36674b5637eccff3f771034a5266444dd87f192febf2358",
+    "execution/cache/samples/2026-10-07-SWAP.npz": "9d64c3b4ca6f66bfd030fb29d329db121e74e5c5ad12786018db7873e6dc219e",
+    "execution/cache/samples/2026-10-07-SPOT-strict.npz": "bed8a3630b1d44867c870182ae3c0e24647b2c126248541d8a3ec8c32b7ea3fe",
+    "execution/cache/samples/2026-10-07-SWAP-strict.npz": "1c7c41580f79de872da4ea8babfd5d9d803b407bea4331ce0d27f201e06e6d49",
+    "execution/cache/samples/2026-10-08-SPOT.npz": "e93b51f0167bb013ff3d69927234d6a1da0a33fe6c16eb72d7012bdfdcbf2e02",
+    "execution/cache/samples/2026-10-08-SWAP.npz": "594e6fd39aeaf8b2ca802062f8d842440d369bb2f387db41fa730e6d9f126a0b",
+    "execution/cache/samples/2026-10-08-SPOT-strict.npz": "10379d63f5324cf66f3ff7181f152a8a47a625bdb77dd80aa75e5ffffcc430ed",
+    "execution/cache/samples/2026-10-08-SWAP-strict.npz": "89996eed8d659a12974add9c41e637bdbf1d95f2822957246185f4738b3b7c46",
+    "execution/cache/samples/2026-10-09-SPOT.npz": "1f25e3aa85552b59724c1b96a7f339d4e001594b90125ad41448d668bbfcf81d",
+    "execution/cache/samples/2026-10-09-SWAP.npz": "63c788823dbc0f4c00684da1876653f3e0a0b0ccf12911ecc9bf376373c755fb",
+    "execution/cache/samples/2026-10-09-SPOT-strict.npz": "490d08340bde4c006d80d43d79ddac0289fca383b34b57bf054329d12630e048",
+    "execution/cache/samples/2026-10-09-SWAP-strict.npz": "5b23869c8cbbb6bef839e72c106e8ee7eafd7b06624c3785874f31dae08dd49c",
+    ".tmp-research/phase/0/2026-10-09-SPOT.npz": "d51c1a8f0ab06a255f2e228b0f05085773d04bc8d6bd491df4e86a09f4620cd1",
+    ".tmp-research/phase/0/2026-10-09-SWAP.npz": "07c456d358fb4174dfb6b7f7afa084b02a00e8c66567efbe30974979e1fce225",
+    ".tmp-research/phase/250/2026-10-09-SPOT.npz": "1915ba1dbbae72feb49fcf6be63d2367c10ea71d6a617b986758366ef5180ba0",
+    ".tmp-research/phase/250/2026-10-09-SWAP.npz": "3a29fde740cb8bc8646c3f597c088f642b51862f4fa7352ec6d7b07fbf24a95e",
+    ".tmp-research/phase/500/2026-10-09-SPOT.npz": "d409a9d8880c9481c996079126b30974ce60056d4e7766e32a157feb07665960",
+    ".tmp-research/phase/500/2026-10-09-SWAP.npz": "8339e1be59a162350a249577652c8df9554589aa68467de3b084fc68936aafff",
+    ".tmp-research/phase/750/2026-10-09-SPOT.npz": "873eb89a16ccbc8f320eaa93a2af91ca861d437594c9c36b7dc18867a026a95a",
+    ".tmp-research/phase/750/2026-10-09-SWAP.npz": "c8ce6cf6c8b913b11be23a98ff60a7cd28dfa4d5be538b9bccb4ffdd855633d6"
+  },
+  "code_sha256": {
+    "order_design.json": "59063658861b6d0bb952babcc15e8f7720c47a4f857596229740b0f51b375c93",
+    "order_study.py": "c5fe31519e3352532db388379c5e0e825ed0bd655915b45ee6b7b3f4595468cb",
+    "tail_policy.py": "e72d867270ba3a2ed63e6fd847603c4e986cfd4a6a5e2cf5d99b2751b253ef50",
+    "phase_driver.cpp": "e9553a092e8c24131c18e435ceca21c3e0ea76a3da362f683790518ec8dfa2be",
+    "phase_replay.py": "42b5d196a2faf69d05b4b6a5efbaa738b23bca4766ac63a25cdeaf1e929bc375"
+  },
+  "phase_matching": {
+    "2026-10-09": {
+      "common_origins": 17267,
+      "excluded": {
+        "0": 0,
+        "250": 1,
+        "500": 1,
+        "750": 1
+      }
+    }
+  },
+  "calibration_order": [
+    "2026-10-07/scenario_0",
+    "2026-10-07/scenario_1",
+    "2026-10-07/scenario_2",
+    "2026-10-07/scenario_3",
+    "2026-10-08/scenario_0",
+    "2026-10-08/scenario_1",
