@@ -1636,3 +1636,123 @@
                 0.5199223953205536,
                 0.0,
                 0.4800776046794463
+              ],
+              "nominal_saving_bp": 0.04007010989380842,
+              "nominal_extra_es_bp": 0.36782358704663864,
+              "break_even_surcharge_bp": 0.08346590114438628
+            },
+            "hindsight_only": {
+              "mean_bp": 0.9271542832108699,
+              "es_bp": 1.2267615795262374,
+              "saving_bp": 0.08347226581981422,
+              "extra_es_bp": -0.06073120566458656,
+              "action_share": [
+                0.8786702959402328,
+                0.009787455840620837,
+                0.11154224821914635
+              ],
+              "nominal_saving_bp": 0.0840544457005115,
+              "nominal_extra_es_bp": -0.061604848180145666,
+              "break_even_surcharge_bp": 0.7218941128628361
+            },
+            "budget_0.0": {
+              "mean_bp": 1.010626549030684,
+              "es_bp": 1.2874927851908242,
+              "saving_bp": 0.0,
+              "extra_es_bp": 2.220446049250313e-16,
+              "action_share": [
+                1.0,
+                0.0,
+                0.0
+              ],
+              "nominal_saving_bp": 0.0,
+              "nominal_extra_es_bp": 2.220446049250313e-16,
+              "break_even_surcharge_bp": null,
+              "within_budget": true
+            },
+            "budget_0.025": {
+              "mean_bp": 1.0022226831898604,
+              "es_bp": 1.3070416175755206,
+              "saving_bp": 0.008403865840823676,
+              "extra_es_bp": 0.019548832384696624,
+              "action_share": [
+                0.9374239879539005,
+                0.016943313083272262,
+                0.04563269896282624
+              ],
+              "nominal_saving_bp": 0.008674387618345988,
+              "nominal_extra_es_bp": 0.018098453640023715,
+              "break_even_surcharge_bp": 0.16032697437141727,
+              "within_budget": true
+            },
+            "budget_0.05": {
+              "mean_bp": 0.9976054922989964,
+              "es_bp": 1.3225506985103646,
+              "saving_bp": 0.013021056731687741,
+              "extra_es_bp": 0.03505791331954056,
+              "action_share": [
+                0.8615361221259554,
+                0.07588786582797451,
+                0.0625760120460995
+              ],
+              "nominal_saving_bp": 0.013523656456488163,
+              "nominal_extra_es_bp": 0.03367764506576254,
+              "break_even_surcharge_bp": 0.1345370459748856,
+              "within_budget": true
+            },
+            "budget_0.1": {
+              "mean_bp": 0.9902073883085698,
+              "es_bp": 1.3513221159863238,
+              "saving_bp": 0.020419160722114416,
+              "extra_es_bp": 0.0638293307954998,
+              "action_share": [
+                0.8174871157992477,
+                0.005469969971295177,
+                0.17704291422945503
+              ],
+              "nominal_saving_bp": 0.021318050218189916,
+              "nominal_extra_es_bp": 0.06236372290001513,
+              "break_even_surcharge_bp": 0.1185799272950846,
+              "within_budget": true
+            }
+          }
+        }
+      }
+    },
+    "spot_swap_ridge": {
+      "ridge": {
+        "policy": "spot_swap_ridge",
+        "penalty": 0.01,
+        "rows": 69054,
+        "features": [
+          "side",
+          "spread",
+          "volatility_60s",
+          "spot_age",
+          "depth_taken",
+          "depth_joined",
+          "side_x_spot_skew_top",
+          "side_x_spot_skew_5",
+          "side_x_spot_return_100ms",
+          "side_x_spot_return_1s",
+          "side_x_swap_skew_top",
+          "side_x_swap_skew_5",
+          "side_x_swap_return_100ms",
+          "side_x_swap_return_1s",
+          "swap_age",
+          "side_x_gap",
+          "side_x_gap_change"
+        ],
+        "centre": [
+          0.0,
+          0.01175184402323016,
+          0.4407885871765229,
+          0.05496964694297445,
+          18.127772357563295,
+          18.127772357563114,
+          3.007276062191531e-17,
+          -5.087155599664137e-18,
+          -3.0869004073338266e-19,
+          1.270130896767564e-18,
+          -9.900589952271721e-18,
+          1.889440290988913e-17,
