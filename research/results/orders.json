@@ -3276,3 +3276,69 @@
               "es_bp": 1.2874927851908242,
               "saving_bp": 0.0,
               "extra_es_bp": 2.220446049250313e-16,
+              "action_share": [
+                1.0,
+                0.0,
+                0.0
+              ],
+              "nominal_saving_bp": 0.0,
+              "nominal_extra_es_bp": 2.220446049250313e-16,
+              "break_even_surcharge_bp": null,
+              "within_budget": true
+            },
+            "budget_0.025": {
+              "mean_bp": 1.0022946932973138,
+              "es_bp": 1.3009611746383065,
+              "saving_bp": 0.008331855733370329,
+              "extra_es_bp": 0.01346838944748252,
+              "action_share": [
+                0.9373081600741299,
+                0.024237292785090767,
+                0.03845454714077943
+              ],
+              "nominal_saving_bp": 0.008584721701036946,
+              "nominal_extra_es_bp": 0.012022475417758915,
+              "break_even_surcharge_bp": 0.16974845963366167,
+              "within_budget": true
+            },
+            "budget_0.05": {
+              "mean_bp": 0.9969059077456026,
+              "es_bp": 1.319001020741758,
+              "saving_bp": 0.013720641285081424,
+              "extra_es_bp": 0.03150823555093396,
+              "action_share": [
+                0.8581146297550639,
+                0.07919353031904933,
+                0.06269183992587016
+              ],
+              "nominal_saving_bp": 0.014232084310508382,
+              "nominal_extra_es_bp": 0.030130367361575594,
+              "break_even_surcharge_bp": 0.13913655679072798,
+              "within_budget": true
+            },
+            "budget_0.1": {
+              "mean_bp": 0.9896084067317314,
+              "es_bp": 1.351386068416961,
+              "saving_bp": 0.02101814229895271,
+              "extra_es_bp": 0.06389328322613697,
+              "action_share": [
+                0.8176669586730676,
+                0.007983125302138903,
+                0.17434991602478717
+              ],
+              "nominal_saving_bp": 0.021909849692331975,
+              "nominal_extra_es_bp": 0.06242935607752442,
+              "break_even_surcharge_bp": 0.12285335893257944,
+              "within_budget": true
+            }
+          }
+        }
+      }
+    }
+  },
+  "versions": {
+    "python": "3.13.1",
+    "numpy": "2.5.5",
+    "scipy": "1.18.1"
+  }
+}
