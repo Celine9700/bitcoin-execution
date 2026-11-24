@@ -23,3 +23,6 @@ Slow cases matter too. One spot message in a hundred takes over 5 µs and one tr
 ~~~powershell
 cd walkforward
 python walk.py report
+~~~
+
+The [live simulator](execution/live/README.md#speed) explains what the order book timing covers. The decision times come from the command above, which needs [local data](walkforward/README.md#run-it).
