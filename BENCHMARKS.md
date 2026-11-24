@@ -16,3 +16,10 @@ Slow cases matter too. One spot message in a hundred takes over 5 µs and one tr
 |---|---:|
 | Replay a day of 4.0 million spot messages | 8.6 s |
 | Turn 93 days of samples into Parquet, check them with DuckDB and build the inputs | 25 s |
+| Fit and score three models over eight folds, 1.9 million test orders | 6 min |
+
+## Repeat them
+
+~~~powershell
+cd walkforward
+python walk.py report
