@@ -9,3 +9,10 @@ Measured in December 2026 on my laptop, an Intel i7-1370P with Windows 11, g++ a
 | [Decision, ridge](walkforward/README.md) | One prediction, called from Python | 5 µs |
 | Decision, neural network | | 206 µs |
 | Decision, boosted trees | | 1,239 µs |
+
+Slow cases matter too. One spot message in a hundred takes over 5 µs and one tree prediction in a hundred over 4 ms.
+
+| Whole job | Time |
+|---|---:|
+| Replay a day of 4.0 million spot messages | 8.6 s |
+| Turn 93 days of samples into Parquet, check them with DuckDB and build the inputs | 25 s |
