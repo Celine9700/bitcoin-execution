@@ -21,3 +21,13 @@ The spot model cut the average cost every day for 42 days. For the most expensiv
 | Spot model with futures data | $97.49 | $102.19 | $341 |
 
 Every five seconds I simulated a buy and a sell separately. I measured each trade against the midpoint between the best bid and offer at the time of the decision. On bitcoin, the spot model beat that midpoint by $2.21 per million on average. Subtracting that from the assumed $100 fee gives the $97.79 in the table.
+
+I trained the models on September 2026 bitcoin data and picked the settings in October. The test ran from November 1 to December 12 and covered 1.45 million orders per coin. I used the same models for ether, with each order set to 0.344052 ETH to match the value of 0.01 BTC at the October 25 close.
+
+These were small orders on one exchange. The replay can't tell me how other traders would have reacted to them.
+
+## The four studies
+
+All dollar amounts below are per $1 million traded. Each study uses its own sample of simulated orders.
+
+| Study | Main finding | Sample |
