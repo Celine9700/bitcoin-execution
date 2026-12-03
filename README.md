@@ -31,3 +31,8 @@ These were small orders on one exchange. The replay can't tell me how other trad
 All dollar amounts below are per $1 million traded. Each study uses its own sample of simulated orders.
 
 | Study | Main finding | Sample |
+|---|---|---|
+| [Adding futures prices](#was-the-futures-feed-worth-it) | Futures data saved an extra **$0.31** over the spot model, below my $2 target. | 1.45 million BTC orders over 42 days set aside for testing |
+| [Comparing three models](#would-a-bigger-model-do-better) | Ridge regression cost **$97.41** on average, the neural network $97.45 and boosted trees $97.52. | 8 weekly tests on 56 days used in earlier studies |
+| [Splitting a large order](#what-if-the-order-is-bigger) | Equal slices saved **$18** on average. The worst 5% of orders cost $1,337 on average, up from $257. | 4,004 orders of 1 BTC each over 7 previously studied days |
+| [Setting a risk limit](#can-i-limit-the-bad-outcomes) | The average cost of the worst 5% fell from **$164.90 to $130.16**. Average savings across all orders fell from $4.21 to $0.83. | 34,534 orders of 0.01 BTC each on October 9, 2026 |
