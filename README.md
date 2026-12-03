@@ -14,3 +14,10 @@ The spot model cut the average cost every day for 42 days. For the most expensiv
 
 | Execution strategy | All BTC orders | All ETH orders | Costliest 5% of BTC orders |
 |---|---:|---:|---:|
+| Right away | $103.13 | $107.84 | $216 |
+| One second later | $103.16 | $107.90 | $452 |
+| Half now, the rest one second later | $102.52 | $106.28 | $300 |
+| Spot model | $97.79 | $102.48 | $343 |
+| Spot model with futures data | $97.49 | $102.19 | $341 |
+
+Every five seconds I simulated a buy and a sell separately. I measured each trade against the midpoint between the best bid and offer at the time of the decision. On bitcoin, the spot model beat that midpoint by $2.21 per million on average. Subtracting that from the assumed $100 fee gives the $97.79 in the table.
