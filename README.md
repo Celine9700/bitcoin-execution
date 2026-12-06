@@ -36,3 +36,13 @@ All dollar amounts below are per $1 million traded. Each study uses its own samp
 | [Comparing three models](#would-a-bigger-model-do-better) | Ridge regression cost **$97.41** on average, the neural network $97.45 and boosted trees $97.52. | 8 weekly tests on 56 days used in earlier studies |
 | [Splitting a large order](#what-if-the-order-is-bigger) | Equal slices saved **$18** on average. The worst 5% of orders cost $1,337 on average, up from $257. | 4,004 orders of 1 BTC each over 7 previously studied days |
 | [Setting a risk limit](#can-i-limit-the-bad-outcomes) | The average cost of the worst 5% fell from **$164.90 to $130.16**. Average savings across all orders fell from $4.21 to $0.83. | 34,534 orders of 0.01 BTC each on October 9, 2026 |
+
+I placed no live orders for any of this.
+
+## Was the futures feed worth it?
+
+In the [first weekend test](execution/README.md), watching bitcoin perpetual futures saved less than a cent per million. Before downloading the six weeks of data, I [wrote down my guess](execution/release2/reports/prediction.md) that the saving would be within 20 cents of zero.
+
+I underestimated it. The extra feed saved 31 cents per million, with a 95% interval of 18 to 46 cents. I'd set $2 as the minimum that would make it worth using.
+
+The archive timestamps each update, but it can't tell me when I'd have received it. Those 31 cents assume both feeds took 50 milliseconds to reach me. When I gave the futures feed an extra 50 milliseconds of delay and refitted the models, the saving fell to about 2 cents.
