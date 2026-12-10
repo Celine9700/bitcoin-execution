@@ -56,3 +56,8 @@ The six-week test used ridge regression, which adds up the inputs with a weight 
 I refitted all three every week for eight weeks. Each time, a model trained on 28 days, picked its settings on the next 7 and was scored on the 7 after that. It never saw a test week while it was learning.
 
 | Cost per $1 million traded, 56 test days | Average | Costliest 5% of each day |
+|---|---:|---:|
+| Right away | $102.70 | $182 |
+| One second later | $102.74 | $367 |
+| Half now, the rest one second later | $102.15 | $250 |
+| Ridge regression | $97.41 | $274 |
