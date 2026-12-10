@@ -46,3 +46,13 @@ In the [first weekend test](execution/README.md), watching bitcoin perpetual fut
 I underestimated it. The extra feed saved 31 cents per million, with a 95% interval of 18 to 46 cents. I'd set $2 as the minimum that would make it worth using.
 
 The archive timestamps each update, but it can't tell me when I'd have received it. Those 31 cents assume both feeds took 50 milliseconds to reach me. When I gave the futures feed an extra 50 milliseconds of delay and refitted the models, the saving fell to about 2 cents.
+
+The [six-week study](execution/release2/README.md) has the full delay table and the [daily results](execution/release2/reports/test.json).
+
+## Would a bigger model do better?
+
+The six-week test used ridge regression, which adds up the inputs with a weight on each one. It can't learn that two signals matter only when they appear together. Boosted trees and neural networks can, so I tried both.
+
+I refitted all three every week for eight weeks. Each time, a model trained on 28 days, picked its settings on the next 7 and was scored on the 7 after that. It never saw a test week while it was learning.
+
+| Cost per $1 million traded, 56 test days | Average | Costliest 5% of each day |
