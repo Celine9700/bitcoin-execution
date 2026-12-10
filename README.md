@@ -61,3 +61,11 @@ I refitted all three every week for eight weeks. Each time, a model trained on 2
 | One second later | $102.74 | $367 |
 | Half now, the rest one second later | $102.15 | $250 |
 | Ridge regression | $97.41 | $274 |
+| Boosted trees | $97.52 | $274 |
+| Neural network (PyTorch) | $97.45 | $268 |
+
+**Ridge had the lowest average cost.** Compared with it, the trees cost 10 cents more per million and the network 4 cents more. Both 95% intervals include zero. The trees beat ridge on 28 of the 56 days. So did the network. I'd set $2 as the smallest difference worth caring about.
+
+**Slow data hurt more than a simple model did.** I gave the same fitted models prices that were older than they expected:
+
+| Extra delay | Ridge saves | Trees save | Network saves |
