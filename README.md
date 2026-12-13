@@ -76,3 +76,13 @@ I refitted all three every week for eight weeks. Each time, a model trained on 2
 | 450 ms | $3.10 | $3.06 | $3.06 |
 
 The [data pipeline](walkforward/pipeline.py) behind this stores 93 days of samples as Parquet files and builds 17 inputs per order with Polars. DuckDB then checks 14 rules, such as no price from after the decision.
+
+These dates aren't new. My earlier tests had already used all of them, so I treat this as exploration. I also tried only three settings per model. The [full comparison](walkforward/README.md) has the method, tests and commands.
+
+## What if the order is bigger?
+
+An order for 0.01 BTC barely touches the market. One for 1 BTC can use up everything on offer at the best price. The usual answer is to cut it into pieces.
+
+I simulated 4,004 orders to buy or sell 1 BTC between October 5 and 11, 2026. Each had five minutes to finish, and I handled it in three ways:
+
+- **All at once.** Trade the whole amount, then keep trying for anything that's missing.
