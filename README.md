@@ -69,3 +69,10 @@ I refitted all three every week for eight weeks. Each time, a model trained on 2
 **Slow data hurt more than a simple model did.** I gave the same fitted models prices that were older than they expected:
 
 | Extra delay | Ridge saves | Trees save | Network saves |
+|---|---:|---:|---:|
+| None | $5.28 | $5.18 | $5.24 |
+| 50 ms | $4.71 | $4.71 | $4.75 |
+| 200 ms | $3.90 | $3.95 | $3.94 |
+| 450 ms | $3.10 | $3.06 | $3.06 |
+
+The [data pipeline](walkforward/pipeline.py) behind this stores 93 days of samples as Parquet files and builds 17 inputs per order with Polars. DuckDB then checks 14 rules, such as no price from after the decision.
