@@ -86,3 +86,9 @@ An order for 0.01 BTC barely touches the market. One for 1 BTC can use up everyt
 I simulated 4,004 orders to buy or sell 1 BTC between October 5 and 11, 2026. Each had five minutes to finish, and I handled it in three ways:
 
 - **All at once.** Trade the whole amount, then keep trying for anything that's missing.
+- **Equal slices.** Trade one thirtieth every ten seconds.
+- **Timed slices.** Do the same, but let a model trained on September data hold a slice back for five seconds.
+
+| Cost per $1 million traded | Average | Costliest 5% | Costliest 1% |
+|---|---:|---:|---:|
+| All at once | $120 | $257 | $384 |
