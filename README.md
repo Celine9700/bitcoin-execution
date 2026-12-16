@@ -92,3 +92,11 @@ I simulated 4,004 orders to buy or sell 1 BTC between October 5 and 11, 2026. Ea
 | Cost per $1 million traded | Average | Costliest 5% | Costliest 1% |
 |---|---:|---:|---:|
 | All at once | $120 | $257 | $384 |
+| Equal slices | $102 | $1,337 | $2,231 |
+| Timed slices | $93 | $1,341 | $2,245 |
+
+**Slicing saved $18 on average and made the bad orders five times as expensive.** It avoids using up the best prices, but the order stays open for five minutes while the market moves. The model saved about another $9, with a 95% interval of $6 to $11. It didn't help with the bad orders.
+
+I repeated the test with slower and larger orders:
+
+| Average cost per $1 million | All at once | Equal slices | Timed slices |
