@@ -100,3 +100,9 @@ I simulated 4,004 orders to buy or sell 1 BTC between October 5 and 11, 2026. Ea
 I repeated the test with slower and larger orders:
 
 | Average cost per $1 million | All at once | Equal slices | Timed slices |
+|---|---:|---:|---:|
+| 1 BTC, order takes 50 ms to arrive | $120 | $102 | $93 |
+| 1 BTC, 250 ms | $120 | $102 | $95 |
+| 10 BTC, 50 ms | $144 | $107 | $100 |
+
+At 10 BTC, "all at once" took 31 seconds on average because the book kept running out.
