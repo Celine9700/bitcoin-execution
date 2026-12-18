@@ -116,3 +116,10 @@ This is one week of data that I'd already used for another question, and nobody 
 Waiting for a better price saved money on average, but it made the most expensive orders cost more. How much of the saving could I keep if I put a limit on that extra cost?
 
 I trained the spot model on October 5–6 and used October 7–8 to set the trading rules. For each order, the model could trade immediately, split the order in half or wait one second. I compared those choices on **34,534 simulated orders of 0.01 BTC each on October 9, 2026**.
+
+**Results per $1 million traded**
+
+| Strategy | Average savings vs. trading immediately | Average cost of the most expensive 5% of orders |
+|---|---:|---:|
+| Trade immediately | $0.00 | $128.80 |
+| Spot model without a risk limit | $4.21 | $164.90 |
