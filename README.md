@@ -106,3 +106,13 @@ I repeated the test with slower and larger orders:
 | 10 BTC, 50 ms | $144 | $107 | $100 |
 
 At 10 BTC, "all at once" took 31 seconds on average because the book kept running out.
+
+Each piece acts on prices that are 50 milliseconds old and takes only what's on display close to the best price. The rest is cancelled and tried again. Nothing is sent when the prices are over a second old. I also ran a version that could never hold more than 80% of the order. The [study](schedule/README.md) has that result and every rule.
+
+This is one week of data that I'd already used for another question, and nobody in the simulation reacts to my orders.
+
+## Can I limit the bad outcomes?
+
+Waiting for a better price saved money on average, but it made the most expensive orders cost more. How much of the saving could I keep if I put a limit on that extra cost?
+
+I trained the spot model on October 5–6 and used October 7–8 to set the trading rules. For each order, the model could trade immediately, split the order in half or wait one second. I compared those choices on **34,534 simulated orders of 0.01 BTC each on October 9, 2026**.
