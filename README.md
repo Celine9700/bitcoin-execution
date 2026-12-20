@@ -123,3 +123,14 @@ I trained the spot model on October 5–6 and used October 7–8 to set the trad
 |---|---:|---:|
 | Trade immediately | $0.00 | $128.80 |
 | Spot model without a risk limit | $4.21 | $164.90 |
+| Spot model with a risk limit | $0.83 | $130.16 |
+
+**The risk limit kept about 20% of the average savings.** It reduced the average cost of the worst 5% by $34.74 per million, bringing it within $1.36 of immediate execution.
+
+The last column measures **expected shortfall**. I ranked each strategy's orders by cost and averaged the most expensive 5%. During calibration, I used a [linear program](research/methods.md#conservative-linear-program-and-certificate) to keep that average within $2.50 per million of immediate execution. Individual orders could still cost more.
+
+With the limit in place, the model traded immediately about 94% of the time. [The comparison](research/README.md#a-required-btc-spot-order) covers one day, so it leaves open how well the rule would work in other market conditions.
+
+## A bug I ran into
+
+The [order simulator](execution/live/README.md) once let me buy the same coins twice. My first order took everything on offer at a price, but the recording still showed those coins for sale. The simulator now keeps track of how much it has used until the next update at that price.
