@@ -150,3 +150,10 @@ python -m pip install -r execution/requirements.txt
 cd execution
 cmake -S . -B build -DCMAKE_CXX_COMPILER=g++ -G Ninja
 cmake --build build
+ctest --test-dir build --output-on-failure
+python -m pytest -q
+~~~
+
+The tests run offline. If the pilot archive is missing, pytest skips the two tests that use it. Repeating the full six-week study streams 86 GB.
+
+| Folder | What's inside |
