@@ -134,3 +134,13 @@ With the limit in place, the model traded immediately about 94% of the time. [Th
 ## A bug I ran into
 
 The [order simulator](execution/live/README.md) once let me buy the same coins twice. My first order took everything on offer at a price, but the recording still showed those coins for sale. The simulator now keeps track of how much it has used until the next update at that price.
+
+## Mistakes I found on a second look
+
+I found three problems in the first weekend study. A read error could make a partial file look complete. A check that used yesterday's futures prices could pair them with a stale spot price. When the day's first update landed exactly on the cutoff, one timing check counted it too early.
+
+I kept the original code unchanged so anyone can verify what I ran. The [separate patch](audit/execution-next.patch) fixes all three problems. The [audit](audit/findings.md) explains how I tested the fixes.
+
+## Run the order book tests
+
+These commands build the [C++ order book](execution/cpp/book.hpp) and check it against a [Python implementation](execution/reference.py). I used Python 3.13, CMake, Ninja and g++ with C++20 support.
