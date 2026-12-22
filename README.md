@@ -144,3 +144,9 @@ I kept the original code unchanged so anyone can verify what I ran. The [separat
 ## Run the order book tests
 
 These commands build the [C++ order book](execution/cpp/book.hpp) and check it against a [Python implementation](execution/reference.py). I used Python 3.13, CMake, Ninja and g++ with C++20 support.
+
+~~~powershell
+python -m pip install -r execution/requirements.txt
+cd execution
+cmake -S . -B build -DCMAKE_CXX_COMPILER=g++ -G Ninja
+cmake --build build
