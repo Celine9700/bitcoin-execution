@@ -157,3 +157,8 @@ python -m pytest -q
 The tests run offline. If the pilot archive is missing, pytest skips the two tests that use it. Repeating the full six-week study streams 86 GB.
 
 | Folder | What's inside |
+|---|---|
+| [execution](execution/README.md) | The first weekend test, the [six-week test](execution/release2/README.md) and the [live simulator](execution/live/README.md) |
+| [walkforward](walkforward/README.md) | Polars, Parquet and DuckDB pipeline, and three models compared week by week |
+| [schedule](schedule/README.md) | Five-minute orders in C++, checked against a second version in Python |
+| [research](research/README.md) | Orders with a cap on bad outcomes |
