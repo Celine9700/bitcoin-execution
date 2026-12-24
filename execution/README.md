@@ -20,6 +20,11 @@ The [prediction](reports/prediction.md) was committed before the two days were d
 
 A desk must trade 0.01 BTC on OKX spot, now or one second from now. One model decides from the spot order book alone. A second also sees the BTC perpetual futures book. The question is whether the second one pays less on the same orders. The rules were fixed beforehand in [week1-protocol.json](../week1-protocol.json).
 
+## Later work
+
+- [Release 2](release2/README.md) repeats the test on six later weeks and carries the same models to ETH. It finds a futures saving that is real, very small, and gone when futures data arrives 50 ms later than spot data.
+- [Live session](live/README.md) works an order through a feed that drops, stalls and disconnects, under risk limits. It also has the speed measurements and the Linux results.
+
 ## How it works
 
 | Part | Role |
