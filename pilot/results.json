@@ -1,0 +1,81 @@
+{
+  "url": "https://static.okx.com/cdn/okx/match/orderbook/L2/400lv/daily/20250831/BTC-USDT-L2orderbook-400lv-2025-08-31.tar.gz",
+  "sha256": "9092fcede3f460eebc1070ae9f695e45214e00962d6c296529b6b458e227a369",
+  "horizon_ms": 1000,
+  "stride_ms": 2000,
+  "max_quote_age_ms": 1000,
+  "quality": {
+    "messages": 3898892,
+    "snapshots": 1440,
+    "max_intermessage_ms": 900,
+    "windows": 43198,
+    "stale": 0,
+    "ties": 0,
+    "positive_signal": 21311,
+    "negative_signal": 21887,
+    "first_utc": "2025-08-31T00:00:00.005000+00:00",
+    "last_utc": "2025-08-31T23:59:59.975000+00:00"
+  },
+  "results": [
+    {
+      "delay_ms": 0,
+      "observations": 43198,
+      "correct": 5637,
+      "unchanged": 36853,
+      "wrong": 708,
+      "signed_mid_bp": 0.05211892,
+      "crossed_bp": 0.04287913,
+      "net_at_1bp_per_side": -1.95712087
+    },
+    {
+      "delay_ms": 50,
+      "observations": 43198,
+      "correct": 5577,
+      "unchanged": 36863,
+      "wrong": 758,
+      "signed_mid_bp": 0.0508006,
+      "crossed_bp": 0.04152069,
+      "net_at_1bp_per_side": -1.95847931
+    },
+    {
+      "delay_ms": 100,
+      "observations": 43198,
+      "correct": 5526,
+      "unchanged": 36878,
+      "wrong": 794,
+      "signed_mid_bp": 0.04941966,
+      "crossed_bp": 0.04015123,
+      "net_at_1bp_per_side": -1.95984877
+    },
+    {
+      "delay_ms": 250,
+      "observations": 43198,
+      "correct": 5368,
+      "unchanged": 36902,
+      "wrong": 928,
+      "signed_mid_bp": 0.04656273,
+      "crossed_bp": 0.03730851,
+      "net_at_1bp_per_side": -1.96269149
+    },
+    {
+      "delay_ms": 500,
+      "observations": 43198,
+      "correct": 5216,
+      "unchanged": 36936,
+      "wrong": 1046,
+      "signed_mid_bp": 0.04383077,
+      "crossed_bp": 0.0346006,
+      "net_at_1bp_per_side": -1.9653994
+    },
+    {
+      "delay_ms": 1000,
+      "observations": 43198,
+      "correct": 5063,
+      "unchanged": 36906,
+      "wrong": 1229,
+      "signed_mid_bp": 0.03823879,
+      "crossed_bp": 0.028999,
+      "net_at_1bp_per_side": -1.971001
+    }
+  ]
+}
