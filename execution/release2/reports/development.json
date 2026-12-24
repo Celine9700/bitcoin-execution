@@ -1,0 +1,1332 @@
+{
+  "trials": [
+    {
+      "policy": "spot_ridge",
+      "penalty": 1.0,
+      "validation_cost_bp": 0.9708941243539464
+    },
+    {
+      "policy": "spot_ridge",
+      "penalty": 0.01,
+      "validation_cost_bp": 0.9703628667433166
+    },
+    {
+      "policy": "spot_ridge",
+      "penalty": 0.0001,
+      "validation_cost_bp": 0.9704381448054143
+    },
+    {
+      "policy": "spot_swap_ridge",
+      "penalty": 1.0,
+      "validation_cost_bp": 0.9709109995654025
+    },
+    {
+      "policy": "spot_swap_ridge",
+      "penalty": 0.01,
+      "validation_cost_bp": 0.9702583668933542
+    },
+    {
+      "policy": "spot_swap_ridge",
+      "penalty": 0.0001,
+      "validation_cost_bp": 0.970348202318571
+    }
+  ],
+  "models": [
+    {
+      "policy": "spot_ridge",
+      "penalty": 0.01,
+      "rows": 1035912,
+      "features": [
+        "side",
+        "spread",
+        "volatility_60s",
+        "spot_age",
+        "depth_taken",
+        "depth_joined",
+        "side_x_spot_skew_top",
+        "side_x_spot_skew_5",
+        "side_x_spot_return_100ms",
+        "side_x_spot_return_1s"
+      ],
+      "centre": [
+        0.0,
+        0.012675248105771001,
+        0.46085916817744865,
+        0.04937155086524464,
+        17.773428690554127,
+        17.773428690554162,
+        4.438557859928592e-17,
+        9.479173506921556e-18,
+        2.657902506265386e-19,
+        -3.289154351503415e-19
+      ],
+      "scale": [
+        1.0,
+        0.01330856312308291,
+        0.3713759450242383,
+        0.07639253578443217,
+        1.139259503454849,
+        1.1392595034548443,
+        0.6421813038414275,
+        0.5723825599304867,
+        0.1609652755316269,
+        0.5796490089008727
+      ],
+      "slopes": [
+        0.00797876153897968,
+        -0.0015190674587152616,
+        0.0006487339126622862,
+        0.00025211395481660365,
+        -0.01686867556315491,
+        0.023897265158106445,
+        0.07626622829187525,
+        -0.007700009874779499,
+        1.3360560469007927e-05,
+        -0.0017383130362271923
+      ],
+      "intercept": 0.00019445561313666414
+    },
+    {
+      "policy": "spot_swap_ridge",
+      "penalty": 0.01,
+      "rows": 1035912,
+      "features": [
+        "side",
+        "spread",
+        "volatility_60s",
+        "spot_age",
+        "depth_taken",
+        "depth_joined",
+        "side_x_spot_skew_top",
+        "side_x_spot_skew_5",
+        "side_x_spot_return_100ms",
+        "side_x_spot_return_1s",
+        "side_x_swap_skew_top",
+        "side_x_swap_skew_5",
+        "side_x_swap_return_100ms",
+        "side_x_swap_return_1s",
+        "swap_age",
+        "side_x_gap",
+        "side_x_gap_change"
+      ],
+      "centre": [
+        0.0,
+        0.012675248105771001,
+        0.46085916817744865,
+        0.04937155086524464,
+        17.773428690554127,
+        17.773428690554162,
+        4.438557859928592e-17,
+        9.479173506921556e-18,
+        2.657902506265386e-19,
+        -3.289154351503415e-19,
+        1.4834847057046308e-17,
+        9.023900529235452e-18,
+        1.5368678201550657e-19,
+        8.224493481080875e-19,
+        0.017858443574431976,
+        3.964451928209788e-15,
+        -8.616748447731331e-20
+      ],
+      "scale": [
+        1.0,
+        0.01330856312308291,
+        0.3713759450242383,
+        0.07639253578443217,
+        1.139259503454849,
+        1.1392595034548443,
+        0.6421813038414275,
+        0.5723825599304867,
+        0.1609652755316269,
+        0.5796490089008727,
+        0.5756591455764395,
+        0.5805352735126468,
+        0.15573974684877462,
+        0.5685141528314837,
+        0.03124150128344382,
+        4.576198835021508,
+        0.2949201318231663
+      ],
+      "slopes": [
+        0.03544770396308818,
+        -0.0015225681897838121,
+        0.0006875055349810669,
+        0.00020067866932403964,
+        -0.012865768673760188,
+        0.019897945319882822,
+        0.0646161928869344,
+        -0.011476723391543351,
+        -0.0021866592948739452,
+        -0.005270829283093259,
+        0.03961003890900423,
+        -0.0021034317611105195,
+        0.0026232684811631,
+        0.002371554107220337,
+        0.0003181114228534933,
+        0.03032282330805814,
+        0.01485315393079184
+      ],
+      "intercept": 0.00019445561313666414
+    }
+  ],
+  "volatility_limits_bp": [
+    0.2862654329157109,
+    0.5171658463667665
+  ],
+  "training": {
+    "fee_bp": 1,
+    "residual_penalty_bp": null,
+    "days": {
+      "2026-09-01": {
+        "decisions": 17267,
+        "scored": 17267,
+        "fallback": 0,
+        "stale_at_arrival": 0,
+        "mean_cost_bp": {
+          "immediate": 1.0159716721114327,
+          "delayed": 1.0163869772084453,
+          "equal_split": 1.0088765333861234,
+          "spot_ridge": 0.9644100886348799,
+          "spot_swap_ridge": 0.9624066309130225
+        },
+        "incomplete_orders": {
+          "immediate": 0,
+          "delayed": 0,
+          "equal_split": 0,
+          "spot_ridge": 0,
+          "spot_swap_ridge": 0
+        },
+        "share_waiting": {
+          "spot_ridge": 0.4979150981641281,
+          "spot_swap_ridge": 0.4973359587652748
+        },
+        "share_changed_by_swap": 0.09903283720391498
+      },
+      "2026-09-02": {
+        "decisions": 17267,
+        "scored": 17267,
+        "fallback": 0,
+        "stale_at_arrival": 0,
+        "mean_cost_bp": {
+          "immediate": 1.018588164530554,
+          "delayed": 1.0184734506017605,
+          "equal_split": 1.009299212225429,
+          "spot_ridge": 0.9719929618311981,
+          "spot_swap_ridge": 0.9711353825276025
+        },
+        "incomplete_orders": {
+          "immediate": 0,
+          "delayed": 0,
+          "equal_split": 0,
+          "spot_ridge": 0,
+          "spot_swap_ridge": 0
+        },
+        "share_waiting": {
+          "spot_ridge": 0.49695951815602013,
+          "spot_swap_ridge": 0.49522209995946026
+        },
+        "share_changed_by_swap": 0.1089940348641918
+      },
+      "2026-09-03": {
+        "decisions": 17267,
+        "scored": 17267,
+        "fallback": 0,
+        "stale_at_arrival": 0,
+        "mean_cost_bp": {
+          "immediate": 1.0203796691271152,
+          "delayed": 1.020512987122385,
+          "equal_split": 1.010578842740508,
+          "spot_ridge": 0.9619502749807697,
+          "spot_swap_ridge": 0.9606279607676432
+        },
+        "incomplete_orders": {
+          "immediate": 0,
+          "delayed": 0,
+          "equal_split": 0,
+          "spot_ridge": 0,
+          "spot_swap_ridge": 0
+        },
+        "share_waiting": {
+          "spot_ridge": 0.49455608965077896,
+          "spot_swap_ridge": 0.493774251462327
+        },
+        "share_changed_by_swap": 0.11197660276828633
+      },
+      "2026-09-04": {
+        "decisions": 17267,
+        "scored": 17267,
+        "fallback": 0,
+        "stale_at_arrival": 0,
+        "mean_cost_bp": {
+          "immediate": 1.0176147387529169,
+          "delayed": 1.0178244856456875,
+          "equal_split": 1.0100120324728734,
+          "spot_ridge": 0.9773123958466364,
+          "spot_swap_ridge": 0.9746010933163765
+        },
+        "incomplete_orders": {
+          "immediate": 0,
+          "delayed": 0,
+          "equal_split": 0,
+          "spot_ridge": 0,
+          "spot_swap_ridge": 0
+        },
+        "share_waiting": {
+          "spot_ridge": 0.4946429605606069,
+          "spot_swap_ridge": 0.4955406266288296
+        },
+        "share_changed_by_swap": 0.09958301963282562
+      },
+      "2026-09-05": {
+        "decisions": 17267,
+        "scored": 17267,
+        "fallback": 0,
+        "stale_at_arrival": 0,
+        "mean_cost_bp": {
+          "immediate": 1.009089248271206,
+          "delayed": 1.009429914836816,
+          "equal_split": 1.006773578118472,
+          "spot_ridge": 0.9950251085923508,
+          "spot_swap_ridge": 0.9954932361205883
+        },
+        "incomplete_orders": {
+          "immediate": 0,
+          "delayed": 0,
+          "equal_split": 0,
+          "spot_ridge": 0,
+          "spot_swap_ridge": 0
+        },
+        "share_waiting": {
+          "spot_ridge": 0.48873573869230325,
+          "spot_swap_ridge": 0.49021254415937915
+        },
+        "share_changed_by_swap": 0.11336653732553426
+      },
+      "2026-09-06": {
+        "decisions": 17267,
+        "scored": 17267,
+        "fallback": 0,
+        "stale_at_arrival": 0,
+        "mean_cost_bp": {
+          "immediate": 1.009511797721791,
+          "delayed": 1.0094877634780295,
+          "equal_split": 1.0069707065313867,
+          "spot_ridge": 0.9864510339883814,
+          "spot_swap_ridge": 0.9862643998648711
+        },
+        "incomplete_orders": {
+          "immediate": 0,
+          "delayed": 0,
+          "equal_split": 0,
+          "spot_ridge": 0,
+          "spot_swap_ridge": 0
+        },
+        "share_waiting": {
+          "spot_ridge": 0.4974228296751028,
+          "spot_swap_ridge": 0.4970174320959055
+        },
+        "share_changed_by_swap": 0.09729541900735507
+      },
+      "2026-09-07": {
+        "decisions": 17267,
+        "scored": 17267,
+        "fallback": 0,
+        "stale_at_arrival": 0,
+        "mean_cost_bp": {
+          "immediate": 1.0103700546103846,
+          "delayed": 1.0108274179373211,
+          "equal_split": 1.007298588605171,
+          "spot_ridge": 0.9782124843174591,
+          "spot_swap_ridge": 0.9767347938745878
+        },
+        "incomplete_orders": {
+          "immediate": 0,
+          "delayed": 0,
+          "equal_split": 0,
+          "spot_ridge": 0,
+          "spot_swap_ridge": 0
+        },
+        "share_waiting": {
+          "spot_ridge": 0.4910812532576591,
+          "spot_swap_ridge": 0.49221057508542304
+        },
+        "share_changed_by_swap": 0.10143626570915619
+      },
+      "2026-09-08": {
+        "decisions": 17267,
+        "scored": 17267,
+        "fallback": 0,
+        "stale_at_arrival": 0,
+        "mean_cost_bp": {
+          "immediate": 1.0138683265537838,
+          "delayed": 1.0146357113915105,
+          "equal_split": 1.0082256069961575,
+          "spot_ridge": 0.9728412393063265,
+          "spot_swap_ridge": 0.9710467063129218
+        },
+        "incomplete_orders": {
+          "immediate": 0,
+          "delayed": 0,
+          "equal_split": 0,
+          "spot_ridge": 0,
+          "spot_swap_ridge": 0
+        },
+        "share_waiting": {
+          "spot_ridge": 0.49597498117796956,
+          "spot_swap_ridge": 0.4953089708692882
+        },
+        "share_changed_by_swap": 0.09790351537615104
+      },
+      "2026-09-09": {
+        "decisions": 17267,
+        "scored": 17267,
+        "fallback": 0,
+        "stale_at_arrival": 0,
+        "mean_cost_bp": {
+          "immediate": 1.0158257126952317,
+          "delayed": 1.0158120361347605,
+          "equal_split": 1.0089589333981521,
+          "spot_ridge": 0.9691019314806092,
+          "spot_swap_ridge": 0.9675737404077439
+        },
+        "incomplete_orders": {
+          "immediate": 0,
+          "delayed": 0,
+          "equal_split": 0,
+          "spot_ridge": 0,
+          "spot_swap_ridge": 0
+        },
+        "share_waiting": {
+          "spot_ridge": 0.4996814733306307,
+          "spot_swap_ridge": 0.4991602478716627
+        },
+        "share_changed_by_swap": 0.08467018011235304
+      },
+      "2026-09-10": {
+        "decisions": 17267,
+        "scored": 17267,
+        "fallback": 0,
+        "stale_at_arrival": 0,
+        "mean_cost_bp": {
+          "immediate": 1.0166278578247845,
+          "delayed": 1.0162069424177245,
+          "equal_split": 1.0088328588609068,
+          "spot_ridge": 0.9756732731949205,
+          "spot_swap_ridge": 0.9720362403306474
+        },
+        "incomplete_orders": {
+          "immediate": 0,
+          "delayed": 0,
+          "equal_split": 0,
+          "spot_ridge": 0,
+          "spot_swap_ridge": 0
+        },
+        "share_waiting": {
+          "spot_ridge": 0.4975965714947588,
+          "spot_swap_ridge": 0.49629350784733883
+        },
+        "share_changed_by_swap": 0.09494990444199919
+      },
+      "2026-09-11": {
+        "decisions": 17267,
+        "scored": 17267,
+        "fallback": 0,
+        "stale_at_arrival": 0,
+        "mean_cost_bp": {
+          "immediate": 1.0223952723293328,
+          "delayed": 1.021807983320074,
+          "equal_split": 1.0114382029395255,
+          "spot_ridge": 0.9804976103402128,
+          "spot_swap_ridge": 0.9790767384808707
+        },
+        "incomplete_orders": {
+          "immediate": 0,
+          "delayed": 0,
+          "equal_split": 0,
+          "spot_ridge": 0,
+          "spot_swap_ridge": 0
+        },
+        "share_waiting": {
+          "spot_ridge": 0.4919499623559391,
+          "spot_swap_ridge": 0.49252910175479236
+        },
+        "share_changed_by_swap": 0.11895523252446864
+      },
+      "2026-09-12": {
+        "decisions": 17267,
+        "scored": 17267,
+        "fallback": 0,
+        "stale_at_arrival": 0,
+        "mean_cost_bp": {
+          "immediate": 1.0094076697046612,
+          "delayed": 1.0092750841898963,
+          "equal_split": 1.006751782167745,
+          "spot_ridge": 1.0022565707348896,
+          "spot_swap_ridge": 1.0021770316454146
+        },
+        "incomplete_orders": {
+          "immediate": 0,
+          "delayed": 0,
+          "equal_split": 0,
+          "spot_ridge": 0,
+          "spot_swap_ridge": 0
+        },
+        "share_waiting": {
+          "spot_ridge": 0.4982915387733828,
+          "spot_swap_ridge": 0.4977703133144148
+        },
+        "share_changed_by_swap": 0.09694793536804308
+      },
+      "2026-09-13": {
+        "decisions": 17267,
+        "scored": 17267,
+        "fallback": 0,
+        "stale_at_arrival": 0,
+        "mean_cost_bp": {
+          "immediate": 1.0118571655225437,
+          "delayed": 1.0119548940403178,
+          "equal_split": 1.0072882588649423,
+          "spot_ridge": 0.9935046596324016,
+          "spot_swap_ridge": 0.993135263979058
+        },
+        "incomplete_orders": {
+          "immediate": 0,
+          "delayed": 0,
+          "equal_split": 0,
+          "spot_ridge": 0,
+          "spot_swap_ridge": 0
+        },
+        "share_waiting": {
+          "spot_ridge": 0.4997683442404587,
+          "spot_swap_ridge": 0.4992471187814907
+        },
+        "share_changed_by_swap": 0.085365147390977
+      },
+      "2026-09-14": {
+        "decisions": 17267,
+        "scored": 17267,
+        "fallback": 0,
+        "stale_at_arrival": 0,
+        "mean_cost_bp": {
+          "immediate": 1.0199348922648157,
+          "delayed": 1.0197937648052746,
+          "equal_split": 1.0090514285815582,
+          "spot_ridge": 0.9733283315599419,
+          "spot_swap_ridge": 0.9704382899344889
+        },
+        "incomplete_orders": {
+          "immediate": 0,
+          "delayed": 0,
+          "equal_split": 0,
+          "spot_ridge": 0,
+          "spot_swap_ridge": 0
+        },
+        "share_waiting": {
+          "spot_ridge": 0.4974807436149881,
+          "spot_swap_ridge": 0.49765448543464413
+        },
+        "share_changed_by_swap": 0.08924538136329414
+      },
+      "2026-09-15": {
+        "decisions": 17267,
+        "scored": 17267,
+        "fallback": 0,
+        "stale_at_arrival": 0,
+        "mean_cost_bp": {
+          "immediate": 1.0204023600664998,
+          "delayed": 1.0217347794915528,
+          "equal_split": 1.0111050203444314,
+          "spot_ridge": 0.9749474928011955,
+          "spot_swap_ridge": 0.9710076882658919
+        },
+        "incomplete_orders": {
+          "immediate": 0,
+          "delayed": 0,
+          "equal_split": 0,
+          "spot_ridge": 0,
+          "spot_swap_ridge": 0
+        },
+        "share_waiting": {
+          "spot_ridge": 0.4906179417385765,
+          "spot_swap_ridge": 0.4909364684079458
+        },
+        "share_changed_by_swap": 0.10404239300399606
+      },
+      "2026-09-16": {
+        "decisions": 17267,
+        "scored": 17267,
+        "fallback": 0,
+        "stale_at_arrival": 0,
+        "mean_cost_bp": {
+          "immediate": 1.0216636654057554,
+          "delayed": 1.0222777021598264,
+          "equal_split": 1.0108579133641034,
+          "spot_ridge": 0.9771627307116386,
+          "spot_swap_ridge": 0.9735435696513938
+        },
+        "incomplete_orders": {
+          "immediate": 0,
+          "delayed": 0,
+          "equal_split": 0,
+          "spot_ridge": 0,
+          "spot_swap_ridge": 0
+        },
+        "share_waiting": {
+          "spot_ridge": 0.4967568193664215,
+          "spot_swap_ridge": 0.4954827126889442
+        },
+        "share_changed_by_swap": 0.10760410030694388
+      },
+      "2026-09-17": {
+        "decisions": 17267,
+        "scored": 17267,
+        "fallback": 0,
+        "stale_at_arrival": 0,
+        "mean_cost_bp": {
+          "immediate": 1.015103404624473,
+          "delayed": 1.0152078605908577,
+          "equal_split": 1.0076835787170917,
+          "spot_ridge": 0.9697810451263416,
+          "spot_swap_ridge": 0.967675599720514
+        },
+        "incomplete_orders": {
+          "immediate": 0,
+          "delayed": 0,
+          "equal_split": 0,
+          "spot_ridge": 0,
+          "spot_swap_ridge": 0
+        },
+        "share_waiting": {
+          "spot_ridge": 0.4944113048010656,
+          "spot_swap_ridge": 0.4944113048010656
+        },
+        "share_changed_by_swap": 0.0929518735159553
+      },
+      "2026-09-18": {
+        "decisions": 17267,
+        "scored": 17267,
+        "fallback": 0,
+        "stale_at_arrival": 0,
+        "mean_cost_bp": {
+          "immediate": 1.0161305563604697,
+          "delayed": 1.0159058383891624,
+          "equal_split": 1.0084475818497793,
+          "spot_ridge": 0.9644537631633961,
+          "spot_swap_ridge": 0.9645550218049166
+        },
+        "incomplete_orders": {
+          "immediate": 0,
+          "delayed": 0,
+          "equal_split": 0,
+          "spot_ridge": 0,
+          "spot_swap_ridge": 0
+        },
+        "share_waiting": {
+          "spot_ridge": 0.48931487809115654,
+          "spot_swap_ridge": 0.49073376961834714
+        },
+        "share_changed_by_swap": 0.10195749116812416
+      },
+      "2026-09-19": {
+        "decisions": 17267,
+        "scored": 17267,
+        "fallback": 0,
+        "stale_at_arrival": 0,
+        "mean_cost_bp": {
+          "immediate": 1.0128164992715984,
+          "delayed": 1.0128836297515686,
+          "equal_split": 1.0069850027389882,
+          "spot_ridge": 0.9874185152649491,
+          "spot_swap_ridge": 0.9861544910381748
+        },
+        "incomplete_orders": {
+          "immediate": 0,
+          "delayed": 0,
+          "equal_split": 0,
+          "spot_ridge": 0,
+          "spot_swap_ridge": 0
+        },
+        "share_waiting": {
+          "spot_ridge": 0.49664099148665086,
+          "spot_swap_ridge": 0.4965830775467655
+        },
+        "share_changed_by_swap": 0.09700584930792842
+      },
+      "2026-09-20": {
+        "decisions": 17267,
+        "scored": 17267,
+        "fallback": 0,
+        "stale_at_arrival": 0,
+        "mean_cost_bp": {
+          "immediate": 1.015313839772511,
+          "delayed": 1.0158654230148136,
+          "equal_split": 1.0077335496059403,
+          "spot_ridge": 0.9844113908516939,
+          "spot_swap_ridge": 0.984388038666752
+        },
+        "incomplete_orders": {
+          "immediate": 0,
+          "delayed": 0,
+          "equal_split": 0,
+          "spot_ridge": 0,
+          "spot_swap_ridge": 0
+        },
+        "share_waiting": {
+          "spot_ridge": 0.4967568193664215,
+          "spot_swap_ridge": 0.49655412057682285
+        },
+        "share_changed_by_swap": 0.10711183181791857
+      },
+      "2026-09-21": {
+        "decisions": 17267,
+        "scored": 17267,
+        "fallback": 0,
+        "stale_at_arrival": 0,
+        "mean_cost_bp": {
+          "immediate": 1.0191430723510504,
+          "delayed": 1.0190283986464335,
+          "equal_split": 1.0097531615512039,
+          "spot_ridge": 0.9609994749839914,
+          "spot_swap_ridge": 0.9549670621722883
+        },
+        "incomplete_orders": {
+          "immediate": 0,
+          "delayed": 0,
+          "equal_split": 0,
+          "spot_ridge": 0,
+          "spot_swap_ridge": 0
+        },
+        "share_waiting": {
+          "spot_ridge": 0.4916893496264551,
+          "spot_swap_ridge": 0.4946719175305496
+        },
+        "share_changed_by_swap": 0.10763305727688655
+      },
+      "2026-09-22": {
+        "decisions": 17267,
+        "scored": 17267,
+        "fallback": 1,
+        "stale_at_arrival": 0,
+        "mean_cost_bp": {
+          "immediate": 1.0179248402468428,
+          "delayed": 1.018088090318368,
+          "equal_split": 1.0085944673934215,
+          "spot_ridge": 0.95650088526712,
+          "spot_swap_ridge": 0.955433471225032
+        },
+        "incomplete_orders": {
+          "immediate": 0,
+          "delayed": 0,
+          "equal_split": 0,
+          "spot_ridge": 0,
+          "spot_swap_ridge": 0
+        },
+        "share_waiting": {
+          "spot_ridge": 0.49727804482538945,
+          "spot_swap_ridge": 0.4978571842242428
+        },
+        "share_changed_by_swap": 0.09596339838999247
+      },
+      "2026-09-23": {
+        "decisions": 17267,
+        "scored": 17267,
+        "fallback": 0,
+        "stale_at_arrival": 0,
+        "mean_cost_bp": {
+          "immediate": 1.014509124236202,
+          "delayed": 1.0148441230217433,
+          "equal_split": 1.0075980664912443,
+          "spot_ridge": 0.9657011590401218,
+          "spot_swap_ridge": 0.9625810697890862
+        },
+        "incomplete_orders": {
+          "immediate": 0,
+          "delayed": 0,
+          "equal_split": 0,
+          "spot_ridge": 0,
+          "spot_swap_ridge": 0
+        },
+        "share_waiting": {
+          "spot_ridge": 0.493166155093531,
+          "spot_swap_ridge": 0.4949325302600336
+        },
+        "share_changed_by_swap": 0.0981930850755777
+      },
+      "2026-09-24": {
+        "decisions": 17267,
+        "scored": 17267,
+        "fallback": 0,
+        "stale_at_arrival": 0,
+        "mean_cost_bp": {
+          "immediate": 1.014452179265447,
+          "delayed": 1.0143800149518971,
+          "equal_split": 1.0078291075811934,
+          "spot_ridge": 0.957827189213203,
+          "spot_swap_ridge": 0.9563845763468145
+        },
+        "incomplete_orders": {
+          "immediate": 0,
+          "delayed": 0,
+          "equal_split": 0,
+          "spot_ridge": 0,
+          "spot_swap_ridge": 0
+        },
+        "share_waiting": {
+          "spot_ridge": 0.4967278623964788,
+          "spot_swap_ridge": 0.4967568193664215
+        },
+        "share_changed_by_swap": 0.09112758440956738
+      },
+      "2026-09-25": {
+        "decisions": 17267,
+        "scored": 17267,
+        "fallback": 3,
+        "stale_at_arrival": 12,
+        "mean_cost_bp": {
+          "immediate": 1.0152161585665358,
+          "delayed": 1.0152075367716547,
+          "equal_split": 1.0078893888521925,
+          "spot_ridge": 0.972924255269553,
+          "spot_swap_ridge": 0.971790679543376
+        },
+        "incomplete_orders": {
+          "immediate": 0,
+          "delayed": 0,
+          "equal_split": 0,
+          "spot_ridge": 0,
+          "spot_swap_ridge": 0
+        },
+        "share_waiting": {
+          "spot_ridge": 0.4947298314704349,
+          "spot_swap_ridge": 0.4955406266288296
+        },
+        "share_changed_by_swap": 0.0981062141657497
+      },
+      "2026-09-26": {
+        "decisions": 17267,
+        "scored": 17267,
+        "fallback": 34,
+        "stale_at_arrival": 62,
+        "mean_cost_bp": {
+          "immediate": 1.0083818845062575,
+          "delayed": 1.0083549535086203,
+          "equal_split": 1.0061754214728942,
+          "spot_ridge": 0.9951455865377302,
+          "spot_swap_ridge": 0.994207415831211
+        },
+        "incomplete_orders": {
+          "immediate": 0,
+          "delayed": 0,
+          "equal_split": 0,
+          "spot_ridge": 0,
+          "spot_swap_ridge": 0
+        },
+        "share_waiting": {
+          "spot_ridge": 0.4917472635663404,
+          "spot_swap_ridge": 0.4919789193258817
+        },
+        "share_changed_by_swap": 0.10071234146058956
+      },
+      "2026-09-27": {
+        "decisions": 17267,
+        "scored": 17267,
+        "fallback": 12,
+        "stale_at_arrival": 16,
+        "mean_cost_bp": {
+          "immediate": 1.0112994200624341,
+          "delayed": 1.011607004668502,
+          "equal_split": 1.0067751022492955,
+          "spot_ridge": 0.9895463297539077,
+          "spot_swap_ridge": 0.9894640389140866
+        },
+        "incomplete_orders": {
+          "immediate": 0,
+          "delayed": 0,
+          "equal_split": 0,
+          "spot_ridge": 0,
+          "spot_swap_ridge": 0
+        },
+        "share_waiting": {
+          "spot_ridge": 0.49797301210401346,
+          "spot_swap_ridge": 0.4976834424045868
+        },
+        "share_changed_by_swap": 0.1005965135808189
+      },
+      "2026-09-28": {
+        "decisions": 17267,
+        "scored": 17267,
+        "fallback": 2,
+        "stale_at_arrival": 2,
+        "mean_cost_bp": {
+          "immediate": 1.0165060628081188,
+          "delayed": 1.0174069396766072,
+          "equal_split": 1.008280889389923,
+          "spot_ridge": 0.9535501623347618,
+          "spot_swap_ridge": 0.952911102042283
+        },
+        "incomplete_orders": {
+          "immediate": 0,
+          "delayed": 0,
+          "equal_split": 0,
+          "spot_ridge": 0,
+          "spot_swap_ridge": 0
+        },
+        "share_waiting": {
+          "spot_ridge": 0.4927028435744484,
+          "spot_swap_ridge": 0.493253026003359
+        },
+        "share_changed_by_swap": 0.08550993224069034
+      },
+      "2026-09-29": {
+        "decisions": 17267,
+        "scored": 17267,
+        "fallback": 0,
+        "stale_at_arrival": 3,
+        "mean_cost_bp": {
+          "immediate": 1.0159477697032668,
+          "delayed": 1.0163629752813945,
+          "equal_split": 1.0079415353931065,
+          "spot_ridge": 0.9668185731027371,
+          "spot_swap_ridge": 0.9651526311565888
+        },
+        "incomplete_orders": {
+          "immediate": 0,
+          "delayed": 0,
+          "equal_split": 0,
+          "spot_ridge": 0,
+          "spot_swap_ridge": 0
+        },
+        "share_waiting": {
+          "spot_ridge": 0.48905426536167257,
+          "spot_swap_ridge": 0.49180517750622577
+        },
+        "share_changed_by_swap": 0.08695778073782359
+      },
+      "2026-09-30": {
+        "decisions": 17267,
+        "scored": 17267,
+        "fallback": 2,
+        "stale_at_arrival": 2,
+        "mean_cost_bp": {
+          "immediate": 1.0175611771362474,
+          "delayed": 1.0180626332940605,
+          "equal_split": 1.0086826015966421,
+          "spot_ridge": 0.9736918364631528,
+          "spot_swap_ridge": 0.9697352708850983
+        },
+        "incomplete_orders": {
+          "immediate": 0,
+          "delayed": 0,
+          "equal_split": 0,
+          "spot_ridge": 0,
+          "spot_swap_ridge": 0
+        },
+        "share_waiting": {
+          "spot_ridge": 0.4905021138588058,
+          "spot_swap_ridge": 0.4916603926565124
+        },
+        "share_changed_by_swap": 0.09051948804077141
+      }
+    },
+    "mean_cost_bp": {
+      "immediate": 1.0154604752134755,
+      "delayed": 1.015654910555569,
+      "equal_split": 1.0084229651493468,
+      "spot_ridge": 0.9751146118108824,
+      "spot_swap_ridge": 0.9734233078509783
+    },
+    "p95_cost_bp": {
+      "immediate": 1.0594265634308184,
+      "delayed": 1.8726282372182663,
+      "equal_split": 1.468684472459355,
+      "spot_ridge": 1.2332120520607928,
+      "spot_swap_ridge": 1.2277119859935535
+    },
+    "worst_5pct_mean_bp": {
+      "immediate": 1.4052185503765053,
+      "delayed": 2.6965397732528347,
+      "equal_split": 1.9314411951815733,
+      "spot_ridge": 1.9040295593382297,
+      "spot_swap_ridge": 1.891325774547434
+    },
+    "primary_saving_bp": 0.0016913039599041335
+  },
+  "validation": {
+    "fee_bp": 1,
+    "residual_penalty_bp": null,
+    "days": {
+      "2026-10-12": {
+        "decisions": 17267,
+        "scored": 17267,
+        "fallback": 0,
+        "stale_at_arrival": 1,
+        "mean_cost_bp": {
+          "immediate": 1.0117446725277086,
+          "delayed": 1.0127258185053978,
+          "equal_split": 1.0096378544060396,
+          "spot_ridge": 0.9651580949875141,
+          "spot_swap_ridge": 0.966286554007489
+        },
+        "incomplete_orders": {
+          "immediate": 0,
+          "delayed": 0,
+          "equal_split": 0,
+          "spot_ridge": 0,
+          "spot_swap_ridge": 0
+        },
+        "share_waiting": {
+          "spot_ridge": 0.47883245497191174,
+          "spot_swap_ridge": 0.4798749058898477
+        },
+        "share_changed_by_swap": 0.1019285341981815
+      },
+      "2026-10-13": {
+        "decisions": 17267,
+        "scored": 17267,
+        "fallback": 1,
+        "stale_at_arrival": 5,
+        "mean_cost_bp": {
+          "immediate": 1.011908729502879,
+          "delayed": 1.0119697695584988,
+          "equal_split": 1.008962192010402,
+          "spot_ridge": 0.9630228936212439,
+          "spot_swap_ridge": 0.9622413350492813
+        },
+        "incomplete_orders": {
+          "immediate": 0,
+          "delayed": 0,
+          "equal_split": 0,
+          "spot_ridge": 0,
+          "spot_swap_ridge": 0
+        },
+        "share_waiting": {
+          "spot_ridge": 0.4813517113569236,
+          "spot_swap_ridge": 0.4815544101465223
+        },
+        "share_changed_by_swap": 0.10311576996583077
+      },
+      "2026-10-14": {
+        "decisions": 17267,
+        "scored": 17267,
+        "fallback": 0,
+        "stale_at_arrival": 0,
+        "mean_cost_bp": {
+          "immediate": 1.0131494825780747,
+          "delayed": 1.0133871959282836,
+          "equal_split": 1.0106537208890356,
+          "spot_ridge": 0.9605182600069101,
+          "spot_swap_ridge": 0.960670449013912
+        },
+        "incomplete_orders": {
+          "immediate": 0,
+          "delayed": 0,
+          "equal_split": 0,
+          "spot_ridge": 0,
+          "spot_swap_ridge": 0
+        },
+        "share_waiting": {
+          "spot_ridge": 0.4793536804308797,
+          "spot_swap_ridge": 0.4827706028841142
+        },
+        "share_changed_by_swap": 0.09439972201308855
+      },
+      "2026-10-15": {
+        "decisions": 17267,
+        "scored": 17267,
+        "fallback": 0,
+        "stale_at_arrival": 0,
+        "mean_cost_bp": {
+          "immediate": 1.0178414060847334,
+          "delayed": 1.0189013118410295,
+          "equal_split": 1.013506260043397,
+          "spot_ridge": 0.9577007165909425,
+          "spot_swap_ridge": 0.9590525706159188
+        },
+        "incomplete_orders": {
+          "immediate": 0,
+          "delayed": 0,
+          "equal_split": 0,
+          "spot_ridge": 0,
+          "spot_swap_ridge": 0
+        },
+        "share_waiting": {
+          "spot_ridge": 0.4843632362309608,
+          "spot_swap_ridge": 0.48375513986216484
+        },
+        "share_changed_by_swap": 0.0991776220536283
+      },
+      "2026-10-16": {
+        "decisions": 17267,
+        "scored": 17267,
+        "fallback": 0,
+        "stale_at_arrival": 0,
+        "mean_cost_bp": {
+          "immediate": 1.0149734586117398,
+          "delayed": 1.0146535944932953,
+          "equal_split": 1.0108896626658916,
+          "spot_ridge": 0.963701091820742,
+          "spot_swap_ridge": 0.9613243930728621
+        },
+        "incomplete_orders": {
+          "immediate": 0,
+          "delayed": 0,
+          "equal_split": 0,
+          "spot_ridge": 0,
+          "spot_swap_ridge": 0
+        },
+        "share_waiting": {
+          "spot_ridge": 0.48340765622285287,
+          "spot_swap_ridge": 0.48494237562981407
+        },
+        "share_changed_by_swap": 0.09141715410899404
+      },
+      "2026-10-17": {
+        "decisions": 17267,
+        "scored": 17267,
+        "fallback": 2,
+        "stale_at_arrival": 7,
+        "mean_cost_bp": {
+          "immediate": 1.0126189639916923,
+          "delayed": 1.0128176947885983,
+          "equal_split": 1.0093870877683304,
+          "spot_ridge": 0.9946942134408283,
+          "spot_swap_ridge": 0.9934233127162434
+        },
+        "incomplete_orders": {
+          "immediate": 0,
+          "delayed": 0,
+          "equal_split": 0,
+          "spot_ridge": 0,
+          "spot_swap_ridge": 0
+        },
+        "share_waiting": {
+          "spot_ridge": 0.493253026003359,
+          "spot_swap_ridge": 0.49252910175479236
+        },
+        "share_changed_by_swap": 0.09049053107082874
+      },
+      "2026-10-18": {
+        "decisions": 17267,
+        "scored": 17267,
+        "fallback": 0,
+        "stale_at_arrival": 1,
+        "mean_cost_bp": {
+          "immediate": 1.0151954024250542,
+          "delayed": 1.0157853098613245,
+          "equal_split": 1.0099789096071963,
+          "spot_ridge": 0.9827086030795412,
+          "spot_swap_ridge": 0.9823516016975115
+        },
+        "incomplete_orders": {
+          "immediate": 0,
+          "delayed": 0,
+          "equal_split": 0,
+          "spot_ridge": 0,
+          "spot_swap_ridge": 0
+        },
+        "share_waiting": {
+          "spot_ridge": 0.49319511206347366,
+          "spot_swap_ridge": 0.4933978108530723
+        },
+        "share_changed_by_swap": 0.08718943649736492
+      },
+      "2026-10-19": {
+        "decisions": 17267,
+        "scored": 17267,
+        "fallback": 0,
+        "stale_at_arrival": 1,
+        "mean_cost_bp": {
+          "immediate": 1.0158109006307783,
+          "delayed": 1.015961254342042,
+          "equal_split": 1.0106654210139498,
+          "spot_ridge": 0.9687568698059902,
+          "spot_swap_ridge": 0.9682665057393384
+        },
+        "incomplete_orders": {
+          "immediate": 0,
+          "delayed": 0,
+          "equal_split": 0,
+          "spot_ridge": 0,
+          "spot_swap_ridge": 0
+        },
+        "share_waiting": {
+          "spot_ridge": 0.48494237562981407,
+          "spot_swap_ridge": 0.4870562344356287
+        },
+        "share_changed_by_swap": 0.08840562923495686
+      },
+      "2026-10-20": {
+        "decisions": 17267,
+        "scored": 17267,
+        "fallback": 0,
+        "stale_at_arrival": 0,
+        "mean_cost_bp": {
+          "immediate": 1.015281724109549,
+          "delayed": 1.0157804884692707,
+          "equal_split": 1.0116621792926301,
+          "spot_ridge": 0.9629913284082936,
+          "spot_swap_ridge": 0.9618364833384198
+        },
+        "incomplete_orders": {
+          "immediate": 0,
+          "delayed": 0,
+          "equal_split": 0,
+          "spot_ridge": 0,
+          "spot_swap_ridge": 0
+        },
+        "share_waiting": {
+          "spot_ridge": 0.4825389471245729,
+          "spot_swap_ridge": 0.48262581803440086
+        },
+        "share_changed_by_swap": 0.09292291654601263
+      },
+      "2026-10-21": {
+        "decisions": 17267,
+        "scored": 17267,
+        "fallback": 0,
+        "stale_at_arrival": 1,
+        "mean_cost_bp": {
+          "immediate": 1.014004908851025,
+          "delayed": 1.0139318282520502,
+          "equal_split": 1.0105722592460884,
+          "spot_ridge": 0.9642786612846453,
+          "spot_swap_ridge": 0.9649298772395439
+        },
+        "incomplete_orders": {
+          "immediate": 0,
+          "delayed": 0,
+          "equal_split": 0,
+          "spot_ridge": 0,
+          "spot_swap_ridge": 0
+        },
+        "share_waiting": {
+          "spot_ridge": 0.48071465801818497,
+          "spot_swap_ridge": 0.48138066832686627
+        },
+        "share_changed_by_swap": 0.09616609717959113
+      },
+      "2026-10-22": {
+        "decisions": 17267,
+        "scored": 17267,
+        "fallback": 1,
+        "stale_at_arrival": 2,
+        "mean_cost_bp": {
+          "immediate": 1.0128767989659673,
+          "delayed": 1.0135971352687168,
+          "equal_split": 1.010274383994021,
+          "spot_ridge": 0.9614982377439502,
+          "spot_swap_ridge": 0.9622613838615768
+        },
+        "incomplete_orders": {
+          "immediate": 0,
+          "delayed": 0,
+          "equal_split": 0,
+          "spot_ridge": 0,
+          "spot_swap_ridge": 0
+        },
+        "share_waiting": {
+          "spot_ridge": 0.479845948919905,
+          "spot_swap_ridge": 0.47996177679967567
+        },
+        "share_changed_by_swap": 0.09022991834134476
+      },
+      "2026-10-23": {
+        "decisions": 17267,
+        "scored": 17267,
+        "fallback": 2,
+        "stale_at_arrival": 2,
+        "mean_cost_bp": {
+          "immediate": 1.0166496920901331,
+          "delayed": 1.017160965745503,
+          "equal_split": 1.0107490248308384,
+          "spot_ridge": 0.9682768468497015,
+          "spot_swap_ridge": 0.9677778931418932
+        },
+        "incomplete_orders": {
+          "immediate": 0,
+          "delayed": 0,
+          "equal_split": 0,
+          "spot_ridge": 0,
+          "spot_swap_ridge": 0
+        },
+        "share_waiting": {
+          "spot_ridge": 0.48902530839172986,
+          "spot_swap_ridge": 0.4900388023397232
+        },
+        "share_changed_by_swap": 0.08186135402791452
+      },
+      "2026-10-24": {
+        "decisions": 17267,
+        "scored": 17267,
+        "fallback": 9,
+        "stale_at_arrival": 10,
+        "mean_cost_bp": {
+          "immediate": 1.0129790371162548,
+          "delayed": 1.0130729277068664,
+          "equal_split": 1.0090895453375037,
+          "spot_ridge": 0.9846289444009603,
+          "spot_swap_ridge": 0.9848692330750193
+        },
+        "incomplete_orders": {
+          "immediate": 0,
+          "delayed": 0,
+          "equal_split": 0,
+          "spot_ridge": 0,
+          "spot_swap_ridge": 0
+        },
+        "share_waiting": {
+          "spot_ridge": 0.48963340476052586,
+          "spot_swap_ridge": 0.48835929808304857
+        },
+        "share_changed_by_swap": 0.09422598019343256
+      },
+      "2026-10-25": {
+        "decisions": 17267,
+        "scored": 17267,
+        "fallback": 9,
+        "stale_at_arrival": 17,
+        "mean_cost_bp": {
+          "immediate": 1.0129210913700544,
+          "delayed": 1.0129254715344163,
+          "equal_split": 1.009388352326128,
+          "spot_ridge": 0.9871453723651715,
+          "spot_swap_ridge": 0.9883255439379495
+        },
+        "incomplete_orders": {
+          "immediate": 0,
+          "delayed": 0,
+          "equal_split": 0,
+          "spot_ridge": 0,
+          "spot_swap_ridge": 0
+        },
+        "share_waiting": {
+          "spot_ridge": 0.4811200555973823,
+          "spot_swap_ridge": 0.4812069265072103
+        },
+        "share_changed_by_swap": 0.10265245844674813
+      }
+    },
+    "mean_cost_bp": {
+      "immediate": 1.0141397334896889,
+      "delayed": 1.0144764833068067,
+      "equal_split": 1.0103869181022467,
+      "spot_ridge": 0.9703628667433166,
+      "spot_swap_ridge": 0.9702583668933542
+    },
+    "p95_cost_bp": {
+      "immediate": 1.0062805825114667,
+      "delayed": 1.8295123899076453,
+      "equal_split": 1.4623199973716527,
+      "spot_ridge": 1.248569968555485,
+      "spot_swap_ridge": 1.2495871576756787
+    },
+    "worst_5pct_mean_bp": {
+      "immediate": 1.3855386317898963,
+      "delayed": 2.572287333524828,
+      "equal_split": 1.8746589197368846,
+      "spot_ridge": 1.825207200199494,
+      "spot_swap_ridge": 1.8254726308393148
+    },
+    "primary_saving_bp": 0.0001044998499624139
+  }
+}
