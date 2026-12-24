@@ -1,6 +1,16 @@
 # Does the futures market help time a spot bitcoin order?
 
-**Status: built and tested, no result yet.** The study has not been run on its real data. Every test so far uses invented markets or a single day from the earlier [pilot](../pilot/).
+**Status: trained, final test not opened.** On the validation day, futures information saved nothing.
+
+| 9 October 2026, 17,267 decisions | Mean cost, bp | Mean of the worst 5%, bp |
+|---|---:|---:|
+| Trade now | 1.0103 | 1.2881 |
+| Always wait one second | 1.0102 | 2.4298 |
+| Half now, half later | 1.0080 | 1.7966 |
+| Model using spot only | 0.9663 | 1.6585 |
+| Model using spot and futures | 0.9663 | 1.6634 |
+
+One basis point (bp) is 0.01%. Costs include an assumed 1 bp fee. This day was also used to choose each model's penalty, so the model figures are slightly flattering. The futures saving was -0.0001 bp with an hourly-block standard error of 0.0009. Futures did change about 7% of decisions, and explained 0.2 to 0.4 percentage points more of the price move in sample. Full numbers are in [reports/development.json](reports/development.json), and the data record is in [manifest.json](manifest.json).
 
 A desk must trade 0.01 BTC on OKX spot, now or one second from now. One model decides from the spot order book alone. A second also sees the BTC perpetual futures book. The question is whether the second one pays less on the same orders. The rules were fixed beforehand in [week1-protocol.json](../week1-protocol.json).
 
