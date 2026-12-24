@@ -1,16 +1,22 @@
 # Does the futures market help time a spot bitcoin order?
 
-**Status: trained, final test not opened.** On the validation day, futures information saved nothing.
+**Answer: no.** On two locked days, adding futures data changed 8 to 9% of the decisions and saved 0.0001 bp per order. An order costs about 1 bp, so this is nothing.
 
-| 9 October 2026, 17,267 decisions | Mean cost, bp | Mean of the worst 5%, bp |
+| Held-out days, 10 and 11 October 2026, 34,534 decisions | Mean cost, bp | Mean of the worst 5%, bp |
 |---|---:|---:|
-| Trade now | 1.0103 | 1.2881 |
-| Always wait one second | 1.0102 | 2.4298 |
-| Half now, half later | 1.0080 | 1.7966 |
-| Model using spot only | 0.9663 | 1.6585 |
-| Model using spot and futures | 0.9663 | 1.6634 |
+| Trade now | 1.0094 | 1.1188 |
+| Always wait one second | 1.0093 | 1.5908 |
+| Half now, half later | 1.0077 | 1.3214 |
+| Model using spot only | 0.9964 | 1.2260 |
+| Model using spot and futures | 0.9963 | 1.2243 |
 
-One basis point (bp) is 0.01%. Costs include an assumed 1 bp fee. This day was also used to choose each model's penalty, so the model figures are slightly flattering. The futures saving was -0.0001 bp with an hourly-block standard error of 0.0009. Futures did change about 7% of decisions, and explained 0.2 to 0.4 percentage points more of the price move in sample. Full numbers are in [reports/development.json](reports/development.json), and the data record is in [manifest.json](manifest.json).
+One basis point (bp) is 0.01%. Costs include an assumed 1 bp fee. The two days disagree on the sign: futures saved 0.0008 bp on the first and lost 0.0007 bp on the second.
+
+The spot order book did help. Choosing when to wait from spot data alone was 0.013 bp cheaper than trading at once, about $0.13 per $100,000. The price is a worse bad case: the most expensive 5% of orders cost about 0.11 bp more.
+
+![Saving from futures information at 25 pairs of feed delays](reports/delay.png)
+
+The [prediction](reports/prediction.md) was committed before the two days were downloaded: a futures saving within 0.002 bp of zero, and a spot model that is cheaper on average with a worse tail. Both held. The [two-page note](reports/note.md) has the method, the checks and what I would do next.
 
 A desk must trade 0.01 BTC on OKX spot, now or one second from now. One model decides from the spot order book alone. A second also sees the BTC perpetual futures book. The question is whether the second one pays less on the same orders. The rules were fixed beforehand in [week1-protocol.json](../week1-protocol.json).
 
@@ -24,6 +30,7 @@ A desk must trade 0.01 BTC on OKX spot, now or one second from now. One model de
 | [audit.sql](audit.sql) | Rules the samples must pass, such as no data from after a decision |
 | [model.py](model.py) | Features, ridge regression, five policies and paired costs |
 | [study.py](study.py) | Runs the stages and locks the final test days |
+| [plot.py](plot.py) | Draws the figure |
 
 ## Run it
 
@@ -46,6 +53,7 @@ python study.py freeze
 python study.py prepare holdout
 python study.py holdout
 python study.py secondary
+python plot.py
 ~~~
 
 `freeze` records a digest of the code, protocol and models. `holdout` refuses to run if any of them changed, and refuses to run twice.
@@ -62,4 +70,5 @@ python study.py secondary
 
 - The final test is one weekend. It can describe those two days and nothing more.
 - Delays are assumptions. The archive does not say when anyone received a message.
+- The code was built and tested on Windows only.
 - Orders are simulated against displayed size, with no reaction from other traders.
