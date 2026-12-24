@@ -80,10 +80,14 @@ class Hashed:
     """A download that is hashed and counted while something else reads it."""
 
     def __init__(self, stream):
-        self.stream, self.sha, self.size = stream, hashlib.sha256(), 0
+        self.stream, self.sha, self.size, self.error = stream, hashlib.sha256(), 0, None
 
     def read(self, n=-1):
-        block = self.stream.read(n)
+        try:
+            block = self.stream.read(n)
+        except Exception as e:
+            self.error = e  # the engine wrapper swallows read errors, so remember this one
+            raise
         self.sha.update(block)
         self.size += len(block)
         return block
@@ -117,9 +121,10 @@ def fetch(job):
                     result = replay(source, day, asset, market)
                 except (RuntimeError, ValueError, tarfile.TarError, EOFError) as e:
                     result = {"rejected": str(e).strip()}
+                if source.error:
+                    raise source.error
                 while source.read(1 << 20):
                     pass  # the digest covers the whole file, including anything after the archive's end
-                # The engine wrapper cannot tell a lost connection from the end of a file. The size can.
                 if source.size == int(response.headers["Content-Length"]):
                     return {"sha256": source.sha.hexdigest(), "bytes": source.size, **result}
                 print(day, instrument, "was cut short, retrying", flush=True)
@@ -266,13 +271,26 @@ def by_volatility(asset, lock):
             for i, name in enumerate(("calm", "middle", "wild"))]
 
 
+def placebo_day(day, before):
+    """Futures data from the day before, trading at once when that day's spot price was broken or old.
+
+    Release 1 checked only the futures side of the borrowed day, not the spot price it is compared with.
+    """
+    d, delay = study.load([day], swap_day=before)[0], data.T["spot_feed_delay"]
+    shift = int((np.datetime64(day) - np.datetime64(before)) / np.timedelta64(1, "ms"))
+    then = d.t - shift
+    spot = model.pick(data.load(before, "SPOT")[0][delay], then)
+    d.fallback |= (spot["valid"] == 0) | (then - delay - spot["source_ts"] > model.MAX_AGE)
+    return d
+
+
 def refit(job):
     """Fit and score with other delays, or with futures data from the day before."""
     use("BTC")
     splits = [usable("BTC", dates(s)) for s in ("train", "validation", "test")]
     if job == "placebo":
         before = lambda d: (datetime.fromisoformat(d) - timedelta(1)).date().isoformat()
-        build = lambda days: [study.load([d], swap_day=before(d))[0] for d in days if before(d) in days]
+        build = lambda days: [placebo_day(d, before(d)) for d in days if before(d) in days]
     else:
         build = lambda days: study.load(days, spot_delay=job[0], swap_delay=job[1])
     fitted = study.train_both(build(splits[0]), build(splits[1]), [])
