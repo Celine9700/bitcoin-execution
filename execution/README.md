@@ -75,5 +75,5 @@ python plot.py
 
 - The final test is one weekend. It can describe those two days and nothing more.
 - Delays are assumptions. The archive does not say when anyone received a message.
-- The code was built and tested on Windows only.
+- The study was run on Windows. The code and its tests also pass on Ubuntu 24.04, on every push.
 - Orders are simulated against displayed size, with no reaction from other traders.
