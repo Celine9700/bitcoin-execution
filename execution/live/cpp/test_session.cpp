@@ -163,6 +163,58 @@ void unknown_outcome_blocks_new_orders() {
     EXPECT(lost.orders[0].state == Order::unfilled && lost.done == 20);
 }
 
+template <class F>
+bool refuses(F&& change) {
+    Settings s = plan(1, 1000, 1);
+    change(s);
+    try {
+        Session session(s);
+    } catch (const std::runtime_error&) {
+        return true;
+    }
+    return false;
+}
+
+void found_in_review() {
+    const auto events = calm(30'000);
+    // No limit set, and a holding on the other side: the room to trade must not overflow.
+    for (const bool buy : {true, false}) {
+        Settings s = plan(3, 5'000, 1);
+        s.buy = buy, s.opening_position = buy ? -1 : 1;
+        EXPECT(run(s, events).position == (buy ? 2 : -2));
+    }
+
+    // The very first snapshot is lost.
+    Settings s = plan(20, 20'000, 20);
+    s.faults = {{Fault::drop, kStart, 0}};
+    Result r = run(s, events);
+    EXPECT(r.resubscribes == 1 && r.recoveries == 1 && r.done == 20 && r.books_agree);
+
+    // A snapshot or a backlog sent before the line dropped must not arrive during or after the outage.
+    s.start = kStart + 100, s.feed_delay = 1000;
+    s.faults = {{Fault::cut, kStart + 500, 3000}};
+    r = run(s, events);
+    EXPECT(!r.orders.empty() && r.orders.front().sent_ts >= kStart + 3500 && r.books_agree);
+    s.feed_delay = 50, s.max_age = 60'000;
+    s.faults = {{Fault::stall, kStart, 5000}, {Fault::cut, kStart + 1000, 1000}};
+    r = run(s, events);
+    EXPECT(!r.orders.empty() && r.orders.front().sent_ts >= kStart + 5000 && r.gaps == 0 && r.books_agree);
+
+    // Refused after the first outage, but the refusal itself runs into a second one.
+    s = plan(20, 20'000, 20);
+    const i64 sent = run(s, events).orders.front().sent_ts;
+    s.faults = {{Fault::cut, sent + 20, 1000}, {Fault::cut, sent + 1040, 2000}};
+    r = run(s, events);
+    EXPECT(r.orders[0].state == Order::unfilled && r.orders[0].known_ts == sent + 3040);
+
+    EXPECT(!refuses([](Settings&) {}));
+    EXPECT(refuses([](Settings& x) { x.order_delay = -50; }));
+    EXPECT(refuses([](Settings& x) { x.feed_delay = -1; }));
+    EXPECT(refuses([](Settings& x) { x.max_position = -1; }));
+    EXPECT(refuses([](Settings& x) { x.faults = {{Fault::cut, 0, -1}}; }));
+    EXPECT(refuses([](Settings& x) { x.max_position = 1, x.opening_position = -2; }));
+}
+
 void random_faults() {
     i64 orders = 0, partial = 0, gaps = 0, stale = 0;
 #ifdef NDEBUG
@@ -218,6 +270,7 @@ int main() try {
     limits();
     faults_one_at_a_time();
     unknown_outcome_blocks_new_orders();
+    found_in_review();
     random_faults();
     std::printf(failures ? "%d checks failed\n" : "all checks passed\n", failures);
     return failures != 0;

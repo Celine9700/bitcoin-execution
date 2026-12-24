@@ -196,13 +196,17 @@ def frozen():
 def resample(values, block, draws=10_000, seed=20261224):
     """Means of moving-block bootstrap samples of daily values."""
     values, n = np.asarray(values, float), len(values)
+    if not (n and np.isfinite(values).all()):
+        raise ValueError("Daily values must exist and be finite")
+    if not (isinstance(block, int) and 1 <= block <= n):
+        raise ValueError(f"A block of {block} days does not fit {n} days")
     starts = np.random.default_rng(seed).integers(0, n - block + 1, (draws, -(-n // block)))
     return values[(starts[..., None] + np.arange(block)).reshape(draws, -1)[:, :n]].mean(axis=1)
 
 
 def estimate(values, block=3):
     """Mean, 95% interval and two-sided p-value for a mean of zero."""
-    mean, draws = float(np.mean(values)), resample(values, block)
+    draws, mean = resample(values, block), float(np.mean(values))
     p = (1 + int((np.abs(draws - mean) >= abs(mean)).sum())) / (1 + len(draws))
     return {"mean_bp": mean, "low_bp": float(np.quantile(draws, .025)), "high_bp": float(np.quantile(draws, .975)),
             "p": p, "days": len(values), "days_above_zero": int((np.asarray(values) > 0).sum())}

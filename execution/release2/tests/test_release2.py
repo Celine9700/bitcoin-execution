@@ -156,6 +156,13 @@ def test_bootstrap_interval_covers_about_as_often_as_it_says():
     assert len(set(r.resample([1, 1, 1, 1], 3))) == 1
 
 
+@pytest.mark.parametrize("values, block", [([float("nan"), 1, 2, 3], 3), ([1, float("inf"), 2], 1), ([], 1),
+                                           ([1, 2], 3), ([1, 2, 3], 0), ([1, 2, 3], 1.5)])
+def test_bootstrap_refuses_what_it_cannot_answer(values, block):
+    with pytest.raises(ValueError):
+        r.estimate(values, block)
+
+
 def test_p_value_holm_and_verdict():
     rng = np.random.default_rng(1)
     assert r.estimate(rng.normal(1, .5, 42))["p"] < .001 and r.estimate(rng.normal(0, 1, 42))["p"] > .05

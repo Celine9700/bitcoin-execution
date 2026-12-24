@@ -548,5 +548,335 @@
     "last_ts": 1790639999830,
     "max_gap": 2320,
     "invalid_books": 0
+  },
+  "BTC 2026-09-28 SWAP": {
+    "sha256": "646add11c87b16a3c8fc3267f2c52bb4cc5f31d1d1a3d3d63bd6bae9548377bc",
+    "bytes": 431857758,
+    "messages": 7710519,
+    "snapshots": 96,
+    "first_ts": 1790553600008,
+    "last_ts": 1790639999990,
+    "max_gap": 528,
+    "invalid_books": 0
+  },
+  "BTC 2026-09-29 SPOT": {
+    "sha256": "837fe67631721b74a15cccfde51c96b2ce3da381bda13a51ad21c0f260258b0c",
+    "bytes": 107622539,
+    "messages": 3524118,
+    "snapshots": 96,
+    "first_ts": 1790640000000,
+    "last_ts": 1790726399812,
+    "max_gap": 1850,
+    "invalid_books": 0
+  },
+  "BTC 2026-09-29 SWAP": {
+    "sha256": "cc40b47fdf579a79811c59c3b3c1b6990bb6c6414dfb8c9a912aec4f4ccca4bc",
+    "bytes": 376577950,
+    "messages": 7681712,
+    "snapshots": 96,
+    "first_ts": 1790640000000,
+    "last_ts": 1790726399932,
+    "max_gap": 514,
+    "invalid_books": 0
+  },
+  "BTC 2026-09-30 SPOT": {
+    "sha256": "57f6690b15a4228c59910b9f65ad00da7a706aeeb5e6f7529104a094c1d77693",
+    "bytes": 114891267,
+    "messages": 3501110,
+    "snapshots": 96,
+    "first_ts": 1790726400002,
+    "last_ts": 1790812799996,
+    "max_gap": 2020,
+    "invalid_books": 0
+  },
+  "BTC 2026-09-30 SWAP": {
+    "sha256": "867552ec6d167b50327b088a90d70a12227ae9c491d004d8149b7dac233e698b",
+    "bytes": 382846355,
+    "messages": 7620257,
+    "snapshots": 96,
+    "first_ts": 1790726400002,
+    "last_ts": 1790812799996,
+    "max_gap": 570,
+    "invalid_books": 0
+  },
+  "BTC 2026-10-12 SPOT": {
+    "sha256": "7e25ce4fbdaf64d52b7f33cbbd3555b7c2e54087cf9e354257c67405e4f7ef39",
+    "bytes": 102003302,
+    "messages": 3340566,
+    "snapshots": 96,
+    "first_ts": 1791763200000,
+    "last_ts": 1791849599974,
+    "max_gap": 1440,
+    "invalid_books": 0
+  },
+  "BTC 2026-10-12 SWAP": {
+    "sha256": "36174631844e68843559cf08fd553abf59ef71aef5435722076671ed30a9745f",
+    "bytes": 360321778,
+    "messages": 7578144,
+    "snapshots": 96,
+    "first_ts": 1791763200000,
+    "last_ts": 1791849599994,
+    "max_gap": 536,
+    "invalid_books": 0
+  },
+  "BTC 2026-10-13 SPOT": {
+    "sha256": "51a45814af3156297d156eb9e0f97029a5028c3ffd16e573bd53a558d0f0ab61",
+    "bytes": 118949672,
+    "messages": 3632434,
+    "snapshots": 96,
+    "first_ts": 1791849600004,
+    "last_ts": 1791935999781,
+    "max_gap": 1700,
+    "invalid_books": 0
+  },
+  "BTC 2026-10-13 SWAP": {
+    "sha256": "47148f5cfb736b18f2edad22b5a5827e57d260858e529eba805f28295c9648f4",
+    "bytes": 394499464,
+    "messages": 7504119,
+    "snapshots": 96,
+    "first_ts": 1791849600004,
+    "last_ts": 1791935999961,
+    "max_gap": 1037,
+    "invalid_books": 0
+  },
+  "BTC 2026-10-14 SPOT": {
+    "sha256": "c501bc1949414bc96fc47bb9a1e6ed4cfdf42dba0c8230b4eb486cf50bd461e4",
+    "bytes": 132788688,
+    "messages": 3865295,
+    "snapshots": 96,
+    "first_ts": 1791936000001,
+    "last_ts": 1792022399907,
+    "max_gap": 1090,
+    "invalid_books": 0
+  },
+  "BTC 2026-10-14 SWAP": {
+    "sha256": "101f9cca24f14d14914640bcd09262ec458620bf4262c1ae7d9894cacc1b68f7",
+    "bytes": 430715132,
+    "messages": 7389020,
+    "snapshots": 96,
+    "first_ts": 1791936000001,
+    "last_ts": 1792022399997,
+    "max_gap": 460,
+    "invalid_books": 0
+  },
+  "BTC 2026-10-15 SPOT": {
+    "sha256": "4acb4acfffe4b24f1e1dc1aafa95bdb5db7e1e56fe195f0b72bffbb9d7f4ef2f",
+    "bytes": 176850825,
+    "messages": 4488644,
+    "snapshots": 96,
+    "first_ts": 1792022400007,
+    "last_ts": 1792108799851,
+    "max_gap": 1080,
+    "invalid_books": 0
+  },
+  "BTC 2026-10-15 SWAP": {
+    "sha256": "de26e4ceed5b9f2e7f3beb3892888473507ab9420edbeb301e516891eb9bfa50",
+    "bytes": 549452708,
+    "messages": 7506106,
+    "snapshots": 96,
+    "first_ts": 1792022400007,
+    "last_ts": 1792108799991,
+    "max_gap": 478,
+    "invalid_books": 0
+  },
+  "BTC 2026-10-16 SPOT": {
+    "sha256": "f2844b44def5c2ab4359187c724d8c7deead90d7c15bdeb6a5380fc6ab147e1c",
+    "bytes": 130290558,
+    "messages": 3906080,
+    "snapshots": 96,
+    "first_ts": 1792108800001,
+    "last_ts": 1792195199931,
+    "max_gap": 1740,
+    "invalid_books": 0
+  },
+  "BTC 2026-10-16 SWAP": {
+    "sha256": "0e49c85ce8f3402e5bb0ecf4c2a7c78cee51b9a56cb769a01d491893d90d362c",
+    "bytes": 435261679,
+    "messages": 6816722,
+    "snapshots": 96,
+    "first_ts": 1792108800001,
+    "last_ts": 1792195199991,
+    "max_gap": 509,
+    "invalid_books": 0
+  },
+  "BTC 2026-10-17 SPOT": {
+    "sha256": "edbbad4ada9c02485b68fc10592173dd9f1e1a35fabfc18b0850b6e3f06e3927",
+    "bytes": 46936744,
+    "messages": 1942788,
+    "snapshots": 96,
+    "first_ts": 1792195200001,
+    "last_ts": 1792281599988,
+    "max_gap": 1100,
+    "invalid_books": 0
+  },
+  "BTC 2026-10-17 SWAP": {
+    "sha256": "fdc2094b96f89f6511a3aea2cdc36af51246e8f93e61f065733c865cf495eafd",
+    "bytes": 203195058,
+    "messages": 5578141,
+    "snapshots": 96,
+    "first_ts": 1792195200001,
+    "last_ts": 1792281599928,
+    "max_gap": 570,
+    "invalid_books": 0
+  },
+  "BTC 2026-10-18 SPOT": {
+    "sha256": "f35c7e55ca692fc98ca46058c7370bf84e1989ee323d302140858bee190dca1b",
+    "bytes": 81767319,
+    "messages": 2791613,
+    "snapshots": 96,
+    "first_ts": 1792281600008,
+    "last_ts": 1792367999988,
+    "max_gap": 1640,
+    "invalid_books": 0
+  },
+  "BTC 2026-10-18 SWAP": {
+    "sha256": "c419b8432676b6ba5b725b880e7d4f5a6a648557ebcd6e6551d5d6036752a6fc",
+    "bytes": 305661902,
+    "messages": 6275811,
+    "snapshots": 96,
+    "first_ts": 1792281600008,
+    "last_ts": 1792367999998,
+    "max_gap": 552,
+    "invalid_books": 0
+  },
+  "BTC 2026-10-19 SPOT": {
+    "sha256": "c9043d73fb3e792b2755be3650c1ba4c84d83b5cc7f2ef962731609f6c15ee18",
+    "bytes": 112004583,
+    "messages": 3581030,
+    "snapshots": 96,
+    "first_ts": 1792368000008,
+    "last_ts": 1792454399994,
+    "max_gap": 1290,
+    "invalid_books": 0
+  },
+  "BTC 2026-10-19 SWAP": {
+    "sha256": "c51ceeb9e3ad54b40797e667946cc10d459e8c8dc31f702878ae9ab7ad870a7e",
+    "bytes": 392969492,
+    "messages": 6744755,
+    "snapshots": 96,
+    "first_ts": 1792368000008,
+    "last_ts": 1792454399994,
+    "max_gap": 515,
+    "invalid_books": 0
+  },
+  "BTC 2026-10-20 SPOT": {
+    "sha256": "0000491c2ceb664b0331923ac023c94552240b402bc8789840191f33c2ef5b6a",
+    "bytes": 129387608,
+    "messages": 3946985,
+    "snapshots": 96,
+    "first_ts": 1792454400004,
+    "last_ts": 1792540799871,
+    "max_gap": 1082,
+    "invalid_books": 0
+  },
+  "BTC 2026-10-20 SWAP": {
+    "sha256": "7a1ce41fe0243267e1c3c6b0216eb51ca2250cbf2842818f4170c1b5998fc537",
+    "bytes": 439203278,
+    "messages": 6862413,
+    "snapshots": 96,
+    "first_ts": 1792454400004,
+    "last_ts": 1792540799991,
+    "max_gap": 1032,
+    "invalid_books": 0
+  },
+  "BTC 2026-10-21 SPOT": {
+    "sha256": "f1ccf09891e394704d8c09ce4e87374af71dfe95bae574e537274fe2dc66fadd",
+    "bytes": 118830274,
+    "messages": 3738314,
+    "snapshots": 96,
+    "first_ts": 1792540800001,
+    "last_ts": 1792627199988,
+    "max_gap": 1110,
+    "invalid_books": 0
+  },
+  "BTC 2026-10-21 SWAP": {
+    "sha256": "494f580cdcd4949b9efa181e2bc0e8757f11799441f713c43b07d3f77bff81a6",
+    "bytes": 423189273,
+    "messages": 6707942,
+    "snapshots": 96,
+    "first_ts": 1792540800001,
+    "last_ts": 1792627199998,
+    "max_gap": 462,
+    "invalid_books": 0
+  },
+  "BTC 2026-10-22 SPOT": {
+    "sha256": "d6a5e81e36309398d5eacae28c81a57795eb13454ea2c482ef59e8ad62b0844b",
+    "bytes": 130742417,
+    "messages": 3975676,
+    "snapshots": 96,
+    "first_ts": 1792627200008,
+    "last_ts": 1792713599972,
+    "max_gap": 1570,
+    "invalid_books": 0
+  },
+  "BTC 2026-10-22 SWAP": {
+    "sha256": "84cd2ddc90aac56fcd9819fb619dbdfbe598c8743445b691e1f05c72a8d5d493",
+    "bytes": 483351235,
+    "messages": 7226419,
+    "snapshots": 96,
+    "first_ts": 1792627200008,
+    "last_ts": 1792713599992,
+    "max_gap": 513,
+    "invalid_books": 0
+  },
+  "BTC 2026-10-23 SPOT": {
+    "sha256": "895c9a04abaa62c40a1cb3a568360004d353902ff1a16d77ea452ac6cd36bd10",
+    "bytes": 122609301,
+    "messages": 3707075,
+    "snapshots": 96,
+    "first_ts": 1792713600002,
+    "last_ts": 1792799999968,
+    "max_gap": 1760,
+    "invalid_books": 0
+  },
+  "BTC 2026-10-23 SWAP": {
+    "sha256": "7696a8b7b6948932f501c99dcae6c16afe73cca628883cd5c7aae17be1a5a93b",
+    "bytes": 453080537,
+    "messages": 7137464,
+    "snapshots": 96,
+    "first_ts": 1792713600002,
+    "last_ts": 1792799999978,
+    "max_gap": 520,
+    "invalid_books": 0
+  },
+  "BTC 2026-10-24 SPOT": {
+    "sha256": "099aaf82349ec9bd7ab10581941ad7cbb354618bc4e35542bf00d9192f601360",
+    "bytes": 87282874,
+    "messages": 2807714,
+    "snapshots": 96,
+    "first_ts": 1792800000008,
+    "last_ts": 1792886399892,
+    "max_gap": 1920,
+    "invalid_books": 0
+  },
+  "BTC 2026-10-24 SWAP": {
+    "sha256": "441be55b9eee662f4ac4b3ac8793b09654fc5c6f8325d72d229a42903b319372",
+    "bytes": 351466987,
+    "messages": 6648205,
+    "snapshots": 96,
+    "first_ts": 1792800000008,
+    "last_ts": 1792886399992,
+    "max_gap": 546,
+    "invalid_books": 0
+  },
+  "BTC 2026-10-25 SPOT": {
+    "sha256": "3107d0260114c8f98e6408ad06e4522855b2cb1269bcdfa642a0b0e0106d1ec6",
+    "bytes": 64416192,
+    "messages": 2323823,
+    "snapshots": 96,
+    "first_ts": 1792886400002,
+    "last_ts": 1792972799991,
+    "max_gap": 1850,
+    "invalid_books": 0
+  },
+  "BTC 2026-10-25 SWAP": {
+    "sha256": "8debba4f45f05ecda8a7825d05d54ef1635c90331d19c55eca5fecfee271400c",
+    "bytes": 289436491,
+    "messages": 6163381,
+    "snapshots": 96,
+    "first_ts": 1792886400002,
+    "last_ts": 1792972799991,
+    "max_gap": 720,
+    "invalid_books": 0
   }
 }

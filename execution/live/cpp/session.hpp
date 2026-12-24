@@ -37,7 +37,10 @@ public:
             lost_ = false;
             live_ = true;
         } else if (!live_) {
-            return ++ignored, Action::none;
+            ++ignored;
+            if (lost_) return Action::none;  // already asked
+            lost_ = true;                    // news without a book: the first snapshot never came
+            return Action::resubscribe;
         } else if (m.seq <= seq_) {
             return ++duplicates, Action::none;
         } else if (m.prev != seq_) {
@@ -120,7 +123,12 @@ public:
     explicit Session(Settings s) : s_(std::move(s)) {
         if (s_.size <= 0 || s_.slices <= 0 || s_.duration <= 0 || s_.max_order <= 0 || s_.tick <= 0)
             throw std::runtime_error("size, slices, duration, tick and order limit must be positive");
-        if (std::abs(s_.opening_position) > s_.max_position) throw std::runtime_error("opening position is over the limit");
+        for (const i64 delay : {s_.feed_delay, s_.order_delay, s_.report_delay, s_.resubscribe_delay, s_.resubscribe_timeout,
+                                s_.max_age, s_.sweep, s_.sweep_bp, s_.max_position})
+            if (delay < 0) throw std::runtime_error("delays and limits cannot be negative");
+        for (const Fault& f : s_.faults)
+            if (f.length < 0) throw std::runtime_error("a fault cannot have a negative length");
+        if (s_.opening_position > s_.max_position || s_.opening_position < -s_.max_position) throw std::runtime_error("opening position is over the limit");
         r_.position = r_.exchange_position = s_.opening_position;
         fault_done_.resize(s_.faults.size());
         push(s_.start, Timer{});
@@ -164,18 +172,19 @@ private:
     struct Report { std::size_t order; };
     struct Item {
         i64 ts, n;
+        i64 connection = 0;  // messages die with the connection that carried them
         enum Kind { deliver, timer, subscribe, retry, lost, arrive, report } kind;
         std::size_t value;
         Message message;
         bool operator>(const Item& o) const { return ts != o.ts ? ts > o.ts : n > o.n; }
     };
 
-    void push(i64 ts, Timer) { put({ts, n_++, Item::timer, 0, {}}); }
-    void push(i64 ts, Subscribe) { put({ts, n_++, Item::subscribe, 0, {}}); }
-    void push(i64 ts, Retry r) { put({ts, n_++, Item::retry, static_cast<std::size_t>(r.request), {}}); }
-    void push(i64 ts, Lost) { put({ts, n_++, Item::lost, 0, {}}); }
-    void push(i64 ts, Arrive a) { put({ts, n_++, Item::arrive, a.order, {}}); }
-    void push(i64 ts, Report p) { put({ts, n_++, Item::report, p.order, {}}); }
+    void push(i64 ts, Timer) { put({ts, n_++, 0, Item::timer, 0, {}}); }
+    void push(i64 ts, Subscribe) { put({ts, n_++, 0, Item::subscribe, 0, {}}); }
+    void push(i64 ts, Retry r) { put({ts, n_++, 0, Item::retry, static_cast<std::size_t>(r.request), {}}); }
+    void push(i64 ts, Lost) { put({ts, n_++, 0, Item::lost, 0, {}}); }
+    void push(i64 ts, Arrive a) { put({ts, n_++, 0, Item::arrive, a.order, {}}); }
+    void push(i64 ts, Report p) { put({ts, n_++, 0, Item::report, p.order, {}}); }
     void put(Item x) {
         queue_.push_back(std::move(x));
         std::ranges::push_heap(queue_, std::greater<>{});
@@ -205,7 +214,7 @@ private:
         }
         // One connection keeps its order, however late it runs.
         channel_ = std::max(channel_, arrives);
-        for (int i = 0; i < copies; ++i) put({channel_, n_++, Item::deliver, 0, m});
+        for (int i = 0; i < copies; ++i) put({channel_, n_++, connection_, Item::deliver, 0, m});
     }
 
     void subscribe(i64 now) {  // ask again if the answer never arrives
@@ -222,10 +231,12 @@ private:
             queue_.pop_back();
             switch (x.kind) {
                 case Item::deliver:
-                    if (client_.receive(x.message) == Client::Action::resubscribe) subscribe(x.ts);
+                    if (x.connection == connection_ && client_.receive(x.message) == Client::Action::resubscribe) subscribe(x.ts);
                     break;
                 case Item::lost:
                     client_.lose();
+                    ++connection_;
+                    channel_ = 0;
                     subscribe(connected(x.ts));  // as soon as the line is back
                     break;
                 case Item::subscribe: snapshot(x.ts); break;
@@ -263,7 +274,10 @@ private:
             ++r_.halted_ticks[static_cast<int>(h)];
             return;
         }
-        qty = std::min(qty, s_.max_position - (s_.buy ? r_.position : -r_.position));
+        // Room up to the limit in the direction of trade. Holding the other way adds room, up to the largest number.
+        const i64 held = s_.buy ? r_.position : -r_.position;
+        const bool unlimited = held < 0 && s_.max_position > std::numeric_limits<i64>::max() + held;
+        if (!unlimited) qty = std::min(qty, s_.max_position - held);
         if (qty <= 0) {
             ++r_.limited_ticks;
             return;
@@ -279,7 +293,7 @@ private:
 
     void match(std::size_t i, i64 now) {
         if (connected(now) != now) {  // the request waits for the line and is then refused as too old
-            push(connected(now) + s_.report_delay, Report{i});
+            push(connected(connected(now) + s_.report_delay), Report{i});
             return;
         }
         Order& o = r_.orders[i];
@@ -323,7 +337,7 @@ private:
     std::vector<char> fault_done_;
     std::vector<std::pair<std::size_t, Fill>> matched_;
     std::map<i64, i64> taken_;
-    i64 seq_ = 0, n_ = 0, last_ts_ = 0, channel_ = 0, pending_ = 0, request_ = 0;
+    i64 seq_ = 0, n_ = 0, last_ts_ = 0, channel_ = 0, connection_ = 0, pending_ = 0, request_ = 0;
 };
 
 }  // namespace live
