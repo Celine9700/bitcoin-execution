@@ -1,45 +1,55 @@
-# Does the futures market help time a spot bitcoin order?
+# Can futures prices tell us when to trade bitcoin?
 
-**Answer: no.** On two locked days, adding futures data changed 8 to 9% of the decisions and saved 0.0001 bp per order. An order costs about 1 bp, so this is nothing.
+Suppose you need to buy or sell 0.01 BTC on OKX. You can trade now or wait one second. Does it help to watch the futures market as well as the prices people are offering for bitcoin itself?
 
-| Held-out days, 10 and 11 October 2026, 34,534 decisions | Mean cost, bp | Mean of the worst 5%, bp |
+**It made almost no difference over the weekend I tested.** Adding futures data changed the timing of 8 to 9% of orders. It saved 0.0008 basis points per order on 10 October 2026 and cost an extra 0.0007 on 11 October. The average saving was just 0.0001 basis points.
+
+## What each approach cost
+
+I compared five approaches at 34,534 decision times. Each time I simulated both a buy and a sell. One basis point (bp) is 0.01%, or $1 per $10,000 traded. All costs include an assumed 1 bp fee.
+
+| When to trade | Average cost (bp) | Average for the costliest 5% (bp) |
 |---|---:|---:|
 | Trade now | 1.0094 | 1.1188 |
-| Always wait one second | 1.0093 | 1.5908 |
+| Wait one second | 1.0093 | 1.5908 |
 | Half now, half later | 1.0077 | 1.3214 |
 | Model using spot only | 0.9964 | 1.2260 |
 | Model using spot and futures | 0.9963 | 1.2243 |
 
-One basis point (bp) is 0.01%. Costs include an assumed 1 bp fee. The two days disagree on the sign: futures saved 0.0008 bp on the first and lost 0.0007 bp on the second.
+The spot order book lists how much bitcoin people want to buy or sell at each price. Using that information to decide when to wait saved 0.013 bp on average compared with trading immediately, or about $0.13 per $100,000 traded. But when prices moved against the order, waiting could get expensive. For the costliest 5% of orders, the spot model paid about 0.11 bp more on average.
 
-The spot order book did help. Choosing when to wait from spot data alone was 0.013 bp cheaper than trading at once, about $0.13 per $100,000. The price is a worse bad case: the most expensive 5% of orders cost about 0.11 bp more.
+## What I checked
+
+I set the [rules](../week1-protocol.json) in advance. On 24 December 2026, before downloading the two test days, I recorded [my prediction](reports/prediction.md). I expected the saving from futures to be within 0.002 bp of zero. I also expected the spot model to lower average costs but raise costs for the most expensive orders. Both predictions held for this weekend.
+
+I then varied the delay on each price feed. Each dot shows the saving from adding futures data for one pair of delays. All 25 results fell within the predicted range.
 
 ![Saving from futures information at 25 pairs of feed delays](reports/delay.png)
 
-The [prediction](reports/prediction.md) was committed before the two days were downloaded: a futures saving within 0.002 bp of zero, and a spot model that is cheaper on average with a worse tail. Both held. The [two-page note](reports/note.md) has the method, the checks and what I would do next.
-
-A desk must trade 0.01 BTC on OKX spot, now or one second from now. One model decides from the spot order book alone. A second also sees the BTC perpetual futures book. The question is whether the second one pays less on the same orders. The rules were fixed beforehand in [week1-protocol.json](../week1-protocol.json).
+The [study note](reports/note.md) explains how the models made each decision, what else I checked and what I would try next.
 
 ## Later work
 
-- [Release 2](release2/README.md) repeats the test on six later weeks and carries the same models to ETH. It finds a futures saving that is real, very small, and gone when futures data arrives 50 ms later than spot data.
-- [Live session](live/README.md) works an order through a feed that drops, stalls and disconnects, under risk limits. It also has the speed measurements and the Linux results.
+- [The six-week study](release2/README.md) repeated the test on later dates and tried the same models on ETH. The small saving from futures was hard to distinguish from zero when the futures feed lagged the spot feed by 50 ms.
+- [The trading session simulator](live/README.md) tests how the program handles missing prices and lost connections while staying within its trading limits. It includes speed measurements on Windows and Linux.
 
 ## How it works
 
 | Part | Role |
 |---|---|
-| [cpp/book.hpp](cpp/book.hpp) | C++20 order book and sampler. Integer prices and sizes, strict parsing, explicit rule for events at the same millisecond |
-| [reference.py](reference.py) | Slow, separately written version that must agree with the C++ exactly |
+| [cpp/book.hpp](cpp/book.hpp) | Rebuilds the order book in C++20. Checks each message, stores prices and sizes as integers, and handles updates that share a timestamp |
+| [reference.py](reference.py) | Repeats the calculation in Python so the tests can check the C++ results exactly |
 | [data.py](data.py) | Downloads, checks and replays each day |
-| [audit.sql](audit.sql) | Rules the samples must pass, such as no data from after a decision |
-| [model.py](model.py) | Features, ridge regression, five policies and paired costs |
-| [study.py](study.py) | Runs the stages and locks the final test days |
+| [audit.sql](audit.sql) | Checks the samples for errors such as using a price that arrived after the decision |
+| [model.py](model.py) | Builds the inputs, fits the two models and compares all five approaches on the same orders |
+| [study.py](study.py) | Runs each stage and keeps the test days separate from training |
 | [plot.py](plot.py) | Draws the figure |
 
 ## Run it
 
-From this folder, with Python 3.13, CMake and a C++20 compiler:
+I ran the study on Windows. GitHub Actions runs the tests on Ubuntu 24.04 when the study files change.
+
+Run these commands from `execution/` with Python 3.13 and CMake. The example uses Ninja and a C++20 compiler (`g++`).
 
 ~~~powershell
 python -m pip install -r requirements.txt
@@ -48,7 +58,7 @@ cmake --build build
 python -m pytest -q
 ~~~
 
-Then the study, in order:
+The repository includes the [saved results](reports/holdout.json). For a full rerun, work in a separate copy and move its `reports/` folder and `manifest.json` aside first. The study stops if it finds an existing lock or test result. Run the stages in order.
 
 ~~~powershell
 python study.py prepare dev
@@ -61,19 +71,18 @@ python study.py secondary
 python plot.py
 ~~~
 
-`freeze` records a digest of the code, protocol and models. `holdout` refuses to run if any of them changed, and refuses to run twice.
+`freeze` saves the fitted models and records checksums for the study code, rules and development data. Before running the final test, `holdout` checks the code and rules against those checksums. It uses the saved models and refuses to overwrite an existing test result.
 
 ## Choices the protocol left open
 
-- Directional features, such as book imbalance and recent returns, enter only multiplied by the order side. Buying and selling are therefore treated as mirror images.
-- Depth is described as the side the order takes from and the side it would join, both in logs.
-- If either feed is over one second old, every policy trades immediately, including the ones that ignore futures. All policies then face the same orders.
-- Features need 60 seconds of history, so the first minute of each day is dropped.
-- For the delay grid, models are refitted at each pair of delays.
+- A rising price makes waiting more expensive for a buyer and cheaper for a seller. The model reverses the sign of recent price moves and order book imbalances for sells.
+- For a buy, the model measures how much is available to sell and how much other buyers want. For a sell, it reverses those roles. It uses the logarithm of each quantity.
+- If either feed is more than one second out of date, all five approaches trade immediately. This keeps the comparison on the same orders.
+- Each day starts with a minute of data to calculate the inputs. The first decision comes after that minute.
+- I refitted both models for each pair of feed delays.
 
 ## Limits
 
-- The final test is one weekend. It can describe those two days and nothing more.
-- Delays are assumptions. The archive does not say when anyone received a message.
-- The study was run on Windows. The code and its tests also pass on Ubuntu 24.04, on every push.
-- Orders are simulated against displayed size, with no reaction from other traders.
+- The test covers one weekend. Results could differ on weekdays or in a faster market.
+- The archive does not say when a trader received each update. I had to assume a delay for each feed.
+- The simulation fills orders at the available prices and quantities. It leaves out how other traders might react.

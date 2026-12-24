@@ -1,6 +1,6 @@
-# Six more weeks: is futures data worth having for a spot order?
+# Did futures data help over six weeks?
 
-**Answer: the benefit is real and far too small to matter.** Across 42 locked days, futures data saved 0.0031 bp per bitcoin order, or about $0.31 per million dollars traded. The level that would have counted as useful, fixed beforehand, was 0.02 bp.
+Futures data saved about **31 cents per $1 million** of bitcoin traded. Before the test, I set the bar at $2 per million. Even the high end of the 95% interval came to just 46 cents.
 
 | 1 November to 12 December 2026 | BTC | ETH, same models |
 |---|---:|---:|
@@ -12,13 +12,15 @@
 | 95% interval | 0.0018 to 0.0046 | 0.0017 to 0.0043 |
 | Days it helped | 36 of 42 | 35 of 42 |
 
-One basis point (bp) is 0.01%. Costs include an assumed 1 bp fee.
+One basis point (bp) is 0.01%, or $100 per million. The simulation includes a 1 bp trading fee.
 
-**The spot order book is the useful part.** Choosing when to wait from spot data alone saved 0.053 bp on both coins, about $5 per million dollars, on all 42 days. The models were trained on BTC and never saw ETH. The price is a worse bad case: the most expensive 5% of BTC orders cost 3.43 bp on average, against 2.16 bp when trading at once.
+On all 42 days, the spot model beat trading immediately on average for both coins. Across the full test it saved about 0.053 bp, or $5 per million. I trained the models on BTC and used them unchanged on ETH.
+
+Waiting could still be expensive. The most costly 5% of BTC orders averaged 3.43 bp with the spot model and 2.16 bp when trading right away.
 
 ## The advantage depends on speed
 
-Futures saving on BTC in bp, with the models refitted for each pair of feed delays:
+I refitted the models for each pair of delays. Each cell shows how much futures data saved on BTC orders, in basis points. A negative number means it cost more.
 
 | Spot data is this old | Futures 0 ms | 50 ms | 100 ms | 250 ms | 500 ms |
 |---|---:|---:|---:|---:|---:|
@@ -28,9 +30,11 @@ Futures saving on BTC in bp, with the models refitted for each pair of feed dela
 | 250 ms | 0.0131 | 0.0093 | 0.0065 | 0.0026 | 0.0007 |
 | 500 ms | 0.0170 | 0.0121 | 0.0096 | 0.0049 | 0.0006 |
 
-In every tested case where futures data was at least 50 ms older than spot data, the saving could not be told apart from zero. It grows when spot data is the slower of the two. The archive does not record when anyone received a message, so a result like this can come from which feed is assumed to be faster.
+Read across the 50 ms row. When both feeds were 50 ms old, futures data saved 0.0031 bp. When the futures feed was 100 ms old, that fell to 0.0002 bp. Whenever futures data lagged spot by at least 50 ms, the interval included zero.
 
-Two more checks. With the previous day's futures data the saving is −0.0001 bp, as it should be. And most of the benefit comes in volatile minutes: 0.0041 bp on BTC, against 0.0006 bp in calm ones.
+The archive gives each update a timestamp, but it can't tell us when a trader received it. That's why the assumed delays matter.
+
+I also tried using yesterday's futures data. The saving fell to −0.0001 bp. With same-day data, the saving was bigger in volatile minutes (0.0041 bp) than in calm ones (0.0006 bp).
 
 ## What I predicted, and where I was wrong
 
@@ -44,7 +48,7 @@ The [prediction](reports/prediction.md) was committed before any test day was do
 | Spot model saves 0.02 to 0.06 bp on BTC, with a worse tail | Right |
 | Spot model saves a smaller share of the cost on ETH than on BTC | Right, narrowly: 5.0% against 5.2% |
 
-[Release 1](../README.md) found nothing in two weekend days. Six weeks were enough to measure an effect this small, and to show that it stays small.
+The [first test](../README.md) covered one weekend. With six weeks of data, I could measure a small saving, but it still fell short of the threshold I set.
 
 ## Design
 

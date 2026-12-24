@@ -1,6 +1,6 @@
-// A simulated trading session on a recorded book: an unreliable feed, a client that must notice,
-// and a parent order worked under risk limits. Everything runs on the recording's clock, so the
-// same input always gives the same orders.
+// Split one order into smaller trades while replaying a recorded order book.
+// The client pauses if the feed breaks. Using the recording's timestamps
+// makes each run repeatable, even when we simulate a disconnect.
 #pragma once
 #include "../../cpp/book.hpp"
 
@@ -39,7 +39,7 @@ public:
         } else if (!live_) {
             ++ignored;
             if (lost_) return Action::none;  // already asked
-            lost_ = true;                    // news without a book: the first snapshot never came
+            lost_ = true;                    // An update arrived before the first snapshot.
             return Action::resubscribe;
         } else if (m.seq <= seq_) {
             return ++duplicates, Action::none;
@@ -144,8 +144,8 @@ public:
         run_until(e.ts);
         last_ts_ = e.ts;
         exchange_.apply(e);
-        // The recording never saw this session's trades. Size it took stays gone until the
-        // recording next reports that price, which is the first sign that someone refilled it.
+        // The recording doesn't include our trades. To avoid filling the same quantity
+        // twice, keep subtracting it until the feed updates that price or sends a snapshot.
         if (e.snapshot) taken_.clear();
         for (const auto& x : s_.buy ? e.asks : e.bids) taken_.erase(x.px);
         const i64 prev = seq_++;
@@ -212,7 +212,7 @@ private:
                 copies = 0;
             }
         }
-        // One connection keeps its order, however late it runs.
+        // A delayed message holds up later messages on the same connection.
         channel_ = std::max(channel_, arrives);
         for (int i = 0; i < copies; ++i) put({channel_, n_++, connection_, Item::deliver, 0, m});
     }
@@ -274,7 +274,8 @@ private:
             ++r_.halted_ticks[static_cast<int>(h)];
             return;
         }
-        // Room up to the limit in the direction of trade. Holding the other way adds room, up to the largest number.
+        // A trade can close a position and then open one in the other direction.
+        // If the allowed quantity exceeds the range of i64, skip the subtraction to avoid overflow.
         const i64 held = s_.buy ? r_.position : -r_.position;
         const bool unlimited = held < 0 && s_.max_position > std::numeric_limits<i64>::max() + held;
         if (!unlimited) qty = std::min(qty, s_.max_position - held);

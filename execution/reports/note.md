@@ -1,48 +1,50 @@
-# Futures data and the timing of a spot bitcoin order
+# Should I wait a second to trade bitcoin?
 
 Celine Sana, December 2026
 
-## Question
+## What I wanted to know
 
-A desk has to trade 0.01 BTC on the OKX spot market. It can trade now or one second from now. Bitcoin perpetual futures are often said to move first. Does watching the futures order book lower the cost of the spot order, compared with watching the spot book alone?
+If futures prices move first, could they help me decide whether to trade bitcoin now or wait one second? I compared two models on simulated orders to buy or sell 0.01 BTC on OKX. Both saw the bids and offers for bitcoin on the spot market. Only one also saw bids and offers for bitcoin perpetual futures.
 
-## Answer
+## What happened
 
-No. On two days that were locked until the study was frozen, futures data saved 0.0001 bp per order, against an average cost of 1.0 bp. It helped slightly on one day (0.0008 bp) and hurt slightly on the other (-0.0007 bp).
+**The extra information barely changed the average cost.** One basis point (bp) is 0.01% of the order value. On 10 October, the model with futures data saved 0.0008 bp per order. On 11 October, it paid 0.0007 bp more. The average saving was 0.0001 bp on an order that cost about 1.0 bp.
 
-Spot data was useful by itself. The spot model paid 0.9964 bp, against 1.0094 bp for trading at once. Its bad cases were worse, because it waits about half of the time and the price sometimes moves away while it does.
+The bigger difference was between trading immediately and letting the spot model decide. The model waited about half the time. It paid 0.9964 bp on average, compared with 1.0094 bp for trading immediately. Sometimes the price moved the wrong way during that second. For the most expensive 5% of orders, the model paid 1.2260 bp on average, compared with 1.1188 bp for trading immediately.
 
-## Method
+## How I tested it
 
-**Data.** Full order-book messages for OKX BTC-USDT spot and BTC-USDT perpetual futures. Training used 5 to 8 October 2026, model choice used 9 October, and the final test used 10 and 11 October.
+I trained both models on OKX order book updates for BTC-USDT spot and perpetual futures from 5–8 October 2026. I used the 9 October data to choose the settings. Before downloading the final two days of data, 10 and 11 October, I saved the settings and [wrote down my prediction](prediction.md).
 
-**Decisions.** Every five seconds the study prices both a buy and a sell, by rules fixed in [week1-protocol.json](../../week1-protocol.json). Each decision sees only messages at least 50 ms old, and the order reaches the market 50 ms later. Orders walk the displayed depth and pay an assumed 1 bp fee.
+Every five seconds I simulated a buy and a sell under the same [rules](../../week1-protocol.json). Each model saw only updates at least 50 milliseconds old. After the model chose to trade, the order took another 50 milliseconds to reach the exchange. The simulation filled the order at the best available price, moving to the next price if needed, and added a 1 bp fee.
 
-**Models.** Ridge regression predicts how much cheaper the order becomes after one second. It waits when the predicted change is favourable. The two models are identical except for the futures inputs, and are scored on the same orders.
+Both models used ridge regression to estimate how much waiting one second would change the cost. They waited only when they expected to pay less. I compared their costs on the same orders and gave each test day equal weight.
 
-**Engine.** The books are rebuilt in C++20 with integer prices and sizes. A one-day file of 3.9 million messages takes 7 seconds. A slower Python version, written separately, has to agree with it exactly.
+The C++20 program rebuilds each order book using integers for prices and quantities. It took 7 seconds to replay one day with 3.9 million messages. The tests check its output against a slower, independently written Python version.
 
-## A likely reason
+## Why the saving might be so small
 
-Futures did carry information. They raised the share of the price move the model explained by 0.2 to 0.35 percentage points in the training data. That small gain changed the choice for 8 to 9% of the orders, and those changes cancelled out in cost. One explanation is that the spot book already reflects most of what futures show. This study does not test that explanation.
+In training, futures data raised the share of price movements the model could explain by 0.2 to 0.35 percentage points. On the test weekend, the models disagreed about when to trade on 8 to 9% of orders. The savings on some orders nearly cancelled out the extra costs on others.
+
+The spot market may already have reflected most of the information in futures prices. This test cannot tell us whether that was the reason.
 
 ## Checks
 
-| Check | Result on held-out days |
+| What I changed | What happened on the test weekend |
 |---|---|
-| 25 pairs of feed delays, 0 to 500 ms, refitted each time | Saving between -0.0009 and 0.0007 bp |
-| Futures data replaced with the previous day's, so that it cannot help | -0.00003 bp |
-| Stricter rule for messages stamped at the same millisecond | 0.0001 bp |
-| Fees of 0, 2 and 5 bp | Same saving, since fees cancel in the comparison |
-| Six errors planted in the code on purpose | All caught by the tests |
+| Refit both models for 25 pairs of feed delays from 0 to 500 ms | Savings ranged from -0.0009 to 0.0007 bp |
+| Used the previous day's futures data | Saving of -0.00003 bp |
+| Applied a stricter rule to updates with the same timestamp | Saving of 0.0001 bp |
+| Tried fees of 0, 2 and 5 bp | Savings stayed the same because both models paid the same fee |
+| Deliberately introduced six errors in the code | The tests caught all six |
 
 ## What this does not show
 
-- Two weekend days cannot say much about other periods, above all about sharp moves on a working day.
-- Delays are assumed. The archive does not record when a trader would have received each message.
-- Nothing here includes the effect of the order on other traders. At 0.01 BTC that is small, and for larger orders it is not.
-- Waiting longer than one second, or for orders that take many seconds to fill, is a different question.
+- The results cover one weekend. They tell us little about a weekday with sharp price moves.
+- The archive does not record when a trader received each message, so I had to assume the delays.
+- The simulation ignores how other traders might react to an order. That could matter more for larger orders.
+- I only tested a one-second wait. Larger orders that take several seconds to fill would need a separate test.
 
 ## Next
 
-Repeat the test on days chosen in advance for high futures volume, with larger orders that use several price levels. That is where futures have the best chance of leading by enough to matter.
+I would choose days with heavy futures trading in advance and try larger orders that need several price levels to fill. Would an early move in futures prices make a bigger difference then?

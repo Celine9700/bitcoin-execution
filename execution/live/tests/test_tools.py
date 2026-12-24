@@ -31,7 +31,7 @@ def test_stream_with_every_fault_finishes_and_reconciles():
                        f"fault=stall:{at(30)}:3000", f"fault=cut:{at(40)}:5000"))
     assert out["gaps"] == out["duplicates"] == 1 and out["recoveries"] == 2 and out["books_agree"] == 1
     assert out["halted_stale"] > 0 and out["halted_no_book"] > 0
-    # From long 1 coin the limit of 1.5 short allows only 2.5 of the 3 coins.
+    # Selling 2.5 BTC takes the position from +1 to the limit of -1.5 BTC.
     assert (out["position"], out["done"], out["missing"]) == (-150_000_000, 250_000_000, 50_000_000)
     assert out["cash"] == 250_000_000 * 999
 
