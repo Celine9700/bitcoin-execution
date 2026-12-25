@@ -161,8 +161,12 @@ The tests run offline. If the pilot archive is missing, pytest skips the two tes
 
 [Speed measurements](BENCHMARKS.md) are on their own page.
 
-## Where this came from
+## Related projects
 
-I split this project out of [a larger repository](https://github.com/Celine9700/quant). The commits kept here are the ones that touched these files, with their original dates. [The paper](https://github.com/Celine9700/quant/blob/main/paper/paper.pdf) covers this work and the related studies.
+- [Can liquidity providers on Uniswap make money?](https://github.com/Celine9700/uniswap-liquidity-risk)
+- [Option prices and a bitcoin volatility surface](https://github.com/Celine9700/bitcoin-volatility-surface)
+- [Why did the simpler crypto portfolio lose less?](https://github.com/Celine9700/crypto-portfolio-rebalancing)
+
+The code history includes a Git practice exercise with simulated dates. The project was originally recorded on December 24 and 25, 2026.
 
 Celine Sana
