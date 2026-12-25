@@ -19,7 +19,7 @@ One basis point (bp) is $1 per $10,000. Costs include a 1 bp fee and are measure
 | | Trade now | Equal slices | Model | Model over slices, 95% interval |
 |---|---:|---:|---:|---:|
 | 1 BTC, 50 ms to arrive | 1.203 | 1.021 | 0.935 | 0.063 to 0.106 |
-| 1 BTC, 100 ms | 1.207 | 1.022 | 0.938 | 0.062 to 0.103 |
+| 1 BTC, 100 ms | 1.207 | 1.022 | 0.938 | 0.062 to 0.102 |
 | 1 BTC, 250 ms | 1.205 | 1.023 | 0.946 | 0.058 to 0.094 |
 | 10 BTC, 50 ms | 1.440 | 1.074 | 1.005 | 0.052 to 0.088 |
 | 1 BTC, position capped at 80% | 2.932 | 2.817 | 2.747 | 0.051 to 0.086 |

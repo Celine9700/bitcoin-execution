@@ -9,7 +9,7 @@ No. I refitted ridge regression, boosted trees and a small neural network every 
 | Half now, half later | 1.0215 | 2.503 |
 | Ridge regression | 0.9741 | 2.737 |
 | Boosted trees | 0.9752 | 2.737 |
-| Neural network (PyTorch) | 0.9746 | 2.682 |
+| Neural network (PyTorch) | 0.9745 | 2.682 |
 
 One basis point (bp) is $1 per $10,000. Every cost includes an assumed 1 bp fee.
 
@@ -32,7 +32,7 @@ The same fitted models, shown prices that are older than they expected:
 |---|---:|---:|---:|
 | None | 0.0528 | 0.0518 | 0.0524 |
 | 50 ms | 0.0471 | 0.0471 | 0.0475 |
-| 200 ms | 0.0390 | 0.0396 | 0.0394 |
+| 200 ms | 0.0390 | 0.0395 | 0.0394 |
 | 450 ms | 0.0310 | 0.0306 | 0.0306 |
 
 Those are savings over trading now, in bp. One decision on my laptop took 5 µs with ridge, 206 µs with the network and 1,239 µs with the trees (medians of 3,000 calls from Python). None of that matters next to a 50 ms feed.
