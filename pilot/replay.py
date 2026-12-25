@@ -108,6 +108,7 @@ def windows(stream):
     row = {}
     idx = 0
     for current in stream:
+        # Wait for a later timestamp in case another update shares the cutoff.
         while start + OFFSETS[idx] < current.ts:
             row[OFFSETS[idx]] = prev
             idx += 1
@@ -133,6 +134,7 @@ def experiment(lines):
     totals = {d: [0.0, 0.0, 0, 0] for d in DELAYS}
     for t, row in windows(quotes(lines, stats)):
         stats["windows"] += 1
+        # Drop the whole window so all six delays use the same sample.
         if any(t + offset - q.ts > MAX_AGE_MS for offset, q in row.items()):
             stats["stale"] += 1
             continue
