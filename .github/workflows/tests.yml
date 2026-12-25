@@ -1,0 +1,51 @@
+name: tests
+on: [push, pull_request]
+permissions:
+  contents: read
+jobs:
+  test:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - {study: execution, packages: execution, sanitize: execution, build: execution}
+          - {study: execution/live, packages: execution, sanitize: execution/live, build: execution/live}
+          - {study: execution/release2, packages: execution, build: execution/release2}
+          - {study: walkforward, packages: walkforward, build: execution}
+          - {study: schedule, packages: walkforward, sanitize: schedule, build: execution schedule}
+          - {study: research, packages: research, root: true}
+          - {study: audit, packages: research, root: true}
+          - {study: pilot, packages: research, root: true}
+    name: ${{ matrix.study }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+      - run: pip install -r ${{ matrix.packages }}/requirements.txt --extra-index-url https://download.pytorch.org/whl/cpu
+      - name: C++ with memory and undefined-behavior checks
+        if: matrix.sanitize
+        run: |
+          cmake -S ${{ matrix.sanitize }} -B build-check -DCMAKE_BUILD_TYPE=Debug -DSANITIZE=ON
+          cmake --build build-check -j
+          ctest --test-dir build-check --output-on-failure
+      - name: Release build
+        run: |
+          for project in ${{ matrix.build }}; do
+            cmake -S $project -B $project/build && cmake --build $project/build -j
+            ctest --test-dir $project/build --output-on-failure
+          done
+      - name: Trading session checks
+        if: matrix.study == 'audit'
+        run: |
+          g++ -std=c++20 -g -fsanitize=address,undefined -fno-sanitize-recover=all audit/session_check.cpp -o session_check
+          ./session_check
+      - run: python -m unittest discover -s pilot
+        if: matrix.study == 'pilot'
+      - run: python -m pytest -q ${{ matrix.study == 'research' && 'research/tests' || matrix.study }}
+        if: matrix.root && matrix.study != 'pilot'
+      - run: python -m pytest -q
+        if: ${{ !matrix.root }}
+        working-directory: ${{ matrix.study }}
