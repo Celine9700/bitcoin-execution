@@ -165,6 +165,12 @@ The tests run offline. If the pilot archive is missing, pytest skips the two tes
 
 [Speed measurements](BENCHMARKS.md) are on their own page.
 
+## License
+
+Copyright 2026 Celine Sana. The original source code, tests and build files are licensed under the [Apache License 2.0](LICENSE), subject to the scope below. See [NOTICE](NOTICE).
+
+The license excludes the research optimizer in `research/tail_policy.py`, manuscripts and their supporting files, documentation, data, reports, figures and third-party material. The author reserves rights in her excluded work. Third-party materials retain their own terms.
+
 ## Related projects
 
 - [Can liquidity providers on Uniswap make money?](https://github.com/Celine9700/uniswap-liquidity-risk)
