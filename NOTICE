@@ -1,0 +1,6 @@
+Bitcoin Execution
+Copyright 2026 Celine Sana
+
+The Apache License, Version 2.0 applies to the original code, tests and
+build files, excluding research/tail_policy.py and manuscript files.
+Documentation, datasets, reports, figures and third-party materials are outside the grant. See LICENSE and the scope in README.md.
