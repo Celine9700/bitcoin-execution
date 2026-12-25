@@ -162,3 +162,9 @@ The tests run offline. If the pilot archive is missing, pytest skips the two tes
 | [walkforward](walkforward/README.md) | Polars, Parquet and DuckDB pipeline, and three models compared week by week |
 | [schedule](schedule/README.md) | Five-minute orders in C++, checked against a second version in Python |
 | [research](research/README.md) | Orders with a cap on bad outcomes |
+| [pilot](pilot/README.md) | The first one-day experiment |
+| [audit](audit/findings.md) | Mistakes found on a second look, with tests |
+
+[Speed measurements](BENCHMARKS.md) are on their own page.
+
+## Related projects
