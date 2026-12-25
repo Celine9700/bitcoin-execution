@@ -25,8 +25,6 @@ class EvidenceTests(unittest.TestCase):
 
     def test_domain_queries(self):
         for query, topic, top in [
-            ("Uniswap gas reset costs", "liquidity", "fan-reset"),
-            ("passive active markouts", "liquidity", "sadeghi-markouts"),
             ("BTC latency slippage", "execution", "albers-latency"),
             ("expected shortfall ties CVaR", "methods", "rockafellar-cvar"),
             ("perfect foresight bounds", "methods", "brown-bounds"),
@@ -58,7 +56,7 @@ class EvidenceTests(unittest.TestCase):
     def test_abstains_and_validates_filters(self):
         for query in ("", "   ", "what is the?", "xyzzy"):
             self.assertEqual(evidence.search(query), [])
-        self.assertEqual(evidence.search("Uniswap", topic="execution"), [])
+        self.assertEqual(evidence.search("Uniswap", topic="methods"), [])
         with self.assertRaises(ValueError):
             evidence.search("fees", topic="unknown")
         with self.assertRaises(ValueError):

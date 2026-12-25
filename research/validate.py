@@ -27,7 +27,6 @@ def verify_hashes(root, files):
 
 
 def validate():
-    lp = read(HERE / "results/liquidity.json")
     orders = read(HERE / "results/orders.json")
     design = read(DESIGN)
     check_dates(design)
@@ -36,7 +35,7 @@ def validate():
             "Run order_study with --phase")
     with original_study() as study:
         require(orders["frozen_execution_sha256"] == study.check_frozen()["files"], "Execution code changed")
-    for root, files in [(ROOT, lp["sha256"]), (ROOT, orders["input_sha256"]), (HERE, orders["code_sha256"])]:
+    for root, files in [(ROOT, orders["input_sha256"]), (HERE, orders["code_sha256"])]:
         verify_hashes(root, files)
     print("Input, source and binary hashes agree. Original execution freeze intact.")
     for name, result in orders["results"].items():
@@ -59,23 +58,6 @@ def validate():
                 charge = (r["action_share"][2] + r["action_share"][1] / 2) * design["delayed_surcharge_bp"]
                 require(abs(r["nominal_saving_bp"] - charge - r["saving_bp"]) < 1e-9, key)
         print(name, len(result["calibration"]), "policies certified,", len(rows), "replays reconciled")
-    require(list(lp["daily_usd"]) == lp["evaluation"], "LP evaluation dates")
-    for date, rows in lp["daily_usd"].items():
-        b = lp["exploratory_quota"]["bounds_by_day"][date]
-        require(max(b["feasible_hindsight_usd"], b["restricted_mixture_usd"]) <=
-                b["upper_usd"] + 1e-6 <= rows["oracle"]["net"] + 2e-6, "Quota bounds")
-        for policy, m in rows.items():
-            require(abs(m["gross"] - m["gas"] - m["rebalance"] - m["net"]) < 1e-7, date)
-            if policy != "always_out":
-                require(m["net"] <= rows["oracle"]["net"] + 1e-7, date)
-            if policy.startswith("quota"):
-                require(m["min_prefix_fraction_in"] >= .8, "LP quota")
-                require(m["net"] <= b["upper_usd"] + 1e-6, "Quota relaxation violated")
-    for policy, mean in lp["mean_daily_usd"].items():
-        for field, value in mean.items():
-            raw = [d[policy][field] for d in lp["daily_usd"].values()]
-            require(abs(np.mean(raw) - value) < 1e-7, f"{policy} {field}")
-    print(len(lp["daily_usd"]), "days of LP accounting, participation, hindsight bounds and averages reconciled")
 
 
 if __name__ == "__main__":

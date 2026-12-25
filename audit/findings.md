@@ -1,6 +1,6 @@
 # What a second look found
 
-After release 1 was locked, a separate review looked for defects in it and in the later projects. Release 1 records hashes of its own code, so its files stay exactly as they were. The fixes are in [a patch](execution-next.patch) for a future version.
+After release 1 was locked, a separate review looked for defects in it and in the trading simulator. Release 1 records hashes of its own code, so its files stay exactly as they were. The fixes are in [a patch](execution-next.patch) for a future version.
 
 ## Release 1
 
@@ -11,17 +11,6 @@ After release 1 was locked, a separate review looked for defects in it and in th
 | With the strict clock, a first message exactly at a cutoff was treated as visible, and the Python reference never finished | Only if the first message of a day lands exactly on a cutoff | Fixed in the patch. It falls before the one-minute warmup |
 
 [The regression tests](test_patch.py) build a temporary patched copy and check three things. The new tests pass with the fixes, two of them fail without the fixes, and the locked files still match their recorded hashes. The third is not run without its fix because the old reference would never finish.
-
-## Liquidity
-
-| Defect | Fix |
-|---|---|
-| Empty Ethereum slots made some block times too late, which let a decision see newer prices | Times now run forward from a known lower bound |
-| A late trade could put a validation-day price into a training label | A label needs its whole horizon inside the day |
-| A protocol fee change applied to the whole block | It now applies from its place inside the block |
-| A constant input broke the ridge model | Constant columns contribute nothing |
-
-Each has a test in [liquidity/tests](../liquidity/tests/test_model.py).
 
 ## Trading simulator and statistics
 

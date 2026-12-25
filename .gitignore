@@ -1,0 +1,9 @@
+__pycache__/
+.pytest_cache/
+.tmp*/
+.venv/
+build*/
+/execution/cache/
+/execution/release2/cache/
+/walkforward/cache/
+/schedule/cache/
