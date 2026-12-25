@@ -1,0 +1,3344 @@
+{
+  "design": {
+    "question": "Can a required 0.01 BTC spot order wait or split while limiting the increase in the mean of the worst 5% of total order costs?",
+    "scope": "Exploratory reuse of development days only. No testing or model selection on either release's protected dates.",
+    "fit": [
+      "2026-10-05",
+      "2026-10-06"
+    ],
+    "calibrate": [
+      "2026-10-07",
+      "2026-10-08"
+    ],
+    "inspect": [
+      "2026-10-09"
+    ],
+    "scenarios": [
+      {
+        "spot_ms": 50,
+        "swap_ms": 50,
+        "strict": false
+      },
+      {
+        "spot_ms": 50,
+        "swap_ms": 500,
+        "strict": false
+      },
+      {
+        "spot_ms": 250,
+        "swap_ms": 250,
+        "strict": false
+      },
+      {
+        "spot_ms": 50,
+        "swap_ms": 50,
+        "strict": true
+      }
+    ],
+    "actions": [
+      "immediate",
+      "equal_split",
+      "delayed"
+    ],
+    "scores": [
+      "spot_ridge",
+      "spot_swap_ridge"
+    ],
+    "ridge_penalty": 0.01,
+    "score_quantiles": [
+      0.1,
+      0.25,
+      0.5,
+      0.75,
+      0.9
+    ],
+    "volatility_quantile": 0.75,
+    "min_parents_per_cell": 50,
+    "tail_mass": 0.05,
+    "extra_es_budgets_bp": [
+      0.0,
+      0.025,
+      0.05,
+      0.1
+    ],
+    "focus_budget_bp": 0.025,
+    "delayed_surcharge_bp": 0.005,
+    "unfilled_cost_bp": 10.0,
+    "assumptions": "The surcharge applies per unit of intended delayed size, including attempts that fail, in addition to a fixed penalty for unfilled size. The surcharge and per-day, per-scenario ES budgets are research assumptions. Each scorable origin has equal buy and sell weights. Stale inputs force immediate execution. All actions use the same eligible origins."
+  },
+  "input_sha256": {
+    "execution/cache/samples/2026-10-05-SPOT.npz": "36f22ddc0276009363488d27a86399bff350d94fb29e8c4ff119339d83c6b818",
+    "execution/cache/samples/2026-10-05-SWAP.npz": "271d9ac17d0232fbb486e44d625bf8380179faad62365e4fd9059d12802f5c53",
+    "execution/cache/samples/2026-10-06-SPOT.npz": "b625172a2a76010cbd8002cf44d2eef4c366c5e358e5fbd85fa144b53731e455",
+    "execution/cache/samples/2026-10-06-SWAP.npz": "9927942499ca38fab7ed96a46e398e00ca68d65c61a6242b8f00887f4bd30cca",
+    "execution/cache/samples/2026-10-07-SPOT.npz": "4cb1ac4dd380753bc36674b5637eccff3f771034a5266444dd87f192febf2358",
+    "execution/cache/samples/2026-10-07-SWAP.npz": "9d64c3b4ca6f66bfd030fb29d329db121e74e5c5ad12786018db7873e6dc219e",
+    "execution/cache/samples/2026-10-07-SPOT-strict.npz": "bed8a3630b1d44867c870182ae3c0e24647b2c126248541d8a3ec8c32b7ea3fe",
+    "execution/cache/samples/2026-10-07-SWAP-strict.npz": "1c7c41580f79de872da4ea8babfd5d9d803b407bea4331ce0d27f201e06e6d49",
+    "execution/cache/samples/2026-10-08-SPOT.npz": "e93b51f0167bb013ff3d69927234d6a1da0a33fe6c16eb72d7012bdfdcbf2e02",
+    "execution/cache/samples/2026-10-08-SWAP.npz": "594e6fd39aeaf8b2ca802062f8d842440d369bb2f387db41fa730e6d9f126a0b",
+    "execution/cache/samples/2026-10-08-SPOT-strict.npz": "10379d63f5324cf66f3ff7181f152a8a47a625bdb77dd80aa75e5ffffcc430ed",
+    "execution/cache/samples/2026-10-08-SWAP-strict.npz": "89996eed8d659a12974add9c41e637bdbf1d95f2822957246185f4738b3b7c46",
+    "execution/cache/samples/2026-10-09-SPOT.npz": "1f25e3aa85552b59724c1b96a7f339d4e001594b90125ad41448d668bbfcf81d",
+    "execution/cache/samples/2026-10-09-SWAP.npz": "63c788823dbc0f4c00684da1876653f3e0a0b0ccf12911ecc9bf376373c755fb",
+    "execution/cache/samples/2026-10-09-SPOT-strict.npz": "490d08340bde4c006d80d43d79ddac0289fca383b34b57bf054329d12630e048",
+    "execution/cache/samples/2026-10-09-SWAP-strict.npz": "5b23869c8cbbb6bef839e72c106e8ee7eafd7b06624c3785874f31dae08dd49c",
+    ".tmp-research/phase/0/2026-10-09-SPOT.npz": "d51c1a8f0ab06a255f2e228b0f05085773d04bc8d6bd491df4e86a09f4620cd1",
+    ".tmp-research/phase/0/2026-10-09-SWAP.npz": "07c456d358fb4174dfb6b7f7afa084b02a00e8c66567efbe30974979e1fce225",
+    ".tmp-research/phase/250/2026-10-09-SPOT.npz": "1915ba1dbbae72feb49fcf6be63d2367c10ea71d6a617b986758366ef5180ba0",
+    ".tmp-research/phase/250/2026-10-09-SWAP.npz": "3a29fde740cb8bc8646c3f597c088f642b51862f4fa7352ec6d7b07fbf24a95e",
+    ".tmp-research/phase/500/2026-10-09-SPOT.npz": "d409a9d8880c9481c996079126b30974ce60056d4e7766e32a157feb07665960",
+    ".tmp-research/phase/500/2026-10-09-SWAP.npz": "8339e1be59a162350a249577652c8df9554589aa68467de3b084fc68936aafff",
+    ".tmp-research/phase/750/2026-10-09-SPOT.npz": "873eb89a16ccbc8f320eaa93a2af91ca861d437594c9c36b7dc18867a026a95a",
+    ".tmp-research/phase/750/2026-10-09-SWAP.npz": "c8ce6cf6c8b913b11be23a98ff60a7cd28dfa4d5be538b9bccb4ffdd855633d6"
+  },
+  "code_sha256": {
+    "order_design.json": "59063658861b6d0bb952babcc15e8f7720c47a4f857596229740b0f51b375c93",
+    "order_study.py": "c5fe31519e3352532db388379c5e0e825ed0bd655915b45ee6b7b3f4595468cb",
+    "tail_policy.py": "e72d867270ba3a2ed63e6fd847603c4e986cfd4a6a5e2cf5d99b2751b253ef50",
+    "phase_driver.cpp": "e9553a092e8c24131c18e435ceca21c3e0ea76a3da362f683790518ec8dfa2be",
+    "phase_replay.py": "42b5d196a2faf69d05b4b6a5efbaa738b23bca4766ac63a25cdeaf1e929bc375"
+  },
+  "phase_matching": {
+    "2026-10-09": {
+      "common_origins": 17267,
+      "excluded": {
+        "0": 0,
+        "250": 1,
+        "500": 1,
+        "750": 1
+      }
+    }
+  },
+  "calibration_order": [
+    "2026-10-07/scenario_0",
+    "2026-10-07/scenario_1",
+    "2026-10-07/scenario_2",
+    "2026-10-07/scenario_3",
+    "2026-10-08/scenario_0",
+    "2026-10-08/scenario_1",
+    "2026-10-08/scenario_2",
+    "2026-10-08/scenario_3"
+  ],
+  "frozen_execution_sha256": {
+    "model.py": "070ec9c70dcc986676df7ed6d22f5602cef588ea640118cc06cc66ab13a359b5",
+    "data.py": "78cd8f686b3d214cf5ed591e51ae5050bf67808eab79d0f5a1c52634abaae3c4",
+    "study.py": "bd11843b6943887fcef52b0999d5947313ccfb356f12e251a46c69ea432c0c50",
+    "book.hpp": "9083113b9165fd5a34068f49c44bfb95553be3d76cbe6d81aa0ec37d93eec5e2",
+    "engine.cpp": "04bcb8309491d6dd32fef2a3903e9bc45a7f35e6b9543fde54e4930765d2d0d7",
+    "CMakeLists.txt": "452e7f9d5537825e8676bd188a526de80dd5de9a8254673280103d1b856fd3b5",
+    "week1-protocol.json": "caaff9431607c495c171fc0f89732946d42ebffba65f15b5199444879c02d1d6",
+    "week1-sources.json": "a3d0d52d5fa67b1d298fc99664381e6c861cf06fde0aec3d4a1207f1aa1330cd"
+  },
+  "results": {
+    "spot_ridge": {
+      "ridge": {
+        "policy": "spot_ridge",
+        "penalty": 0.01,
+        "rows": 69054,
+        "features": [
+          "side",
+          "spread",
+          "volatility_60s",
+          "spot_age",
+          "depth_taken",
+          "depth_joined",
+          "side_x_spot_skew_top",
+          "side_x_spot_skew_5",
+          "side_x_spot_return_100ms",
+          "side_x_spot_return_1s"
+        ],
+        "centre": [
+          0.0,
+          0.01175184402323016,
+          0.4407885871765229,
+          0.05496964694297445,
+          18.127772357563295,
+          18.127772357563114,
+          3.007276062191531e-17,
+          -5.087155599664137e-18,
+          -3.0869004073338266e-19,
+          1.270130896767564e-18
+        ],
+        "scale": [
+          1.0,
+          0.006894864202838862,
+          0.2806150658503916,
+          0.09128154369131647,
+          1.0212095465663373,
+          1.0212095465663473,
+          0.6196460815195913,
+          0.5384273818070816,
+          0.14278589212212053,
+          0.5147278945109448
+        ],
+        "slopes": [
+          -0.004036825832017181,
+          1.3942745500463506e-05,
+          0.0006725663852907526,
+          2.534276230973635e-05,
+          -0.009028337990861921,
+          0.019844561710684827,
+          0.07308532495038986,
+          0.005179886324936005,
+          0.003466177932898818,
+          0.00377143360258466
+        ],
+        "intercept": 0.0004407573722368519
+      },
+      "score_edges": [
+        -0.13695286163361903,
+        -0.0792091446644875,
+        0.0026657695470178565,
+        0.08316717314388655,
+        0.13541855355026336
+      ],
+      "high_vol": 0.555928515006318,
+      "calibration": {
+        "0.0": {
+          "worst_saving_bp": -0.0,
+          "dual_upper_bp": 0.0,
+          "scenario_weights": [
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            1.0
+          ],
+          "tail_prices": [
+            0.37545758906580284,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ],
+          "max_extra_es_bound_bp": 0.0,
+          "unsupported_cells": [],
+          "probabilities": [
+            [
+              1.0,
+              -0.0,
+              0.0
+            ],
+            [
+              1.0,
+              0.0,
+              0.0
+            ],
+            [
+              1.0,
+              0.0,
+              0.0
+            ],
+            [
+              1.0,
+              0.0,
+              0.0
+            ],
+            [
+              1.0,
+              0.0,
+              0.0
+            ],
+            [
+              1.0,
+              0.0,
+              0.0
+            ],
+            [
+              1.0,
+              0.0,
+              0.0
+            ],
+            [
+              1.0,
+              0.0,
+              0.0
+            ],
+            [
+              1.0,
+              0.0,
+              0.0
+            ],
+            [
+              1.0,
+              0.0,
+              0.0
+            ],
+            [
+              1.0,
+              0.0,
+              0.0
+            ],
+            [
+              1.0,
+              0.0,
+              0.0
+            ]
+          ]
+        },
+        "0.025": {
+          "worst_saving_bp": 0.007311503783127557,
+          "dual_upper_bp": 0.007311503783127558,
+          "scenario_weights": [
+            0.0,
+            0.0,
+            1.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ],
+          "tail_prices": [
+            0.28027812331542973,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ],
+          "max_extra_es_bound_bp": 0.025,
+          "unsupported_cells": [],
+          "probabilities": [
+            [
+              0.0,
+              0.27076370847650005,
+              0.7292362915234999
+            ],
+            [
+              1.0,
+              0.0,
+              0.0
+            ],
+            [
+              1.0,
+              0.0,
+              0.0
+            ],
+            [
+              1.0,
+              0.0,
+              0.0
+            ],
+            [
+              1.0,
+              0.0,
+              0.0
+            ],
+            [
+              1.0,
+              0.0,
+              0.0
+            ],
+            [
+              1.0,
+              0.0,
+              0.0
+            ],
+            [
+              1.0,
+              0.0,
+              0.0
+            ],
+            [
+              1.0,
+              0.0,
+              0.0
+            ],
+            [
+              1.0,
+              0.0,
+              0.0
+            ],
+            [
+              1.0,
+              0.0,
+              0.0
+            ],
+            [
+              1.0,
+              0.0,
+              0.0
+            ]
+          ]
+        },
+        "0.05": {
+          "worst_saving_bp": 0.011294804463781435,
+          "dual_upper_bp": 0.011294804463781435,
+          "scenario_weights": [
+            0.0,
+            0.0,
+            1.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ],
+          "tail_prices": [
+            0.0,
+            0.0,
+            0.0,
+            0.13587960573456762,
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ],
+          "max_extra_es_bound_bp": 0.05,
+          "unsupported_cells": [],
+          "probabilities": [
+            [
+              0.0,
+              0.0,
+              1.0
+            ],
+            [
+              1.0,
+              0.0,
+              0.0
+            ],
+            [
+              0.3370322391846031,
+              0.6629677608153969,
+              0.0
+            ],
+            [
+              1.0,
+              0.0,
+              0.0
+            ],
+            [
+              1.0,
+              0.0,
+              0.0
+            ],
+            [
+              1.0,
+              0.0,
+              0.0
+            ],
+            [
+              1.0,
+              0.0,
+              0.0
+            ],
+            [
+              1.0,
+              0.0,
+              0.0
+            ],
+            [
+              1.0,
+              0.0,
+              0.0
+            ],
+            [
+              1.0,
+              0.0,
+              0.0
+            ],
+            [
+              1.0,
+              0.0,
+              0.0
+            ],
+            [
+              1.0,
+              0.0,
+              0.0
+            ]
+          ]
+        },
+        "0.1": {
+          "worst_saving_bp": 0.017744789295853068,
+          "dual_upper_bp": 0.017744789295853068,
+          "scenario_weights": [
+            0.0,
+            0.0,
+            1.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ],
+          "tail_prices": [
+            0.0,
+            0.0,
+            0.0,
+            0.12399691903000341,
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ],
+          "max_extra_es_bound_bp": 0.1,
+          "unsupported_cells": [],
+          "probabilities": [
+            [
+              0.0,
+              0.0,
+              1.0
+            ],
+            [
+              0.7440380176304735,
+              0.25596198236952644,
+              0.0
+            ],
+            [
+              0.0,
+              0.0,
+              1.0
+            ],
+            [
+              1.0,
+              0.0,
+              0.0
+            ],
+            [
+              1.0,
+              0.0,
+              0.0
+            ],
+            [
+              1.0,
+              0.0,
+              0.0
+            ],
+            [
+              1.0,
+              0.0,
+              0.0
+            ],
+            [
+              1.0,
+              0.0,
+              0.0
+            ],
+            [
+              1.0,
+              0.0,
+              0.0
+            ],
+            [
+              1.0,
+              0.0,
+              0.0
+            ],
+            [
+              1.0,
+              0.0,
+              0.0
+            ],
+            [
+              1.0,
+              0.0,
+              0.0
+            ]
+          ]
+        }
+      },
+      "inspection": {
+        "2026-10-09/scenario_0": {
+          "coverage": {
+            "origins": 17267,
+            "scored_parents": 34534,
+            "forced_parents": 4,
+            "unscored_parents": 0,
+            "partial_or_missing": [
+              0,
+              0,
+              0
+            ],
+            "stale_arrival_parents": 10
+          },
+          "policies": {
+            "immediate": {
+              "mean_bp": 1.0103228888778042,
+              "es_bp": 1.2879682935995656,
+              "saving_bp": 0.0,
+              "extra_es_bp": -2.220446049250313e-16,
+              "action_share": [
+                1.0,
+                0.0,
+                0.0
+              ],
+              "nominal_saving_bp": 0.0,
+              "nominal_extra_es_bp": -2.220446049250313e-16,
+              "break_even_surcharge_bp": null
+            },
+            "equal_split": {
+              "mean_bp": 1.010516252465795,
+              "es_bp": 1.7989762920916519,
+              "saving_bp": -0.0001933635879903387,
+              "extra_es_bp": 0.5110079984920861,
+              "action_share": [
+                0.0001158278797706608,
+                0.9998841721202293,
+                0.0
+              ],
+              "nominal_saving_bp": 0.002306346842310183,
+              "nominal_extra_es_bp": 0.5085079984920859,
+              "break_even_surcharge_bp": 0.004613228025041405
+            },
+            "delayed": {
+              "mean_bp": 1.015241692998166,
+              "es_bp": 2.434560140674778,
+              "saving_bp": -0.004918804120361818,
+              "extra_es_bp": 1.1465918470752121,
+              "action_share": [
+                0.0001158278797706608,
+                0.0,
+                0.9998841721202293
+              ],
+              "nominal_saving_bp": 8.061674023923479e-05,
+              "nominal_extra_es_bp": 1.1415918470752127,
+              "break_even_surcharge_bp": 8.062607898701808e-05
+            },
+            "raw_ridge": {
+              "mean_bp": 0.968254204503068,
+              "es_bp": 1.649026516500287,
+              "saving_bp": 0.042068684374736445,
+              "extra_es_bp": 0.3610582229007213,
+              "action_share": [
+                0.5198644813806683,
+                0.0,
+                0.4801355186193317
+              ],
+              "nominal_saving_bp": 0.04446936196783306,
+              "nominal_extra_es_bp": 0.35852227477187837,
+              "break_even_surcharge_bp": 0.09261835511713087
+            },
+            "hindsight_only": {
+              "mean_bp": 0.9232299442361627,
+              "es_bp": 1.2278907918025983,
+              "saving_bp": 0.08709294464164159,
+              "extra_es_bp": -0.06007750179696747,
+              "action_share": [
+                0.8781780274512075,
+                0.008889789772398217,
+                0.11293218277639427
+              ],
+              "nominal_saving_bp": 0.08767983002995455,
+              "nominal_extra_es_bp": -0.06089727370274911,
+              "break_even_surcharge_bp": 0.7469927840765883
+            },
+            "budget_0.0": {
+              "mean_bp": 1.0103228888778042,
+              "es_bp": 1.2879682935995656,
+              "saving_bp": 0.0,
+              "extra_es_bp": -2.220446049250313e-16,
+              "action_share": [
+                1.0,
+                0.0,
+                0.0
+              ],
+              "nominal_saving_bp": 0.0,
+              "nominal_extra_es_bp": -2.220446049250313e-16,
+              "break_even_surcharge_bp": null,
+              "within_budget": true
+            },
+            "budget_0.025": {
+              "mean_bp": 1.00198239137925,
+              "es_bp": 1.3015925397139787,
+              "saving_bp": 0.008340497498554242,
+              "extra_es_bp": 0.01362424611441293,
+              "action_share": [
+                0.9385822667516072,
+                0.01662969322055556,
+                0.044788040027836463
+              ],
+              "nominal_saving_bp": 0.008606011931744812,
+              "nominal_extra_es_bp": 0.012017000057426674,
+              "break_even_surcharge_bp": 0.16206297767564115,
+              "within_budget": true
+            },
+            "budget_0.05": {
+              "mean_bp": 0.9968447259232249,
+              "es_bp": 1.314096959762389,
+              "saving_bp": 0.013478162954579613,
+              "extra_es_bp": 0.026128666162823277,
+              "action_share": [
+                0.8619840920353191,
+                0.0765981747163212,
+                0.061417733248392885
+              ],
+              "nominal_saving_bp": 0.013976747057612371,
+              "nominal_extra_es_bp": 0.02458314549238705,
+              "break_even_surcharge_bp": 0.14016438723773153,
+              "within_budget": true
+            },
+            "budget_0.1": {
+              "mean_bp": 0.9884127718007274,
+              "es_bp": 1.3393243532349453,
+              "saving_bp": 0.021910117077077056,
+              "extra_es_bp": 0.05135605963537948,
+              "action_share": [
+                0.8177963432119739,
+                0.005247613468397007,
+                0.17695604331962703
+              ],
+              "nominal_saving_bp": 0.022808016327346168,
+              "nominal_extra_es_bp": 0.04973440324172018,
+              "break_even_surcharge_bp": 0.12700765882424955,
+              "within_budget": true
+            }
+          }
+        },
+        "2026-10-09/scenario_1": {
+          "coverage": {
+            "origins": 17267,
+            "scored_parents": 34534,
+            "forced_parents": 4,
+            "unscored_parents": 0,
+            "partial_or_missing": [
+              0,
+              0,
+              0
+            ],
+            "stale_arrival_parents": 10
+          },
+          "policies": {
+            "immediate": {
+              "mean_bp": 1.0103228888778042,
+              "es_bp": 1.2879682935995656,
+              "saving_bp": 0.0,
+              "extra_es_bp": -2.220446049250313e-16,
+              "action_share": [
+                1.0,
+                0.0,
+                0.0
+              ],
+              "nominal_saving_bp": 0.0,
+              "nominal_extra_es_bp": -2.220446049250313e-16,
+              "break_even_surcharge_bp": null
+            },
+            "equal_split": {
+              "mean_bp": 1.010516252465795,
+              "es_bp": 1.7989762920916519,
+              "saving_bp": -0.0001933635879903387,
+              "extra_es_bp": 0.5110079984920861,
+              "action_share": [
+                0.0001158278797706608,
+                0.9998841721202293,
+                0.0
+              ],
+              "nominal_saving_bp": 0.002306346842310183,
+              "nominal_extra_es_bp": 0.5085079984920859,
+              "break_even_surcharge_bp": 0.004613228025041405
+            },
+            "delayed": {
+              "mean_bp": 1.015241692998166,
+              "es_bp": 2.434560140674778,
+              "saving_bp": -0.004918804120361818,
+              "extra_es_bp": 1.1465918470752121,
+              "action_share": [
+                0.0001158278797706608,
+                0.0,
+                0.9998841721202293
+              ],
+              "nominal_saving_bp": 8.061674023923479e-05,
+              "nominal_extra_es_bp": 1.1415918470752127,
+              "break_even_surcharge_bp": 8.062607898701808e-05
+            },
+            "raw_ridge": {
+              "mean_bp": 0.968254204503068,
+              "es_bp": 1.649026516500287,
+              "saving_bp": 0.042068684374736445,
+              "extra_es_bp": 0.3610582229007213,
+              "action_share": [
+                0.5198644813806683,
+                0.0,
+                0.4801355186193317
+              ],
+              "nominal_saving_bp": 0.04446936196783306,
+              "nominal_extra_es_bp": 0.35852227477187837,
+              "break_even_surcharge_bp": 0.09261835511713087
+            },
+            "hindsight_only": {
+              "mean_bp": 0.9232299442361627,
+              "es_bp": 1.2278907918025983,
+              "saving_bp": 0.08709294464164159,
+              "extra_es_bp": -0.06007750179696747,
+              "action_share": [
+                0.8781780274512075,
+                0.008889789772398217,
+                0.11293218277639427
+              ],
+              "nominal_saving_bp": 0.08767983002995455,
+              "nominal_extra_es_bp": -0.06089727370274911,
+              "break_even_surcharge_bp": 0.7469927840765883
+            },
+            "budget_0.0": {
+              "mean_bp": 1.0103228888778042,
+              "es_bp": 1.2879682935995656,
+              "saving_bp": 0.0,
+              "extra_es_bp": -2.220446049250313e-16,
+              "action_share": [
+                1.0,
+                0.0,
+                0.0
+              ],
+              "nominal_saving_bp": 0.0,
+              "nominal_extra_es_bp": -2.220446049250313e-16,
+              "break_even_surcharge_bp": null,
+              "within_budget": true
+            },
+            "budget_0.025": {
+              "mean_bp": 1.00198239137925,
+              "es_bp": 1.3015925397139787,
+              "saving_bp": 0.008340497498554242,
+              "extra_es_bp": 0.01362424611441293,
+              "action_share": [
+                0.9385822667516072,
+                0.01662969322055556,
+                0.044788040027836463
+              ],
+              "nominal_saving_bp": 0.008606011931744812,
+              "nominal_extra_es_bp": 0.012017000057426674,
+              "break_even_surcharge_bp": 0.16206297767564115,
+              "within_budget": true
+            },
+            "budget_0.05": {
+              "mean_bp": 0.9968447259232249,
+              "es_bp": 1.314096959762389,
+              "saving_bp": 0.013478162954579613,
+              "extra_es_bp": 0.026128666162823277,
+              "action_share": [
+                0.8619840920353191,
+                0.0765981747163212,
+                0.061417733248392885
+              ],
+              "nominal_saving_bp": 0.013976747057612371,
+              "nominal_extra_es_bp": 0.02458314549238705,
+              "break_even_surcharge_bp": 0.14016438723773153,
+              "within_budget": true
+            },
+            "budget_0.1": {
+              "mean_bp": 0.9884127718007274,
+              "es_bp": 1.3393243532349453,
+              "saving_bp": 0.021910117077077056,
+              "extra_es_bp": 0.05135605963537948,
+              "action_share": [
+                0.8177963432119739,
+                0.005247613468397007,
+                0.17695604331962703
+              ],
+              "nominal_saving_bp": 0.022808016327346168,
+              "nominal_extra_es_bp": 0.04973440324172018,
+              "break_even_surcharge_bp": 0.12700765882424955,
+              "within_budget": true
+            }
+          }
+        },
+        "2026-10-09/scenario_2": {
+          "coverage": {
+            "origins": 17267,
+            "scored_parents": 34534,
+            "forced_parents": 0,
+            "unscored_parents": 0,
+            "partial_or_missing": [
+              0,
+              0,
+              0
+            ],
+            "stale_arrival_parents": 10
+          },
+          "policies": {
+            "immediate": {
+              "mean_bp": 1.0103228937233728,
+              "es_bp": 1.6209329990141923,
+              "saving_bp": 0.0,
+              "extra_es_bp": 0.0,
+              "action_share": [
+                1.0,
+                0.0,
+                0.0
+              ],
+              "nominal_saving_bp": 0.0,
+              "nominal_extra_es_bp": 0.0,
+              "break_even_surcharge_bp": null
+            },
+            "equal_split": {
+              "mean_bp": 1.0105165470752955,
+              "es_bp": 1.9670324321824975,
+              "saving_bp": -0.00019365335192256898,
+              "extra_es_bp": 0.34609943316830516,
+              "action_share": [
+                0.0,
+                1.0,
+                0.0
+              ],
+              "nominal_saving_bp": 0.00230634664807738,
+              "nominal_extra_es_bp": 0.3435994331683052,
+              "break_even_surcharge_bp": 0.00461269329615476
+            },
+            "delayed": {
+              "mean_bp": 1.0152422778592392,
+              "es_bp": 2.537763522516652,
+              "saving_bp": -0.004919384135866257,
+              "extra_es_bp": 0.9168305235024599,
+              "action_share": [
+                0.0,
+                0.0,
+                1.0
+              ],
+              "nominal_saving_bp": 8.06158641336489e-05,
+              "nominal_extra_es_bp": 0.91183052350246,
+              "break_even_surcharge_bp": 8.06158641336489e-05
+            },
+            "raw_ridge": {
+              "mean_bp": 0.9738315300079936,
+              "es_bp": 1.914370297158559,
+              "saving_bp": 0.03649136371537925,
+              "extra_es_bp": 0.2934372981443667,
+              "action_share": [
+                0.5202698789598657,
+                0.0,
+                0.47973012104013435
+              ],
+              "nominal_saving_bp": 0.03889001432057988,
+              "nominal_extra_es_bp": 0.2910990950580141,
+              "break_even_surcharge_bp": 0.08106644259955971
+            },
+            "hindsight_only": {
+              "mean_bp": 0.9232298359824296,
+              "es_bp": 1.5257332190631212,
+              "saving_bp": 0.08709305774094331,
+              "extra_es_bp": -0.0951997799510711,
+              "action_share": [
+                0.8781780274512075,
+                0.008889789772398217,
+                0.11293218277639427
+              ],
+              "nominal_saving_bp": 0.08767994312925628,
+              "nominal_extra_es_bp": -0.09605381245281364,
+              "break_even_surcharge_bp": 0.7469937476318581
+            },
+            "budget_0.0": {
+              "mean_bp": 1.0103228937233728,
+              "es_bp": 1.6209329990141923,
+              "saving_bp": 0.0,
+              "extra_es_bp": 0.0,
+              "action_share": [
+                1.0,
+                0.0,
+                0.0
+              ],
+              "nominal_saving_bp": 0.0,
+              "nominal_extra_es_bp": 0.0,
+              "break_even_surcharge_bp": null,
+              "within_budget": true
+            },
+            "budget_0.025": {
+              "mean_bp": 1.0033479839306285,
+              "es_bp": 1.6346212458294254,
+              "saving_bp": 0.006974909792744416,
+              "extra_es_bp": 0.013688246815233063,
+              "action_share": [
+                0.9406382116175364,
+                0.01607301796423341,
+                0.04328877041822962
+              ],
+              "nominal_saving_bp": 0.007231536189746147,
+              "nominal_extra_es_bp": 0.013588919057766713,
+              "break_even_surcharge_bp": 0.14089618749737096,
+              "within_budget": true
+            },
+            "budget_0.05": {
+              "mean_bp": 0.9988669040869042,
+              "es_bp": 1.6469614207275234,
+              "saving_bp": 0.011455989636468789,
+              "extra_es_bp": 0.026028421713331085,
+              "action_share": [
+                0.8652494817651912,
+                0.07538872985237953,
+                0.05936178838246366
+              ],
+              "nominal_saving_bp": 0.011941270403012048,
+              "nominal_extra_es_bp": 0.025812808342287052,
+              "break_even_surcharge_bp": 0.12303465567027967,
+              "within_budget": true
+            },
+            "budget_0.1": {
+              "mean_bp": 0.9916189087750504,
+              "es_bp": 1.6757451559552912,
+              "saving_bp": 0.018703984948322414,
+              "extra_es_bp": 0.054812156941098866,
+              "action_share": [
+                0.821565398932842,
+                0.005358791719846092,
+                0.1730758093473099
+              ],
+              "nominal_saving_bp": 0.019582760974358564,
+              "nominal_extra_es_bp": 0.054345069419439174,
+              "break_even_surcharge_bp": 0.11142066006675894,
+              "within_budget": true
+            }
+          }
+        },
+        "2026-10-09/scenario_3": {
+          "coverage": {
+            "origins": 17267,
+            "scored_parents": 34534,
+            "forced_parents": 4,
+            "unscored_parents": 0,
+            "partial_or_missing": [
+              0,
+              0,
+              0
+            ],
+            "stale_arrival_parents": 10
+          },
+          "policies": {
+            "immediate": {
+              "mean_bp": 1.0103434496280392,
+              "es_bp": 1.2891808907983573,
+              "saving_bp": 0.0,
+              "extra_es_bp": -2.220446049250313e-16,
+              "action_share": [
+                1.0,
+                0.0,
+                0.0
+              ],
+              "nominal_saving_bp": 0.0,
+              "nominal_extra_es_bp": 0.0,
+              "break_even_surcharge_bp": null
+            },
+            "equal_split": {
+              "mean_bp": 1.0105173782761794,
+              "es_bp": 1.7990199552370274,
+              "saving_bp": -0.00017392864813959354,
+              "extra_es_bp": 0.5098390644386699,
+              "action_share": [
+                0.0001158278797706608,
+                0.9998841721202293,
+                0.0
+              ],
+              "nominal_saving_bp": 0.002325781782160928,
+              "nominal_extra_es_bp": 0.5073390644386702,
+              "break_even_surcharge_bp": 0.00465210240748019
+            },
+            "delayed": {
+              "mean_bp": 1.0152404387434328,
+              "es_bp": 2.4350636303747772,
+              "saving_bp": -0.004896989115393395,
+              "extra_es_bp": 1.1458827395764197,
+              "action_share": [
+                0.0001158278797706608,
+                0.0,
+                0.9998841721202293
+              ],
+              "nominal_saving_bp": 0.00010243174520765723,
+              "nominal_extra_es_bp": 1.1408827395764198,
+              "break_even_surcharge_bp": 0.00010244361103391934
+            },
+            "raw_ridge": {
+              "mean_bp": 0.9682529524738593,
+              "es_bp": 1.6496550572263184,
+              "saving_bp": 0.04209049715418002,
+              "extra_es_bp": 0.36047416642796093,
+              "action_share": [
+                0.5196907395610123,
+                0.0,
+                0.48030926043898764
+              ],
+              "nominal_saving_bp": 0.04449204345637492,
+              "nominal_extra_es_bp": 0.35795202981717145,
+              "break_even_surcharge_bp": 0.09263207504204808
+            },
+            "hindsight_only": {
+              "mean_bp": 0.9231565888609117,
+              "es_bp": 1.227594403458036,
+              "saving_bp": 0.08718686076712781,
+              "extra_es_bp": -0.06158648734032157,
+              "action_share": [
+                0.8781780274512075,
+                0.008889789772398217,
+                0.11293218277639427
+              ],
+              "nominal_saving_bp": 0.08777374615544077,
+              "nominal_extra_es_bp": -0.062417758596054806,
+              "break_even_surcharge_bp": 0.7477929072978887
+            },
+            "budget_0.0": {
+              "mean_bp": 1.0103434496280392,
+              "es_bp": 1.2891808907983573,
+              "saving_bp": 0.0,
+              "extra_es_bp": -2.220446049250313e-16,
+              "action_share": [
+                1.0,
+                0.0,
+                0.0
+              ],
+              "nominal_saving_bp": 0.0,
+              "nominal_extra_es_bp": 0.0,
+              "break_even_surcharge_bp": null,
+              "within_budget": true
+            },
+            "budget_0.025": {
+              "mean_bp": 1.0020138347587646,
+              "es_bp": 1.3027908529050074,
+              "saving_bp": 0.008329614869274832,
+              "extra_es_bp": 0.013609962106649887,
+              "action_share": [
+                0.9386691376614351,
+                0.016606171730851806,
+                0.04472469060771223
+              ],
+              "nominal_saving_bp": 0.00859475375164052,
+              "nominal_extra_es_bp": 0.012016999630052982,
+              "break_even_surcharge_bp": 0.16208022140989256,
+              "within_budget": true
+            },
+            "budget_0.05": {
+              "mean_bp": 0.9968683329443113,
+              "es_bp": 1.315326961612776,
+              "saving_bp": 0.013475116683728224,
+              "extra_es_bp": 0.026146070814418554,
+              "action_share": [
+                0.8620517654076241,
+                0.07661737225384409,
+                0.06133086233856489
+              ],
+              "nominal_saving_bp": 0.01397331442605565,
+              "nominal_extra_es_bp": 0.024617682834910948,
+              "break_even_surcharge_bp": 0.1402386365780824,
+              "within_budget": true
+            },
+            "budget_0.1": {
+              "mean_bp": 0.9884059305284398,
+              "es_bp": 1.340630679232943,
+              "saving_bp": 0.021937519099599605,
+              "extra_es_bp": 0.051449788434585475,
+              "action_share": [
+                0.8178690809187192,
+                0.0052327897015371294,
+                0.1768981293797417
+              ],
+              "nominal_saving_bp": 0.022835091720752144,
+              "nominal_extra_es_bp": 0.04984616992955582,
+              "break_even_surcharge_bp": 0.12720470289874794,
+              "within_budget": true
+            }
+          }
+        },
+        "2026-10-09/phase_0": {
+          "coverage": {
+            "origins": 17267,
+            "scored_parents": 34534,
+            "forced_parents": 4,
+            "unscored_parents": 0,
+            "partial_or_missing": [
+              0,
+              0,
+              0
+            ],
+            "stale_arrival_parents": 10
+          },
+          "policies": {
+            "immediate": {
+              "mean_bp": 1.0103228888778042,
+              "es_bp": 1.2879682935995656,
+              "saving_bp": 0.0,
+              "extra_es_bp": -2.220446049250313e-16,
+              "action_share": [
+                1.0,
+                0.0,
+                0.0
+              ],
+              "nominal_saving_bp": 0.0,
+              "nominal_extra_es_bp": -2.220446049250313e-16,
+              "break_even_surcharge_bp": null
+            },
+            "equal_split": {
+              "mean_bp": 1.010516252465795,
+              "es_bp": 1.7989762920916519,
+              "saving_bp": -0.0001933635879903387,
+              "extra_es_bp": 0.5110079984920861,
+              "action_share": [
+                0.0001158278797706608,
+                0.9998841721202293,
+                0.0
+              ],
+              "nominal_saving_bp": 0.002306346842310183,
+              "nominal_extra_es_bp": 0.5085079984920859,
+              "break_even_surcharge_bp": 0.004613228025041405
+            },
+            "delayed": {
+              "mean_bp": 1.015241692998166,
+              "es_bp": 2.434560140674778,
+              "saving_bp": -0.004918804120361818,
+              "extra_es_bp": 1.1465918470752121,
+              "action_share": [
+                0.0001158278797706608,
+                0.0,
+                0.9998841721202293
+              ],
+              "nominal_saving_bp": 8.061674023923479e-05,
+              "nominal_extra_es_bp": 1.1415918470752127,
+              "break_even_surcharge_bp": 8.062607898701808e-05
+            },
+            "raw_ridge": {
+              "mean_bp": 0.968254204503068,
+              "es_bp": 1.649026516500287,
+              "saving_bp": 0.042068684374736445,
+              "extra_es_bp": 0.3610582229007213,
+              "action_share": [
+                0.5198644813806683,
+                0.0,
+                0.4801355186193317
+              ],
+              "nominal_saving_bp": 0.04446936196783306,
+              "nominal_extra_es_bp": 0.35852227477187837,
+              "break_even_surcharge_bp": 0.09261835511713087
+            },
+            "hindsight_only": {
+              "mean_bp": 0.9232299442361627,
+              "es_bp": 1.2278907918025983,
+              "saving_bp": 0.08709294464164159,
+              "extra_es_bp": -0.06007750179696747,
+              "action_share": [
+                0.8781780274512075,
+                0.008889789772398217,
+                0.11293218277639427
+              ],
+              "nominal_saving_bp": 0.08767983002995455,
+              "nominal_extra_es_bp": -0.06089727370274911,
+              "break_even_surcharge_bp": 0.7469927840765883
+            },
+            "budget_0.0": {
+              "mean_bp": 1.0103228888778042,
+              "es_bp": 1.2879682935995656,
+              "saving_bp": 0.0,
+              "extra_es_bp": -2.220446049250313e-16,
+              "action_share": [
+                1.0,
+                0.0,
+                0.0
+              ],
+              "nominal_saving_bp": 0.0,
+              "nominal_extra_es_bp": -2.220446049250313e-16,
+              "break_even_surcharge_bp": null,
+              "within_budget": true
+            },
+            "budget_0.025": {
+              "mean_bp": 1.00198239137925,
+              "es_bp": 1.3015925397139787,
+              "saving_bp": 0.008340497498554242,
+              "extra_es_bp": 0.01362424611441293,
+              "action_share": [
+                0.9385822667516072,
+                0.01662969322055556,
+                0.044788040027836463
+              ],
+              "nominal_saving_bp": 0.008606011931744812,
+              "nominal_extra_es_bp": 0.012017000057426674,
+              "break_even_surcharge_bp": 0.16206297767564115,
+              "within_budget": true
+            },
+            "budget_0.05": {
+              "mean_bp": 0.9968447259232249,
+              "es_bp": 1.314096959762389,
+              "saving_bp": 0.013478162954579613,
+              "extra_es_bp": 0.026128666162823277,
+              "action_share": [
+                0.8619840920353191,
+                0.0765981747163212,
+                0.061417733248392885
+              ],
+              "nominal_saving_bp": 0.013976747057612371,
+              "nominal_extra_es_bp": 0.02458314549238705,
+              "break_even_surcharge_bp": 0.14016438723773153,
+              "within_budget": true
+            },
+            "budget_0.1": {
+              "mean_bp": 0.9884127718007274,
+              "es_bp": 1.3393243532349453,
+              "saving_bp": 0.021910117077077056,
+              "extra_es_bp": 0.05135605963537948,
+              "action_share": [
+                0.8177963432119739,
+                0.005247613468397007,
+                0.17695604331962703
+              ],
+              "nominal_saving_bp": 0.022808016327346168,
+              "nominal_extra_es_bp": 0.04973440324172018,
+              "break_even_surcharge_bp": 0.12700765882424955,
+              "within_budget": true
+            }
+          }
+        },
+        "2026-10-09/phase_250": {
+          "coverage": {
+            "origins": 17268,
+            "scored_parents": 34534,
+            "forced_parents": 4,
+            "unscored_parents": 2,
+            "partial_or_missing": [
+              0,
+              0,
+              0
+            ],
+            "stale_arrival_parents": 8
+          },
+          "policies": {
+            "immediate": {
+              "mean_bp": 1.0103773851688673,
+              "es_bp": 1.3048644994425243,
+              "saving_bp": 0.0,
+              "extra_es_bp": 0.0,
+              "action_share": [
+                1.0,
+                0.0,
+                0.0
+              ],
+              "nominal_saving_bp": 0.0,
+              "nominal_extra_es_bp": 0.0,
+              "break_even_surcharge_bp": null
+            },
+            "equal_split": {
+              "mean_bp": 1.0105950127346077,
+              "es_bp": 1.8054397686503247,
+              "saving_bp": -0.00021762756574063923,
+              "extra_es_bp": 0.5005752692078005,
+              "action_share": [
+                0.0001158278797706608,
+                0.9998841721202293,
+                0.0
+              ],
+              "nominal_saving_bp": 0.0022820828645598824,
+              "nominal_extra_es_bp": 0.498075269207801,
+              "break_even_surcharge_bp": 0.004564694447999478
+            },
+            "delayed": {
+              "mean_bp": 1.015538469612175,
+              "es_bp": 2.435518340550672,
+              "saving_bp": -0.005161084443307624,
+              "extra_es_bp": 1.130653841108148,
+              "action_share": [
+                0.0001158278797706608,
+                0.0,
+                0.9998841721202293
+              ],
+              "nominal_saving_bp": -0.000161663582706572,
+              "nominal_extra_es_bp": 1.1256538411081485,
+              "break_even_surcharge_bp": -0.0001616823100257387
+            },
+            "raw_ridge": {
+              "mean_bp": 0.9701553269030291,
+              "es_bp": 1.6760826910324906,
+              "saving_bp": 0.040222058265838086,
+              "extra_es_bp": 0.3712181915899664,
+              "action_share": [
+                0.5190826431922164,
+                0.0,
+                0.48091735680778364
+              ],
+              "nominal_saving_bp": 0.042626645049876954,
+              "nominal_extra_es_bp": 0.3687847229223078,
+              "break_even_surcharge_bp": 0.08863611272594236
+            },
+            "hindsight_only": {
+              "mean_bp": 0.9236367544999482,
+              "es_bp": 1.236310185007079,
+              "saving_bp": 0.08674063066891909,
+              "extra_es_bp": -0.06855431443544524,
+              "action_share": [
+                0.8762958244049343,
+                0.009671627960850176,
+                0.11403254763421555
+              ],
+              "nominal_saving_bp": 0.08733497247699228,
+              "nominal_extra_es_bp": -0.06944447509100349,
+              "break_even_surcharge_bp": 0.7347200827090016
+            },
+            "budget_0.0": {
+              "mean_bp": 1.0103773851688673,
+              "es_bp": 1.3048644994425243,
+              "saving_bp": 0.0,
+              "extra_es_bp": 0.0,
+              "action_share": [
+                1.0,
+                0.0,
+                0.0
+              ],
+              "nominal_saving_bp": 0.0,
+              "nominal_extra_es_bp": 0.0,
+              "break_even_surcharge_bp": null,
+              "within_budget": true
+            },
+            "budget_0.025": {
+              "mean_bp": 1.001199276177447,
+              "es_bp": 1.3213809329025943,
+              "saving_bp": 0.009178108991420186,
+              "extra_es_bp": 0.016516433460070035,
+              "action_share": [
+                0.9367000637053339,
+                0.0171393254974702,
+                0.04616061079719485
+              ],
+              "nominal_saving_bp": 0.009451760359149835,
+              "nominal_extra_es_bp": 0.015070569111562904,
+              "break_even_surcharge_bp": 0.17269711526688908,
+              "within_budget": true
+            },
+            "budget_0.05": {
+              "mean_bp": 0.9961349767105313,
+              "es_bp": 1.3363707073864146,
+              "saving_bp": 0.014242408458336044,
+              "extra_es_bp": 0.03150620794389036,
+              "action_share": [
+                0.859525962863358,
+                0.07717410084200771,
+                0.06329993629466613
+              ],
+              "nominal_saving_bp": 0.014751843391914383,
+              "nominal_extra_es_bp": 0.030127938871366222,
+              "break_even_surcharge_bp": 0.14478633501137378,
+              "within_budget": true
+            },
+            "budget_0.1": {
+              "mean_bp": 0.9882527325413802,
+              "es_bp": 1.3660383124502467,
+              "saving_bp": 0.022124652627487085,
+              "extra_es_bp": 0.0611738130077224,
+              "action_share": [
+                0.8152381400365992,
+                0.005054904499218593,
+                0.17970695546418022
+              ],
+              "nominal_saving_bp": 0.02303582466605602,
+              "nominal_extra_es_bp": 0.059707862893974006,
+              "break_even_surcharge_bp": 0.12640765788991515,
+              "within_budget": true
+            }
+          }
+        },
+        "2026-10-09/phase_500": {
+          "coverage": {
+            "origins": 17268,
+            "scored_parents": 34534,
+            "forced_parents": 6,
+            "unscored_parents": 2,
+            "partial_or_missing": [
+              0,
+              0,
+              0
+            ],
+            "stale_arrival_parents": 14
+          },
+          "policies": {
+            "immediate": {
+              "mean_bp": 1.0104531144516826,
+              "es_bp": 1.2872169941053568,
+              "saving_bp": 0.0,
+              "extra_es_bp": 0.0,
+              "action_share": [
+                1.0,
+                0.0,
+                0.0
+              ],
+              "nominal_saving_bp": 0.0,
+              "nominal_extra_es_bp": 2.220446049250313e-16,
+              "break_even_surcharge_bp": null
+            },
+            "equal_split": {
+              "mean_bp": 1.010380116059315,
+              "es_bp": 1.7918711446216122,
+              "saving_bp": 7.299839236737769e-05,
+              "extra_es_bp": 0.5046541505162554,
+              "action_share": [
+                0.0001737418196559912,
+                0.999826258180344,
+                0.0
+              ],
+              "nominal_saving_bp": 0.0025725640378181855,
+              "nominal_extra_es_bp": 0.5021541505162554,
+              "break_even_surcharge_bp": 0.005146022154889552
+            },
+            "delayed": {
+              "mean_bp": 1.01487408257475,
+              "es_bp": 2.4189458830881536,
+              "saving_bp": -0.004420968123067409,
+              "extra_es_bp": 1.1317288889827968,
+              "action_share": [
+                0.0001737418196559912,
+                0.0,
+                0.999826258180344
+              ],
+              "nominal_saving_bp": 0.0005781631678342166,
+              "nominal_extra_es_bp": 1.1267288889827973,
+              "break_even_surcharge_bp": 0.0005782636364106475
+            },
+            "raw_ridge": {
+              "mean_bp": 0.9711605220297469,
+              "es_bp": 1.6614796481830487,
+              "saving_bp": 0.039292592421935835,
+              "extra_es_bp": 0.3742626540776919,
+              "action_share": [
+                0.519285341981815,
+                0.0,
+                0.48071465801818497
+              ],
+              "nominal_saving_bp": 0.04169616571202673,
+              "nominal_extra_es_bp": 0.37180118130909556,
+              "break_even_surcharge_bp": 0.08673787041136866
+            },
+            "hindsight_only": {
+              "mean_bp": 0.9249495570939781,
+              "es_bp": 1.2264081365111281,
+              "saving_bp": 0.08550355735770462,
+              "extra_es_bp": -0.060808857594228716,
+              "action_share": [
+                0.8773382753228702,
+                0.009439972201308855,
+                0.11322175247582093
+              ],
+              "nominal_saving_bp": 0.08609326605058701,
+              "nominal_extra_es_bp": -0.06171167823077406,
+              "break_even_surcharge_bp": 0.7299643628261654
+            },
+            "budget_0.0": {
+              "mean_bp": 1.0104531144516826,
+              "es_bp": 1.2872169941053568,
+              "saving_bp": 0.0,
+              "extra_es_bp": 0.0,
+              "action_share": [
+                1.0,
+                0.0,
+                0.0
+              ],
+              "nominal_saving_bp": 0.0,
+              "nominal_extra_es_bp": 2.220446049250313e-16,
+              "break_even_surcharge_bp": null,
+              "within_budget": true
+            },
+            "budget_0.025": {
+              "mean_bp": 1.0020448825099677,
+              "es_bp": 1.3030849749306155,
+              "saving_bp": 0.008408231941714958,
+              "extra_es_bp": 0.015867980825258643,
+              "action_share": [
+                0.9378004285631552,
+                0.016841386627889334,
+                0.045358184808954566
+              ],
+              "nominal_saving_bp": 0.008677126332329454,
+              "nominal_extra_es_bp": 0.014398935066004537,
+              "break_even_surcharge_bp": 0.16134822136861765,
+              "within_budget": true
+            },
+            "budget_0.05": {
+              "mean_bp": 0.9970934707438242,
+              "es_bp": 1.3165657040748082,
+              "saving_bp": 0.013359643707858275,
+              "extra_es_bp": 0.02934870996945138,
+              "action_share": [
+                0.8615286119847527,
+                0.07627181657843218,
+                0.06219957143684485
+              ],
+              "nominal_saving_bp": 0.01386132110648857,
+              "nominal_extra_es_bp": 0.027946496277280186,
+              "break_even_surcharge_bp": 0.1381497466731926,
+              "within_budget": true
+            },
+            "budget_0.1": {
+              "mean_bp": 0.9890762640266174,
+              "es_bp": 1.344402241550652,
+              "saving_bp": 0.021376850425065364,
+              "extra_es_bp": 0.057185247445295184,
+              "action_share": [
+                0.8172177100587796,
+                0.005536676922164628,
+                0.1772456130190537
+              ],
+              "nominal_saving_bp": 0.02227692018246603,
+              "nominal_extra_es_bp": 0.05569745498853185,
+              "break_even_surcharge_bp": 0.12375107595437801,
+              "within_budget": true
+            }
+          }
+        },
+        "2026-10-09/phase_750": {
+          "coverage": {
+            "origins": 17268,
+            "scored_parents": 34534,
+            "forced_parents": 12,
+            "unscored_parents": 2,
+            "partial_or_missing": [
+              0,
+              0,
+              0
+            ],
+            "stale_arrival_parents": 20
+          },
+          "policies": {
+            "immediate": {
+              "mean_bp": 1.010626549030684,
+              "es_bp": 1.2874927851908242,
+              "saving_bp": 0.0,
+              "extra_es_bp": 2.220446049250313e-16,
+              "action_share": [
+                1.0,
+                0.0,
+                0.0
+              ],
+              "nominal_saving_bp": 0.0,
+              "nominal_extra_es_bp": 2.220446049250313e-16,
+              "break_even_surcharge_bp": null
+            },
+            "equal_split": {
+              "mean_bp": 1.0105562121598384,
+              "es_bp": 1.788715523625456,
+              "saving_bp": 7.033687084577781e-05,
+              "extra_es_bp": 0.5012227384346319,
+              "action_share": [
+                0.0003474836393119824,
+                0.999652516360688,
+                0.0
+              ],
+              "nominal_saving_bp": 0.0025694681617474463,
+              "nominal_extra_es_bp": 0.4987227384346322,
+              "break_even_surcharge_bp": 0.00514072264050671
+            },
+            "delayed": {
+              "mean_bp": 1.0150830328657923,
+              "es_bp": 2.4065685455477945,
+              "saving_bp": -0.004456483835108056,
+              "extra_es_bp": 1.1190757603569705,
+              "action_share": [
+                0.0003474836393119824,
+                0.0,
+                0.999652516360688
+              ],
+              "nominal_saving_bp": 0.0005417787466952895,
+              "nominal_extra_es_bp": 1.114075760356971,
+              "break_even_surcharge_bp": 0.0005419670713856418
+            },
+            "raw_ridge": {
+              "mean_bp": 0.9729568271602731,
+              "es_bp": 1.6577511138888668,
+              "saving_bp": 0.03766972187041123,
+              "extra_es_bp": 0.37025832869804276,
+              "action_share": [
+                0.5199223953205536,
+                0.0,
+                0.4800776046794463
+              ],
+              "nominal_saving_bp": 0.04007010989380842,
+              "nominal_extra_es_bp": 0.36782358704663864,
+              "break_even_surcharge_bp": 0.08346590114438628
+            },
+            "hindsight_only": {
+              "mean_bp": 0.9271542832108699,
+              "es_bp": 1.2267615795262374,
+              "saving_bp": 0.08347226581981422,
+              "extra_es_bp": -0.06073120566458656,
+              "action_share": [
+                0.8786702959402328,
+                0.009787455840620837,
+                0.11154224821914635
+              ],
+              "nominal_saving_bp": 0.0840544457005115,
+              "nominal_extra_es_bp": -0.061604848180145666,
+              "break_even_surcharge_bp": 0.7218941128628361
+            },
+            "budget_0.0": {
+              "mean_bp": 1.010626549030684,
+              "es_bp": 1.2874927851908242,
+              "saving_bp": 0.0,
+              "extra_es_bp": 2.220446049250313e-16,
+              "action_share": [
+                1.0,
+                0.0,
+                0.0
+              ],
+              "nominal_saving_bp": 0.0,
+              "nominal_extra_es_bp": 2.220446049250313e-16,
+              "break_even_surcharge_bp": null,
+              "within_budget": true
+            },
+            "budget_0.025": {
+              "mean_bp": 1.0022226831898604,
+              "es_bp": 1.3070416175755206,
+              "saving_bp": 0.008403865840823676,
+              "extra_es_bp": 0.019548832384696624,
+              "action_share": [
+                0.9374239879539005,
+                0.016943313083272262,
+                0.04563269896282624
+              ],
+              "nominal_saving_bp": 0.008674387618345988,
+              "nominal_extra_es_bp": 0.018098453640023715,
+              "break_even_surcharge_bp": 0.16032697437141727,
+              "within_budget": true
+            },
+            "budget_0.05": {
+              "mean_bp": 0.9976054922989964,
+              "es_bp": 1.3225506985103646,
+              "saving_bp": 0.013021056731687741,
+              "extra_es_bp": 0.03505791331954056,
+              "action_share": [
+                0.8615361221259554,
+                0.07588786582797451,
+                0.0625760120460995
+              ],
+              "nominal_saving_bp": 0.013523656456488163,
+              "nominal_extra_es_bp": 0.03367764506576254,
+              "break_even_surcharge_bp": 0.1345370459748856,
+              "within_budget": true
+            },
+            "budget_0.1": {
+              "mean_bp": 0.9902073883085698,
+              "es_bp": 1.3513221159863238,
+              "saving_bp": 0.020419160722114416,
+              "extra_es_bp": 0.0638293307954998,
+              "action_share": [
+                0.8174871157992477,
+                0.005469969971295177,
+                0.17704291422945503
+              ],
+              "nominal_saving_bp": 0.021318050218189916,
+              "nominal_extra_es_bp": 0.06236372290001513,
+              "break_even_surcharge_bp": 0.1185799272950846,
+              "within_budget": true
+            }
+          }
+        }
+      }
+    },
+    "spot_swap_ridge": {
+      "ridge": {
+        "policy": "spot_swap_ridge",
+        "penalty": 0.01,
+        "rows": 69054,
+        "features": [
+          "side",
+          "spread",
+          "volatility_60s",
+          "spot_age",
+          "depth_taken",
+          "depth_joined",
+          "side_x_spot_skew_top",
+          "side_x_spot_skew_5",
+          "side_x_spot_return_100ms",
+          "side_x_spot_return_1s",
+          "side_x_swap_skew_top",
+          "side_x_swap_skew_5",
+          "side_x_swap_return_100ms",
+          "side_x_swap_return_1s",
+          "swap_age",
+          "side_x_gap",
+          "side_x_gap_change"
+        ],
+        "centre": [
+          0.0,
+          0.01175184402323016,
+          0.4407885871765229,
+          0.05496964694297445,
+          18.127772357563295,
+          18.127772357563114,
+          3.007276062191531e-17,
+          -5.087155599664137e-18,
+          -3.0869004073338266e-19,
+          1.270130896767564e-18,
+          -9.900589952271721e-18,
+          1.889440290988913e-17,
+          -7.338422420168924e-19,
+          1.996838700994069e-18,
+          0.008525994149504414,
+          -2.9582795570282502e-15,
+          -4.03869469959509e-18
+        ],
+        "scale": [
+          1.0,
+          0.006894864202838862,
+          0.2806150658503916,
+          0.09128154369131647,
+          1.0212095465663373,
+          1.0212095465663473,
+          0.6196460815195913,
+          0.5384273818070816,
+          0.14278589212212053,
+          0.5147278945109448,
+          0.6054156407264046,
+          0.6082016614868399,
+          0.13775519891288357,
+          0.47268222853855013,
+          0.017458390238000953,
+          4.774608825689699,
+          0.30233118579873397
+        ],
+        "slopes": [
+          0.050246276667954205,
+          1.4274157160704497e-05,
+          0.0006908250731789848,
+          4.3684551083335234e-06,
+          -0.005596869445571971,
+          0.016406954341549616,
+          0.06717802531762171,
+          0.0011406114557879936,
+          -0.0009635421152517609,
+          -0.0012423357658194782,
+          0.019042711056104895,
+          0.007663380028818155,
+          0.007433408469645465,
+          0.005305116535176605,
+          0.0002132637156798008,
+          0.055732377318799015,
+          0.01035383102040812
+        ],
+        "intercept": 0.0004407573722368519
+      },
+      "score_edges": [
+        -0.13899252074802815,
+        -0.08047599554879545,
+        0.0028059510341578264,
+        0.0839981407297128,
+        0.13749883436725066
+      ],
+      "high_vol": 0.555928515006318,
+      "calibration": {
+        "0.0": {
+          "worst_saving_bp": -0.0,
+          "dual_upper_bp": 0.0,
+          "scenario_weights": [
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            1.0
+          ],
+          "tail_prices": [
+            0.38514011279299126,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ],
+          "max_extra_es_bound_bp": 0.0,
+          "unsupported_cells": [],
+          "probabilities": [
+            [
+              1.0,
+              -0.0,
+              0.0
+            ],
+            [
+              1.0,
+              0.0,
+              0.0
+            ],
+            [
+              1.0,
+              0.0,
+              0.0
+            ],
+            [
+              1.0,
+              0.0,
+              0.0
+            ],
+            [
+              1.0,
+              0.0,
+              0.0
+            ],
+            [
+              1.0,
+              0.0,
+              0.0
+            ],
+            [
+              1.0,
+              0.0,
+              0.0
+            ],
+            [
+              1.0,
+              0.0,
+              0.0
+            ],
+            [
+              1.0,
+              0.0,
+              0.0
+            ],
+            [
+              1.0,
+              0.0,
+              0.0
+            ],
+            [
+              1.0,
+              0.0,
+              0.0
+            ],
+            [
+              1.0,
+              0.0,
+              0.0
+            ]
+          ]
+        },
+        "0.025": {
+          "worst_saving_bp": 0.007492773759359161,
+          "dual_upper_bp": 0.007492773759359163,
+          "scenario_weights": [
+            0.0,
+            0.0,
+            1.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ],
+          "tail_prices": [
+            0.28714913047117807,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ],
+          "max_extra_es_bound_bp": 0.025,
+          "unsupported_cells": [],
+          "probabilities": [
+            [
+              0.0,
+              0.38661000879461666,
+              0.6133899912053833
+            ],
+            [
+              1.0,
+              0.0,
+              0.0
+            ],
+            [
+              1.0,
+              0.0,
+              0.0
+            ],
+            [
+              1.0,
+              0.0,
+              0.0
+            ],
+            [
+              1.0,
+              0.0,
+              0.0
+            ],
+            [
+              1.0,
+              0.0,
+              0.0
+            ],
+            [
+              1.0,
+              0.0,
+              0.0
+            ],
+            [
+              1.0,
+              0.0,
+              0.0
+            ],
+            [
+              1.0,
+              0.0,
+              0.0
+            ],
+            [
+              1.0,
+              0.0,
+              0.0
+            ],
+            [
+              1.0,
+              0.0,
+              0.0
+            ],
+            [
+              1.0,
+              0.0,
+              0.0
+            ]
+          ]
+        },
+        "0.05": {
+          "worst_saving_bp": 0.012189144781023998,
+          "dual_upper_bp": 0.012189144781023998,
+          "scenario_weights": [
+            0.0,
+            0.0,
+            1.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ],
+          "tail_prices": [
+            0.15498697027234748,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ],
+          "max_extra_es_bound_bp": 0.05,
+          "unsupported_cells": [],
+          "probabilities": [
+            [
+              0.0,
+              0.0,
+              1.0
+            ],
+            [
+              1.0,
+              0.0,
+              0.0
+            ],
+            [
+              0.29074964314367746,
+              0.7092503568563225,
+              0.0
+            ],
+            [
+              1.0,
+              0.0,
+              0.0
+            ],
+            [
+              1.0,
+              0.0,
+              0.0
+            ],
+            [
+              1.0,
+              0.0,
+              0.0
+            ],
+            [
+              1.0,
+              0.0,
+              0.0
+            ],
+            [
+              1.0,
+              0.0,
+              0.0
+            ],
+            [
+              1.0,
+              0.0,
+              0.0
+            ],
+            [
+              1.0,
+              0.0,
+              0.0
+            ],
+            [
+              1.0,
+              0.0,
+              0.0
+            ],
+            [
+              1.0,
+              0.0,
+              0.0
+            ]
+          ]
+        },
+        "0.1": {
+          "worst_saving_bp": 0.01861642558397277,
+          "dual_upper_bp": 0.01861642558397277,
+          "scenario_weights": [
+            0.0,
+            0.0,
+            1.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ],
+          "tail_prices": [
+            0.0,
+            0.09343968861514954,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ],
+          "max_extra_es_bound_bp": 0.1,
+          "unsupported_cells": [],
+          "probabilities": [
+            [
+              0.0,
+              0.0,
+              1.0
+            ],
+            [
+              0.6279497311955897,
+              0.3720502688044102,
+              0.0
+            ],
+            [
+              0.0,
+              0.0,
+              1.0
+            ],
+            [
+              1.0,
+              0.0,
+              0.0
+            ],
+            [
+              1.0,
+              0.0,
+              0.0
+            ],
+            [
+              1.0,
+              0.0,
+              0.0
+            ],
+            [
+              1.0,
+              0.0,
+              0.0
+            ],
+            [
+              1.0,
+              0.0,
+              0.0
+            ],
+            [
+              1.0,
+              0.0,
+              0.0
+            ],
+            [
+              1.0,
+              0.0,
+              0.0
+            ],
+            [
+              1.0,
+              0.0,
+              0.0
+            ],
+            [
+              1.0,
+              0.0,
+              0.0
+            ]
+          ]
+        }
+      },
+      "inspection": {
+        "2026-10-09/scenario_0": {
+          "coverage": {
+            "origins": 17267,
+            "scored_parents": 34534,
+            "forced_parents": 4,
+            "unscored_parents": 0,
+            "partial_or_missing": [
+              0,
+              0,
+              0
+            ],
+            "stale_arrival_parents": 10
+          },
+          "policies": {
+            "immediate": {
+              "mean_bp": 1.0103228888778042,
+              "es_bp": 1.2879682935995656,
+              "saving_bp": 0.0,
+              "extra_es_bp": -2.220446049250313e-16,
+              "action_share": [
+                1.0,
+                0.0,
+                0.0
+              ],
+              "nominal_saving_bp": 0.0,
+              "nominal_extra_es_bp": -2.220446049250313e-16,
+              "break_even_surcharge_bp": null
+            },
+            "equal_split": {
+              "mean_bp": 1.010516252465795,
+              "es_bp": 1.7989762920916519,
+              "saving_bp": -0.0001933635879903387,
+              "extra_es_bp": 0.5110079984920861,
+              "action_share": [
+                0.0001158278797706608,
+                0.9998841721202293,
+                0.0
+              ],
+              "nominal_saving_bp": 0.002306346842310183,
+              "nominal_extra_es_bp": 0.5085079984920859,
+              "break_even_surcharge_bp": 0.004613228025041405
+            },
+            "delayed": {
+              "mean_bp": 1.015241692998166,
+              "es_bp": 2.434560140674778,
+              "saving_bp": -0.004918804120361818,
+              "extra_es_bp": 1.1465918470752121,
+              "action_share": [
+                0.0001158278797706608,
+                0.0,
+                0.9998841721202293
+              ],
+              "nominal_saving_bp": 8.061674023923479e-05,
+              "nominal_extra_es_bp": 1.1415918470752127,
+              "break_even_surcharge_bp": 8.062607898701808e-05
+            },
+            "raw_ridge": {
+              "mean_bp": 0.9690705060042789,
+              "es_bp": 1.6602852443474783,
+              "saving_bp": 0.041252382873525575,
+              "extra_es_bp": 0.3723169507479125,
+              "action_share": [
+                0.5187062025829617,
+                0.0,
+                0.48129379741703826
+              ],
+              "nominal_saving_bp": 0.04365885186061072,
+              "nominal_extra_es_bp": 0.3697905225565472,
+              "break_even_surcharge_bp": 0.09071143674594373
+            },
+            "hindsight_only": {
+              "mean_bp": 0.9232299442361627,
+              "es_bp": 1.2278907918025983,
+              "saving_bp": 0.08709294464164159,
+              "extra_es_bp": -0.06007750179696747,
+              "action_share": [
+                0.8781780274512075,
+                0.008889789772398217,
+                0.11293218277639427
+              ],
+              "nominal_saving_bp": 0.08767983002995455,
+              "nominal_extra_es_bp": -0.06089727370274911,
+              "break_even_surcharge_bp": 0.7469927840765883
+            },
+            "budget_0.0": {
+              "mean_bp": 1.0103228888778042,
+              "es_bp": 1.2879682935995656,
+              "saving_bp": 0.0,
+              "extra_es_bp": -2.220446049250313e-16,
+              "action_share": [
+                1.0,
+                0.0,
+                0.0
+              ],
+              "nominal_saving_bp": 0.0,
+              "nominal_extra_es_bp": -2.220446049250313e-16,
+              "break_even_surcharge_bp": null,
+              "within_budget": true
+            },
+            "budget_0.025": {
+              "mean_bp": 1.0014497264372617,
+              "es_bp": 1.3001593328977634,
+              "saving_bp": 0.008873162440542608,
+              "extra_es_bp": 0.012191039298197648,
+              "action_share": [
+                0.9388139225111485,
+                0.023655149956072426,
+                0.03753092753277918
+              ],
+              "nominal_saving_bp": 0.009119954953096678,
+              "nominal_extra_es_bp": 0.010583966828431102,
+              "break_even_surcharge_bp": 0.1847696848399791,
+              "within_budget": true
+            },
+            "budget_0.05": {
+              "mean_bp": 0.9955474262467311,
+              "es_bp": 1.3139824884078966,
+              "saving_bp": 0.01477546263107339,
+              "extra_es_bp": 0.02601419480833078,
+              "action_share": [
+                0.8587578070589392,
+                0.08005611545219268,
+                0.06118607748885157
+              ],
+              "nominal_saving_bp": 0.01528153330714811,
+              "nominal_extra_es_bp": 0.024475511487670243,
+              "break_even_surcharge_bp": 0.1509822049528438,
+              "within_budget": true
+            },
+            "budget_0.1": {
+              "mean_bp": 0.9875200356630583,
+              "es_bp": 1.339733675986642,
+              "saving_bp": 0.02280285321474587,
+              "extra_es_bp": 0.051765382387076286,
+              "action_share": [
+                0.8182797318260224,
+                0.007659921848611017,
+                0.17406034632536052
+              ],
+              "nominal_saving_bp": 0.02369230475099419,
+              "nominal_extra_es_bp": 0.05014827956671564,
+              "break_even_surcharge_bp": 0.13318491106849595,
+              "within_budget": true
+            }
+          }
+        },
+        "2026-10-09/scenario_1": {
+          "coverage": {
+            "origins": 17267,
+            "scored_parents": 34534,
+            "forced_parents": 4,
+            "unscored_parents": 0,
+            "partial_or_missing": [
+              0,
+              0,
+              0
+            ],
+            "stale_arrival_parents": 10
+          },
+          "policies": {
+            "immediate": {
+              "mean_bp": 1.0103228888778042,
+              "es_bp": 1.2879682935995656,
+              "saving_bp": 0.0,
+              "extra_es_bp": -2.220446049250313e-16,
+              "action_share": [
+                1.0,
+                0.0,
+                0.0
+              ],
+              "nominal_saving_bp": 0.0,
+              "nominal_extra_es_bp": -2.220446049250313e-16,
+              "break_even_surcharge_bp": null
+            },
+            "equal_split": {
+              "mean_bp": 1.010516252465795,
+              "es_bp": 1.7989762920916519,
+              "saving_bp": -0.0001933635879903387,
+              "extra_es_bp": 0.5110079984920861,
+              "action_share": [
+                0.0001158278797706608,
+                0.9998841721202293,
+                0.0
+              ],
+              "nominal_saving_bp": 0.002306346842310183,
+              "nominal_extra_es_bp": 0.5085079984920859,
+              "break_even_surcharge_bp": 0.004613228025041405
+            },
+            "delayed": {
+              "mean_bp": 1.015241692998166,
+              "es_bp": 2.434560140674778,
+              "saving_bp": -0.004918804120361818,
+              "extra_es_bp": 1.1465918470752121,
+              "action_share": [
+                0.0001158278797706608,
+                0.0,
+                0.9998841721202293
+              ],
+              "nominal_saving_bp": 8.061674023923479e-05,
+              "nominal_extra_es_bp": 1.1415918470752127,
+              "break_even_surcharge_bp": 8.062607898701808e-05
+            },
+            "raw_ridge": {
+              "mean_bp": 0.9683735870655098,
+              "es_bp": 1.6544204415861996,
+              "saving_bp": 0.04194930181229457,
+              "extra_es_bp": 0.36645214798663384,
+              "action_share": [
+                0.5193142989517577,
+                0.0,
+                0.4806857010482423
+              ],
+              "nominal_saving_bp": 0.04435273031753575,
+              "nominal_extra_es_bp": 0.36389814323769065,
+              "break_even_surcharge_bp": 0.09226971016781804
+            },
+            "hindsight_only": {
+              "mean_bp": 0.9232299442361627,
+              "es_bp": 1.2278907918025983,
+              "saving_bp": 0.08709294464164159,
+              "extra_es_bp": -0.06007750179696747,
+              "action_share": [
+                0.8781780274512075,
+                0.008889789772398217,
+                0.11293218277639427
+              ],
+              "nominal_saving_bp": 0.08767983002995455,
+              "nominal_extra_es_bp": -0.06089727370274911,
+              "break_even_surcharge_bp": 0.7469927840765883
+            },
+            "budget_0.0": {
+              "mean_bp": 1.0103228888778042,
+              "es_bp": 1.2879682935995656,
+              "saving_bp": 0.0,
+              "extra_es_bp": -2.220446049250313e-16,
+              "action_share": [
+                1.0,
+                0.0,
+                0.0
+              ],
+              "nominal_saving_bp": 0.0,
+              "nominal_extra_es_bp": -2.220446049250313e-16,
+              "break_even_surcharge_bp": null,
+              "within_budget": true
+            },
+            "budget_0.025": {
+              "mean_bp": 1.002925731315496,
+              "es_bp": 1.2992487244605995,
+              "saving_bp": 0.007397157562308297,
+              "extra_es_bp": 0.011280430861033697,
+              "action_share": [
+                0.9433601667921468,
+                0.0218975264146132,
+                0.034742306793239974
+              ],
+              "nominal_saving_bp": 0.007625612912311024,
+              "nominal_extra_es_bp": 0.009671888653822514,
+              "break_even_surcharge_bp": 0.16689503905729944,
+              "within_budget": true
+            },
+            "budget_0.05": {
+              "mean_bp": 0.9972533864335807,
+              "es_bp": 1.3137125197369697,
+              "saving_bp": 0.013069502444223462,
+              "extra_es_bp": 0.025744226137403903,
+              "action_share": [
+                0.8625852303956516,
+                0.08077493639647883,
+                0.05663983320785313
+              ],
+              "nominal_saving_bp": 0.01355463895125391,
+              "nominal_extra_es_bp": 0.024208018562576372,
+              "break_even_surcharge_bp": 0.13969922645300722,
+              "within_budget": true
+            },
+            "budget_0.1": {
+              "mean_bp": 0.9891559803187591,
+              "es_bp": 1.3418203359284842,
+              "saving_bp": 0.021166908559045274,
+              "extra_es_bp": 0.05385204232891838,
+              "action_share": [
+                0.8227389987258082,
+                0.006733405281831076,
+                0.17052759599235537
+              ],
+              "nominal_saving_bp": 0.022036380052211618,
+              "nominal_extra_es_bp": 0.05222354190918965,
+              "break_even_surcharge_bp": 0.12672284385058863,
+              "within_budget": true
+            }
+          }
+        },
+        "2026-10-09/scenario_2": {
+          "coverage": {
+            "origins": 17267,
+            "scored_parents": 34534,
+            "forced_parents": 0,
+            "unscored_parents": 0,
+            "partial_or_missing": [
+              0,
+              0,
+              0
+            ],
+            "stale_arrival_parents": 10
+          },
+          "policies": {
+            "immediate": {
+              "mean_bp": 1.0103228937233728,
+              "es_bp": 1.6209329990141923,
+              "saving_bp": 0.0,
+              "extra_es_bp": 0.0,
+              "action_share": [
+                1.0,
+                0.0,
+                0.0
+              ],
+              "nominal_saving_bp": 0.0,
+              "nominal_extra_es_bp": 0.0,
+              "break_even_surcharge_bp": null
+            },
+            "equal_split": {
+              "mean_bp": 1.0105165470752955,
+              "es_bp": 1.9670324321824975,
+              "saving_bp": -0.00019365335192256898,
+              "extra_es_bp": 0.34609943316830516,
+              "action_share": [
+                0.0,
+                1.0,
+                0.0
+              ],
+              "nominal_saving_bp": 0.00230634664807738,
+              "nominal_extra_es_bp": 0.3435994331683052,
+              "break_even_surcharge_bp": 0.00461269329615476
+            },
+            "delayed": {
+              "mean_bp": 1.0152422778592392,
+              "es_bp": 2.537763522516652,
+              "saving_bp": -0.004919384135866257,
+              "extra_es_bp": 0.9168305235024599,
+              "action_share": [
+                0.0,
+                0.0,
+                1.0
+              ],
+              "nominal_saving_bp": 8.06158641336489e-05,
+              "nominal_extra_es_bp": 0.91183052350246,
+              "break_even_surcharge_bp": 8.06158641336489e-05
+            },
+            "raw_ridge": {
+              "mean_bp": 0.9739988144512441,
+              "es_bp": 1.9239135031287173,
+              "saving_bp": 0.03632407927212855,
+              "extra_es_bp": 0.30298050411452504,
+              "action_share": [
+                0.519632825621127,
+                0.0,
+                0.480367174378873
+              ],
+              "nominal_saving_bp": 0.03872591514402287,
+              "nominal_extra_es_bp": 0.30066277693645405,
+              "break_even_surcharge_bp": 0.08061732193523936
+            },
+            "hindsight_only": {
+              "mean_bp": 0.9232298359824296,
+              "es_bp": 1.5257332190631212,
+              "saving_bp": 0.08709305774094331,
+              "extra_es_bp": -0.0951997799510711,
+              "action_share": [
+                0.8781780274512075,
+                0.008889789772398217,
+                0.11293218277639427
+              ],
+              "nominal_saving_bp": 0.08767994312925628,
+              "nominal_extra_es_bp": -0.09605381245281364,
+              "break_even_surcharge_bp": 0.7469937476318581
+            },
+            "budget_0.0": {
+              "mean_bp": 1.0103228937233728,
+              "es_bp": 1.6209329990141923,
+              "saving_bp": 0.0,
+              "extra_es_bp": 0.0,
+              "action_share": [
+                1.0,
+                0.0,
+                0.0
+              ],
+              "nominal_saving_bp": 0.0,
+              "nominal_extra_es_bp": 0.0,
+              "break_even_surcharge_bp": null,
+              "within_budget": true
+            },
+            "budget_0.025": {
+              "mean_bp": 1.0029864579245726,
+              "es_bp": 1.6331612412037166,
+              "saving_bp": 0.007336435798800448,
+              "extra_es_bp": 0.012228242189524341,
+              "action_share": [
+                0.9406382116175364,
+                0.022949861528607896,
+                0.03641192685385581
+              ],
+              "nominal_saving_bp": 0.007575870086891241,
+              "nominal_extra_es_bp": 0.012135887392515476,
+              "break_even_surcharge_bp": 0.1582035335728169,
+              "within_budget": true
+            },
+            "budget_0.05": {
+              "mean_bp": 0.9978476688736994,
+              "es_bp": 1.6476429362220535,
+              "saving_bp": 0.012475224849673634,
+              "extra_es_bp": 0.02670993720786119,
+              "action_share": [
+                0.861033926473164,
+                0.07960428514435569,
+                0.05936178838246366
+              ],
+              "nominal_saving_bp": 0.012971044504446824,
+              "nominal_extra_es_bp": 0.02648532021297534,
+              "break_even_surcharge_bp": 0.1308040572774379,
+              "within_budget": true
+            },
+            "budget_0.1": {
+              "mean_bp": 0.9909376528164613,
+              "es_bp": 1.6766432690876454,
+              "saving_bp": 0.01938524090691163,
+              "extra_es_bp": 0.05571027007345308,
+              "action_share": [
+                0.8206010194412866,
+                0.007799976678473101,
+                0.17159900388023397
+              ],
+              "nominal_saving_bp": 0.020262735868008967,
+              "nominal_extra_es_bp": 0.05524360694532948,
+              "break_even_surcharge_bp": 0.1154578474312227,
+              "within_budget": true
+            }
+          }
+        },
+        "2026-10-09/scenario_3": {
+          "coverage": {
+            "origins": 17267,
+            "scored_parents": 34534,
+            "forced_parents": 4,
+            "unscored_parents": 0,
+            "partial_or_missing": [
+              0,
+              0,
+              0
+            ],
+            "stale_arrival_parents": 10
+          },
+          "policies": {
+            "immediate": {
+              "mean_bp": 1.0103434496280392,
+              "es_bp": 1.2891808907983573,
+              "saving_bp": 0.0,
+              "extra_es_bp": -2.220446049250313e-16,
+              "action_share": [
+                1.0,
+                0.0,
+                0.0
+              ],
+              "nominal_saving_bp": 0.0,
+              "nominal_extra_es_bp": 0.0,
+              "break_even_surcharge_bp": null
+            },
+            "equal_split": {
+              "mean_bp": 1.0105173782761794,
+              "es_bp": 1.7990199552370274,
+              "saving_bp": -0.00017392864813959354,
+              "extra_es_bp": 0.5098390644386699,
+              "action_share": [
+                0.0001158278797706608,
+                0.9998841721202293,
+                0.0
+              ],
+              "nominal_saving_bp": 0.002325781782160928,
+              "nominal_extra_es_bp": 0.5073390644386702,
+              "break_even_surcharge_bp": 0.00465210240748019
+            },
+            "delayed": {
+              "mean_bp": 1.0152404387434328,
+              "es_bp": 2.4350636303747772,
+              "saving_bp": -0.004896989115393395,
+              "extra_es_bp": 1.1458827395764197,
+              "action_share": [
+                0.0001158278797706608,
+                0.0,
+                0.9998841721202293
+              ],
+              "nominal_saving_bp": 0.00010243174520765723,
+              "nominal_extra_es_bp": 1.1408827395764198,
+              "break_even_surcharge_bp": 0.00010244361103391934
+            },
+            "raw_ridge": {
+              "mean_bp": 0.9692016213883555,
+              "es_bp": 1.662077965203046,
+              "saving_bp": 0.04114182823968411,
+              "extra_es_bp": 0.37289707440468844,
+              "action_share": [
+                0.5189378583425031,
+                0.0,
+                0.48106214165749694
+              ],
+              "nominal_saving_bp": 0.04354713894797155,
+              "nominal_extra_es_bp": 0.37036914157289114,
+              "break_even_surcharge_bp": 0.09052289751575571
+            },
+            "hindsight_only": {
+              "mean_bp": 0.9231565888609117,
+              "es_bp": 1.227594403458036,
+              "saving_bp": 0.08718686076712781,
+              "extra_es_bp": -0.06158648734032157,
+              "action_share": [
+                0.8781780274512075,
+                0.008889789772398217,
+                0.11293218277639427
+              ],
+              "nominal_saving_bp": 0.08777374615544077,
+              "nominal_extra_es_bp": -0.062417758596054806,
+              "break_even_surcharge_bp": 0.7477929072978887
+            },
+            "budget_0.0": {
+              "mean_bp": 1.0103434496280392,
+              "es_bp": 1.2891808907983573,
+              "saving_bp": 0.0,
+              "extra_es_bp": -2.220446049250313e-16,
+              "action_share": [
+                1.0,
+                0.0,
+                0.0
+              ],
+              "nominal_saving_bp": 0.0,
+              "nominal_extra_es_bp": 0.0,
+              "break_even_surcharge_bp": null,
+              "within_budget": true
+            },
+            "budget_0.025": {
+              "mean_bp": 1.0015185294968227,
+              "es_bp": 1.301240251460342,
+              "saving_bp": 0.008824920131216876,
+              "extra_es_bp": 0.012059360661984542,
+              "action_share": [
+                0.9387560085712631,
+                0.023677540064880823,
+                0.03756645136385612
+              ],
+              "nominal_saving_bp": 0.009071946238198353,
+              "nominal_extra_es_bp": 0.010469403894125762,
+              "break_even_surcharge_bp": 0.18362322810840387,
+              "within_budget": true
+            },
+            "budget_0.05": {
+              "mean_bp": 0.9955857313692512,
+              "es_bp": 1.3148585593810973,
+              "saving_bp": 0.014757718258788246,
+              "extra_es_bp": 0.025677668582739788,
+              "action_share": [
+                0.8588436573079111,
+                0.07991235126333546,
+                0.0612439914287369
+              ],
+              "nominal_saving_bp": 0.015263719094090253,
+              "nominal_extra_es_bp": 0.02415612271063461,
+              "break_even_surcharge_bp": 0.15082701479118707,
+              "within_budget": true
+            },
+            "budget_0.1": {
+              "mean_bp": 0.9874437698358028,
+              "es_bp": 1.3401226155312045,
+              "saving_bp": 0.02289967979223673,
+              "extra_es_bp": 0.05094172473284697,
+              "action_share": [
+                0.8184568370210884,
+                0.007627601503258228,
+                0.17391556147564718
+              ],
+              "nominal_saving_bp": 0.023788326603373097,
+              "nominal_extra_es_bp": 0.049342474240123835,
+              "break_even_surcharge_bp": 0.1338457883675581,
+              "within_budget": true
+            }
+          }
+        },
+        "2026-10-09/phase_0": {
+          "coverage": {
+            "origins": 17267,
+            "scored_parents": 34534,
+            "forced_parents": 4,
+            "unscored_parents": 0,
+            "partial_or_missing": [
+              0,
+              0,
+              0
+            ],
+            "stale_arrival_parents": 10
+          },
+          "policies": {
+            "immediate": {
+              "mean_bp": 1.0103228888778042,
+              "es_bp": 1.2879682935995656,
+              "saving_bp": 0.0,
+              "extra_es_bp": -2.220446049250313e-16,
+              "action_share": [
+                1.0,
+                0.0,
+                0.0
+              ],
+              "nominal_saving_bp": 0.0,
+              "nominal_extra_es_bp": -2.220446049250313e-16,
+              "break_even_surcharge_bp": null
+            },
+            "equal_split": {
+              "mean_bp": 1.010516252465795,
+              "es_bp": 1.7989762920916519,
+              "saving_bp": -0.0001933635879903387,
+              "extra_es_bp": 0.5110079984920861,
+              "action_share": [
+                0.0001158278797706608,
+                0.9998841721202293,
+                0.0
+              ],
+              "nominal_saving_bp": 0.002306346842310183,
+              "nominal_extra_es_bp": 0.5085079984920859,
+              "break_even_surcharge_bp": 0.004613228025041405
+            },
+            "delayed": {
+              "mean_bp": 1.015241692998166,
+              "es_bp": 2.434560140674778,
+              "saving_bp": -0.004918804120361818,
+              "extra_es_bp": 1.1465918470752121,
+              "action_share": [
+                0.0001158278797706608,
+                0.0,
+                0.9998841721202293
+              ],
+              "nominal_saving_bp": 8.061674023923479e-05,
+              "nominal_extra_es_bp": 1.1415918470752127,
+              "break_even_surcharge_bp": 8.062607898701808e-05
+            },
+            "raw_ridge": {
+              "mean_bp": 0.9690705060042789,
+              "es_bp": 1.6602852443474783,
+              "saving_bp": 0.041252382873525575,
+              "extra_es_bp": 0.3723169507479125,
+              "action_share": [
+                0.5187062025829617,
+                0.0,
+                0.48129379741703826
+              ],
+              "nominal_saving_bp": 0.04365885186061072,
+              "nominal_extra_es_bp": 0.3697905225565472,
+              "break_even_surcharge_bp": 0.09071143674594373
+            },
+            "hindsight_only": {
+              "mean_bp": 0.9232299442361627,
+              "es_bp": 1.2278907918025983,
+              "saving_bp": 0.08709294464164159,
+              "extra_es_bp": -0.06007750179696747,
+              "action_share": [
+                0.8781780274512075,
+                0.008889789772398217,
+                0.11293218277639427
+              ],
+              "nominal_saving_bp": 0.08767983002995455,
+              "nominal_extra_es_bp": -0.06089727370274911,
+              "break_even_surcharge_bp": 0.7469927840765883
+            },
+            "budget_0.0": {
+              "mean_bp": 1.0103228888778042,
+              "es_bp": 1.2879682935995656,
+              "saving_bp": 0.0,
+              "extra_es_bp": -2.220446049250313e-16,
+              "action_share": [
+                1.0,
+                0.0,
+                0.0
+              ],
+              "nominal_saving_bp": 0.0,
+              "nominal_extra_es_bp": -2.220446049250313e-16,
+              "break_even_surcharge_bp": null,
+              "within_budget": true
+            },
+            "budget_0.025": {
+              "mean_bp": 1.0014497264372617,
+              "es_bp": 1.3001593328977634,
+              "saving_bp": 0.008873162440542608,
+              "extra_es_bp": 0.012191039298197648,
+              "action_share": [
+                0.9388139225111485,
+                0.023655149956072426,
+                0.03753092753277918
+              ],
+              "nominal_saving_bp": 0.009119954953096678,
+              "nominal_extra_es_bp": 0.010583966828431102,
+              "break_even_surcharge_bp": 0.1847696848399791,
+              "within_budget": true
+            },
+            "budget_0.05": {
+              "mean_bp": 0.9955474262467311,
+              "es_bp": 1.3139824884078966,
+              "saving_bp": 0.01477546263107339,
+              "extra_es_bp": 0.02601419480833078,
+              "action_share": [
+                0.8587578070589392,
+                0.08005611545219268,
+                0.06118607748885157
+              ],
+              "nominal_saving_bp": 0.01528153330714811,
+              "nominal_extra_es_bp": 0.024475511487670243,
+              "break_even_surcharge_bp": 0.1509822049528438,
+              "within_budget": true
+            },
+            "budget_0.1": {
+              "mean_bp": 0.9875200356630583,
+              "es_bp": 1.339733675986642,
+              "saving_bp": 0.02280285321474587,
+              "extra_es_bp": 0.051765382387076286,
+              "action_share": [
+                0.8182797318260224,
+                0.007659921848611017,
+                0.17406034632536052
+              ],
+              "nominal_saving_bp": 0.02369230475099419,
+              "nominal_extra_es_bp": 0.05014827956671564,
+              "break_even_surcharge_bp": 0.13318491106849595,
+              "within_budget": true
+            }
+          }
+        },
+        "2026-10-09/phase_250": {
+          "coverage": {
+            "origins": 17268,
+            "scored_parents": 34534,
+            "forced_parents": 4,
+            "unscored_parents": 2,
+            "partial_or_missing": [
+              0,
+              0,
+              0
+            ],
+            "stale_arrival_parents": 8
+          },
+          "policies": {
+            "immediate": {
+              "mean_bp": 1.0103773851688673,
+              "es_bp": 1.3048644994425243,
+              "saving_bp": 0.0,
+              "extra_es_bp": 0.0,
+              "action_share": [
+                1.0,
+                0.0,
+                0.0
+              ],
+              "nominal_saving_bp": 0.0,
+              "nominal_extra_es_bp": 0.0,
+              "break_even_surcharge_bp": null
+            },
+            "equal_split": {
+              "mean_bp": 1.0105950127346077,
+              "es_bp": 1.8054397686503247,
+              "saving_bp": -0.00021762756574063923,
+              "extra_es_bp": 0.5005752692078005,
+              "action_share": [
+                0.0001158278797706608,
+                0.9998841721202293,
+                0.0
+              ],
+              "nominal_saving_bp": 0.0022820828645598824,
+              "nominal_extra_es_bp": 0.498075269207801,
+              "break_even_surcharge_bp": 0.004564694447999478
+            },
+            "delayed": {
+              "mean_bp": 1.015538469612175,
+              "es_bp": 2.435518340550672,
+              "saving_bp": -0.005161084443307624,
+              "extra_es_bp": 1.130653841108148,
+              "action_share": [
+                0.0001158278797706608,
+                0.0,
+                0.9998841721202293
+              ],
+              "nominal_saving_bp": -0.000161663582706572,
+              "nominal_extra_es_bp": 1.1256538411081485,
+              "break_even_surcharge_bp": -0.0001616823100257387
+            },
+            "raw_ridge": {
+              "mean_bp": 0.9698531521337799,
+              "es_bp": 1.6733412405612247,
+              "saving_bp": 0.04052423303508734,
+              "extra_es_bp": 0.36847674111870043,
+              "action_share": [
+                0.5183297619737071,
+                0.0,
+                0.48167023802629294
+              ],
+              "nominal_saving_bp": 0.04293258422521877,
+              "nominal_extra_es_bp": 0.366043876606446,
+              "break_even_surcharge_bp": 0.08913273197268877
+            },
+            "hindsight_only": {
+              "mean_bp": 0.9236367544999482,
+              "es_bp": 1.236310185007079,
+              "saving_bp": 0.08674063066891909,
+              "extra_es_bp": -0.06855431443544524,
+              "action_share": [
+                0.8762958244049343,
+                0.009671627960850176,
+                0.11403254763421555
+              ],
+              "nominal_saving_bp": 0.08733497247699228,
+              "nominal_extra_es_bp": -0.06944447509100349,
+              "break_even_surcharge_bp": 0.7347200827090016
+            },
+            "budget_0.0": {
+              "mean_bp": 1.0103773851688673,
+              "es_bp": 1.3048644994425243,
+              "saving_bp": 0.0,
+              "extra_es_bp": 0.0,
+              "action_share": [
+                1.0,
+                0.0,
+                0.0
+              ],
+              "nominal_saving_bp": 0.0,
+              "nominal_extra_es_bp": 0.0,
+              "break_even_surcharge_bp": null,
+              "within_budget": true
+            },
+            "budget_0.025": {
+              "mean_bp": 1.0006337802725538,
+              "es_bp": 1.320695806510325,
+              "saving_bp": 0.00974360489631371,
+              "extra_es_bp": 0.01583130706780067,
+              "action_share": [
+                0.9363236230960792,
+                0.024617924634833532,
+                0.03905845226908729
+              ],
+              "nominal_saving_bp": 0.010000441969246224,
+              "nominal_extra_es_bp": 0.014393347582242422,
+              "break_even_surcharge_bp": 0.19468454952906422,
+              "within_budget": true
+            },
+            "budget_0.05": {
+              "mean_bp": 0.9947801520312664,
+              "es_bp": 1.3372647500255197,
+              "saving_bp": 0.015597233137601026,
+              "extra_es_bp": 0.03240025058299545,
+              "action_share": [
+                0.8566988002104416,
+                0.079624822885621,
+                0.06367637690392078
+              ],
+              "nominal_saving_bp": 0.016114677079334668,
+              "nominal_extra_es_bp": 0.031019967630409928,
+              "break_even_surcharge_bp": 0.1557142308531401,
+              "within_budget": true
+            },
+            "budget_0.1": {
+              "mean_bp": 0.9873637061570499,
+              "es_bp": 1.3669599386550535,
+              "saving_bp": 0.023013679011817355,
+              "extra_es_bp": 0.062095439212529246,
+              "action_share": [
+                0.8165806774034149,
+                0.007476773224945214,
+                0.17594254937163376
+              ],
+              "nominal_saving_bp": 0.023912083691737866,
+              "nominal_extra_es_bp": 0.060636092467571956,
+              "break_even_surcharge_bp": 0.1330808054887526,
+              "within_budget": true
+            }
+          }
+        },
+        "2026-10-09/phase_500": {
+          "coverage": {
+            "origins": 17268,
+            "scored_parents": 34534,
+            "forced_parents": 6,
+            "unscored_parents": 2,
+            "partial_or_missing": [
+              0,
+              0,
+              0
+            ],
+            "stale_arrival_parents": 14
+          },
+          "policies": {
+            "immediate": {
+              "mean_bp": 1.0104531144516826,
+              "es_bp": 1.2872169941053568,
+              "saving_bp": 0.0,
+              "extra_es_bp": 0.0,
+              "action_share": [
+                1.0,
+                0.0,
+                0.0
+              ],
+              "nominal_saving_bp": 0.0,
+              "nominal_extra_es_bp": 2.220446049250313e-16,
+              "break_even_surcharge_bp": null
+            },
+            "equal_split": {
+              "mean_bp": 1.010380116059315,
+              "es_bp": 1.7918711446216122,
+              "saving_bp": 7.299839236737769e-05,
+              "extra_es_bp": 0.5046541505162554,
+              "action_share": [
+                0.0001737418196559912,
+                0.999826258180344,
+                0.0
+              ],
+              "nominal_saving_bp": 0.0025725640378181855,
+              "nominal_extra_es_bp": 0.5021541505162554,
+              "break_even_surcharge_bp": 0.005146022154889552
+            },
+            "delayed": {
+              "mean_bp": 1.01487408257475,
+              "es_bp": 2.4189458830881536,
+              "saving_bp": -0.004420968123067409,
+              "extra_es_bp": 1.1317288889827968,
+              "action_share": [
+                0.0001737418196559912,
+                0.0,
+                0.999826258180344
+              ],
+              "nominal_saving_bp": 0.0005781631678342166,
+              "nominal_extra_es_bp": 1.1267288889827973,
+              "break_even_surcharge_bp": 0.0005782636364106475
+            },
+            "raw_ridge": {
+              "mean_bp": 0.9709635333039164,
+              "es_bp": 1.6584047415934136,
+              "saving_bp": 0.039489581147766205,
+              "extra_es_bp": 0.3711877474880567,
+              "action_share": [
+                0.5184745468234204,
+                0.0,
+                0.4815254531765796
+              ],
+              "nominal_saving_bp": 0.04189720841364906,
+              "nominal_extra_es_bp": 0.36875685955326754,
+              "break_even_surcharge_bp": 0.08700933281357608
+            },
+            "hindsight_only": {
+              "mean_bp": 0.9249495570939781,
+              "es_bp": 1.2264081365111281,
+              "saving_bp": 0.08550355735770462,
+              "extra_es_bp": -0.060808857594228716,
+              "action_share": [
+                0.8773382753228702,
+                0.009439972201308855,
+                0.11322175247582093
+              ],
+              "nominal_saving_bp": 0.08609326605058701,
+              "nominal_extra_es_bp": -0.06171167823077406,
+              "break_even_surcharge_bp": 0.7299643628261654
+            },
+            "budget_0.0": {
+              "mean_bp": 1.0104531144516826,
+              "es_bp": 1.2872169941053568,
+              "saving_bp": 0.0,
+              "extra_es_bp": 0.0,
+              "action_share": [
+                1.0,
+                0.0,
+                0.0
+              ],
+              "nominal_saving_bp": 0.0,
+              "nominal_extra_es_bp": 2.220446049250313e-16,
+              "break_even_surcharge_bp": null,
+              "within_budget": true
+            },
+            "budget_0.025": {
+              "mean_bp": 1.0014176438099172,
+              "es_bp": 1.2982038409071273,
+              "saving_bp": 0.009035470641765232,
+              "extra_es_bp": 0.010986846801770422,
+              "action_share": [
+                0.9371633752244165,
+                0.024293268057111763,
+                0.03854335671847176
+              ],
+              "nominal_saving_bp": 0.009288920595500362,
+              "nominal_extra_es_bp": 0.009520520659755949,
+              "break_even_surcharge_bp": 0.18324960132380858,
+              "within_budget": true
+            },
+            "budget_0.05": {
+              "mean_bp": 0.9958688529830055,
+              "es_bp": 1.313298582003908,
+              "saving_bp": 0.014584261468677051,
+              "extra_es_bp": 0.026081587898551195,
+              "action_share": [
+                0.8593458735701269,
+                0.077817501654273,
+                0.06283662477558348
+              ],
+              "nominal_saving_bp": 0.015092988346690636,
+              "nominal_extra_es_bp": 0.024688267676199915,
+              "break_even_surcharge_bp": 0.1483407796893243,
+              "within_budget": true
+            },
+            "budget_0.1": {
+              "mean_bp": 0.9885343391552825,
+              "es_bp": 1.342596317558205,
+              "saving_bp": 0.021918775296400107,
+              "extra_es_bp": 0.05537932345284813,
+              "action_share": [
+                0.8192791421858469,
+                0.008166273925804705,
+                0.1725545838883419
+              ],
+              "nominal_saving_bp": 0.02280196390065631,
+              "nominal_extra_es_bp": 0.053903185924153885,
+              "break_even_surcharge_bp": 0.12908887066007277,
+              "within_budget": true
+            }
+          }
+        },
+        "2026-10-09/phase_750": {
+          "coverage": {
+            "origins": 17268,
+            "scored_parents": 34534,
+            "forced_parents": 12,
+            "unscored_parents": 2,
+            "partial_or_missing": [
+              0,
+              0,
+              0
+            ],
+            "stale_arrival_parents": 20
+          },
+          "policies": {
+            "immediate": {
+              "mean_bp": 1.010626549030684,
+              "es_bp": 1.2874927851908242,
+              "saving_bp": 0.0,
+              "extra_es_bp": 2.220446049250313e-16,
+              "action_share": [
+                1.0,
+                0.0,
+                0.0
+              ],
+              "nominal_saving_bp": 0.0,
+              "nominal_extra_es_bp": 2.220446049250313e-16,
+              "break_even_surcharge_bp": null
+            },
+            "equal_split": {
+              "mean_bp": 1.0105562121598384,
+              "es_bp": 1.788715523625456,
+              "saving_bp": 7.033687084577781e-05,
+              "extra_es_bp": 0.5012227384346319,
+              "action_share": [
+                0.0003474836393119824,
+                0.999652516360688,
+                0.0
+              ],
+              "nominal_saving_bp": 0.0025694681617474463,
+              "nominal_extra_es_bp": 0.4987227384346322,
+              "break_even_surcharge_bp": 0.00514072264050671
+            },
+            "delayed": {
+              "mean_bp": 1.0150830328657923,
+              "es_bp": 2.4065685455477945,
+              "saving_bp": -0.004456483835108056,
+              "extra_es_bp": 1.1190757603569705,
+              "action_share": [
+                0.0003474836393119824,
+                0.0,
+                0.999652516360688
+              ],
+              "nominal_saving_bp": 0.0005417787466952895,
+              "nominal_extra_es_bp": 1.114075760356971,
+              "break_even_surcharge_bp": 0.0005419670713856418
+            },
+            "raw_ridge": {
+              "mean_bp": 0.9712649560651071,
+              "es_bp": 1.6453370947823143,
+              "saving_bp": 0.03936159296557701,
+              "extra_es_bp": 0.3578443095914903,
+              "action_share": [
+                0.5183008050037644,
+                0.0,
+                0.4816991949962356
+              ],
+              "nominal_saving_bp": 0.04177008894055814,
+              "nominal_extra_es_bp": 0.35546263935372546,
+              "break_even_surcharge_bp": 0.086714051786789
+            },
+            "hindsight_only": {
+              "mean_bp": 0.9271542832108699,
+              "es_bp": 1.2267615795262374,
+              "saving_bp": 0.08347226581981422,
+              "extra_es_bp": -0.06073120566458656,
+              "action_share": [
+                0.8786702959402328,
+                0.009787455840620837,
+                0.11154224821914635
+              ],
+              "nominal_saving_bp": 0.0840544457005115,
+              "nominal_extra_es_bp": -0.061604848180145666,
+              "break_even_surcharge_bp": 0.7218941128628361
+            },
+            "budget_0.0": {
+              "mean_bp": 1.010626549030684,
+              "es_bp": 1.2874927851908242,
+              "saving_bp": 0.0,
+              "extra_es_bp": 2.220446049250313e-16,
+              "action_share": [
+                1.0,
+                0.0,
+                0.0
+              ],
+              "nominal_saving_bp": 0.0,
+              "nominal_extra_es_bp": 2.220446049250313e-16,
+              "break_even_surcharge_bp": null,
+              "within_budget": true
+            },
+            "budget_0.025": {
+              "mean_bp": 1.0022946932973138,
+              "es_bp": 1.3009611746383065,
+              "saving_bp": 0.008331855733370329,
+              "extra_es_bp": 0.01346838944748252,
+              "action_share": [
+                0.9373081600741299,
+                0.024237292785090767,
+                0.03845454714077943
+              ],
+              "nominal_saving_bp": 0.008584721701036946,
+              "nominal_extra_es_bp": 0.012022475417758915,
+              "break_even_surcharge_bp": 0.16974845963366167,
+              "within_budget": true
+            },
+            "budget_0.05": {
+              "mean_bp": 0.9969059077456026,
+              "es_bp": 1.319001020741758,
+              "saving_bp": 0.013720641285081424,
+              "extra_es_bp": 0.03150823555093396,
+              "action_share": [
+                0.8581146297550639,
+                0.07919353031904933,
+                0.06269183992587016
+              ],
+              "nominal_saving_bp": 0.014232084310508382,
+              "nominal_extra_es_bp": 0.030130367361575594,
+              "break_even_surcharge_bp": 0.13913655679072798,
+              "within_budget": true
+            },
+            "budget_0.1": {
+              "mean_bp": 0.9896084067317314,
+              "es_bp": 1.351386068416961,
+              "saving_bp": 0.02101814229895271,
+              "extra_es_bp": 0.06389328322613697,
+              "action_share": [
+                0.8176669586730676,
+                0.007983125302138903,
+                0.17434991602478717
+              ],
+              "nominal_saving_bp": 0.021909849692331975,
+              "nominal_extra_es_bp": 0.06242935607752442,
+              "break_even_surcharge_bp": 0.12285335893257944,
+              "within_budget": true
+            }
+          }
+        }
+      }
+    }
+  },
+  "versions": {
+    "python": "3.13.1",
+    "numpy": "2.5.5",
+    "scipy": "1.18.1"
+  }
+}

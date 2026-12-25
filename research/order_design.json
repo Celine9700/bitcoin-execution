@@ -1,0 +1,25 @@
+{
+  "question": "Can a required 0.01 BTC spot order wait or split while limiting the increase in the mean of the worst 5% of total order costs?",
+  "scope": "Exploratory reuse of development days only. No testing or model selection on either release's protected dates.",
+  "fit": ["2026-10-05", "2026-10-06"],
+  "calibrate": ["2026-10-07", "2026-10-08"],
+  "inspect": ["2026-10-09"],
+  "scenarios": [
+    {"spot_ms": 50, "swap_ms": 50, "strict": false},
+    {"spot_ms": 50, "swap_ms": 500, "strict": false},
+    {"spot_ms": 250, "swap_ms": 250, "strict": false},
+    {"spot_ms": 50, "swap_ms": 50, "strict": true}
+  ],
+  "actions": ["immediate", "equal_split", "delayed"],
+  "scores": ["spot_ridge", "spot_swap_ridge"],
+  "ridge_penalty": 0.01,
+  "score_quantiles": [0.1, 0.25, 0.5, 0.75, 0.9],
+  "volatility_quantile": 0.75,
+  "min_parents_per_cell": 50,
+  "tail_mass": 0.05,
+  "extra_es_budgets_bp": [0.0, 0.025, 0.05, 0.1],
+  "focus_budget_bp": 0.025,
+  "delayed_surcharge_bp": 0.005,
+  "unfilled_cost_bp": 10.0,
+  "assumptions": "The surcharge applies per unit of intended delayed size, including attempts that fail, in addition to a fixed penalty for unfilled size. The surcharge and per-day, per-scenario ES budgets are research assumptions. Each scorable origin has equal buy and sell weights. Stale inputs force immediate execution. All actions use the same eligible origins."
+}
