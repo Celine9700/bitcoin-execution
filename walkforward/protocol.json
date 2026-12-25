@@ -1,0 +1,21 @@
+{
+  "question": "When models are refitted as time passes, do boosted trees or a neural network choose the moment to trade better than ridge regression?",
+  "status": "Exploratory. Every date below was already used by release 1 or release 2 of the execution study, whose locked results are separate and unchanged. No setting here was chosen from a test week.",
+  "data": "release 1 samples for 5 to 11 October 2026 and release 2 BTC samples for 1 to 30 September, 12 to 25 October and 1 November to 12 December 2026",
+  "orders": "0.01 BTC, one buy and one sell every five seconds, trade now or one second later, 1 bp fee, as in week1-protocol.json",
+  "folds": {"train_days": 28, "validation_days": 7, "test_days": 7, "step_days": 7, "count": 8, "anchor": "the last test week ends on the last day",
+            "days": "counted over available days, so a window may span missing dates"},
+  "models": {
+    "ridge": {"penalty": [0.0001, 0.01, 1.0]},
+    "boosted_trees": {"leaves": [7, 15, 31], "iterations": 200, "learning_rate": 0.05, "min_rows_per_leaf": 500},
+    "neural_network": {"width": [16, 64, 128], "hidden_layers": 2, "epochs": 8, "batch": 4096, "learning_rate": 0.001, "weight_decay": 0.0001}
+  },
+  "inputs": "the 17 spot and futures inputs of release 1, both feeds 50 ms old. Scaling uses training days only",
+  "target": "cost of waiting minus cost of trading now, squared error. Wait when the prediction is below zero",
+  "selection": "in each fold, the setting with the lowest mean cost on the validation week. The first setting wins ties. No refit on validation days",
+  "primary": "daily saving of boosted trees over ridge and of the neural network over ridge across all test days",
+  "useful_saving_bp": 0.02,
+  "uncertainty": "release 2's moving-block bootstrap of days: 3-day blocks, 10000 draws. The two primary p-values are adjusted by Holm's method",
+  "secondary": {"added_age_ms": [50, 200, 450], "meaning": "the same fitted models see both feeds this much later, as if computing or delivery took longer. Costs stay measured from the original price"},
+  "seed": 20261224
+}
